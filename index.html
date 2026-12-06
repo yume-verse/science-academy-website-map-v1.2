@@ -837,25 +837,19 @@ function calRender(){const B=$('#calB');if(!B)return;const tp=calTodayParts(),y=
   const wdRow=`<div class="rcal-wd">${(CAL_WD[LANG]||CAL_WD.zh).map((w,i)=>`<div class="${i===0?'sun':''}">${esc(w)}</div>`).join('')}</div>`;
   const firstWd=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nDays=new Date(Date.UTC(y,m,0)).getUTCDate();
   let cells='';for(let i=0;i<firstWd;i++)cells+='<div class="rcal-cell blank"></div>';
-  let any=false;
   for(let d=1;d<=nDays;d++){const ds=key+'-'+calPad(d),wd=new Date(Date.UTC(y,m-1,d)).getUTCDay(),list=data.days[ds]||[];
-    if(list.length)any=true;
-    const byP={};list.forEach(x=>{(byP[x.period]=byP[x.period]||[]).push(x)});
-    const grps=(data.periods||[]).map(p=>{const g=byP[p.period];if(!g||!g.length)return'';
-      return `<div class="rcal-grp"><span class="pl">${esc(calPerName(p.period))}</span>${g.map(x=>`<span style="white-space:nowrap">${x.color&&/^[0-9a-fA-F]{6}$/.test(x.color)?`<span class="rcal-dot" style="background:#${x.color}"></span>`:''}${esc(x.name)}</span>`).join('、')}</div>`}).join('');
+    const seenC={},flat=[];list.forEach(x=>{if(!seenC[x.name]){seenC[x.name]=1;flat.push(x)}});
+    const grps=flat.length?`<div class="rcal-grp">${flat.map(x=>`<span style="white-space:nowrap">${x.color&&/^[0-9a-fA-F]{6}$/.test(x.color)?`<span class="rcal-dot" style="background:#${x.color}"></span>`:''}${esc(x.name)}</span>`).join('、')}</div>`:'';
     cells+=`<button type="button" class="rcal-cell${wd===0?' sun':''}${ds<tp.str?' past':''}${ds===calState.sel?' sel':''}" data-ds="${ds}"><div class="rcal-dn">${d}${ds===tp.str?`<span class="rcal-today">${esc(ui('calToday'))}</span>`:''}</div>${grps}</button>`}
-  const legend=(data.periods&&data.periods.length)?`<p class="rcal-legend"><b>${esc(ui('calShifts'))}：</b>${data.periods.map(p=>esc(calPerName(p.period))+' '+p.start+'–'+p.end).join(' ・ ')}</p>`:'';
-  const note=any?'':`<p class="rcal-note">${esc(ui('calEmptyMonth'))}</p>`;
   let act='';
-  if(calState.sel&&calState.sel.slice(0,7)===key){const list=data.days[calState.sel]||[],byP={};list.forEach(x=>{(byP[x.period]=byP[x.period]||[]).push(x.name)});
-    const parts=(data.periods||[]).map(p=>byP[p.period]?esc(calPerName(p.period))+'：'+byP[p.period].map(esc).join('、'):'').filter(Boolean);
-    const sm=parts.length?parts.join('　'):esc(ui('calNoMaid'));
+  if(calState.sel&&calState.sel.slice(0,7)===key){const list=data.days[calState.sel]||[],seen={},names=[];list.forEach(x=>{if(!seen[x.name]){seen[x.name]=1;names.push(x.name)}});
+    const sm=names.length?names.map(esc).join('、'):esc(ui('calNoMaid'));
     let tail='';
     if(calState.sel<tp.str)tail=`<p class="sm">${esc(ui('calPastDay'))}</p>`;
     else if(calState.bookable&&!calState.bookable.has(calState.sel))tail=`<p class="sm">${esc(ui('calNotBookable'))}</p>`;
     else if(calState.bookable)tail=`<a class="btn" href="https://sci-maid.moe/reservation?date=${calState.sel}&lang=${LANG}" target="_blank" rel="noopener">${esc(ui('calBookDay'))} →</a>`;
     act=`<div class="rcal-act"><div class="sd">${esc(calDayLabel(calState.sel))}</div><div class="sm">${sm}</div>${tail}</div>`}
-  B.innerHTML=mbar+wdRow+`<div class="rcal-grid">${cells}</div>`+legend+note+act}
+  B.innerHTML=mbar+wdRow+`<div class="rcal-grid">${cells}</div>`+act}
 function openCal(){const tp=calTodayParts();calState.y=tp.y;calState.m=tp.m;calState.sel=tp.str;
   $('#calT').textContent=ui('quickCal');
   const pop=$('#calPop');pop.hidden=false;
