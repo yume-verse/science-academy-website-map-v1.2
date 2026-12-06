@@ -273,7 +273,7 @@ window.SITE_CONFIG = {
   "en": {
     "ui": {
       "enter": "Enter the Map",
-      "navMap": "Back to Map",
+      "navMap": "Back to Main Campus",
       "navTour": "Guided Tour",
       "navClub": "Maid Research Club",
       "navVault": "Investors",
@@ -454,7 +454,7 @@ window.SITE_CONFIG = {
   "ja": {
     "ui": {
       "enter": "マップへ入る",
-      "navMap": "マップに戻る",
+      "navMap": "校本部に戻る",
       "navTour": "学院ツアー",
       "navClub": "放課後メイド研究会",
       "navVault": "投資家",
