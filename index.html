@@ -129,19 +129,19 @@ body.debug .hot{stroke:#e6007a;stroke-dasharray:24 12;fill:#e6007a18}
 #crestWheel.closing .cw-plate{animation:cwPlateOut .2s ease-in both}
 .cw-ticks{position:absolute;inset:13px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(249,230,184,.6) 0 1deg,transparent 1deg 9deg);-webkit-mask-image:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 9px));mask-image:radial-gradient(closest-side,transparent calc(100% - 9px),#000 calc(100% - 9px));animation:cwSpin 90s linear infinite}
 .cw-items{position:absolute;left:var(--hx,40px);top:var(--hy,40px);width:0;height:0}
-.cw-item{position:absolute;left:0;top:0;width:92px;margin:-36px 0 0 -46px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#F9E6B8;font-weight:700;font-size:13px;letter-spacing:.08em;text-decoration:none;transform:translate(var(--x),var(--y));animation:cwOut .38s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*60ms + 90ms)}
-.cw-0{--x:150px;--y:10px;--i:0}
-.cw-1{--x:106px;--y:106px;--i:1}
-.cw-2{--x:10px;--y:150px;--i:2}
-.cw-ic{flex:none;width:72px;height:72px;border-radius:50%;background:#F9E6B8;color:#061E3A;border:2px solid #061E3A;box-shadow:0 0 0 2px #B49B5E;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s}
-.cw-ic svg{width:34px;height:34px}
+.cw-item{position:absolute;left:0;top:0;width:86px;margin:-33px 0 0 -43px;padding:0;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;color:#F9E6B8;font-weight:700;font-size:13px;letter-spacing:.08em;text-decoration:none;transform:translate(var(--x),var(--y));animation:cwOut .38s cubic-bezier(.2,1.35,.4,1) both;animation-delay:calc(var(--i)*60ms + 90ms)}
+.cw-0{--x:120px;--y:8px;--i:0}
+.cw-1{--x:85px;--y:85px;--i:1}
+.cw-2{--x:8px;--y:120px;--i:2}
+.cw-ic{flex:none;width:66px;height:66px;border-radius:50%;background:#F9E6B8;color:#061E3A;border:2px solid #061E3A;box-shadow:0 0 0 2px #B49B5E;display:flex;align-items:center;justify-content:center;transition:transform .12s,background .15s}
+.cw-ic svg{width:31px;height:31px}
 .cw-item:active .cw-ic{transform:scale(.93);background:#fff}
 .cw-label{white-space:nowrap;text-shadow:0 1px 3px rgba(4,14,30,.9)}
 #crestWheel.closing .cw-item{animation:cwBack .18s ease-in both;animation-delay:0s}
-.cw-close{position:absolute;left:-31px;top:-31px;width:62px;height:62px;padding:0;border-radius:50%;background:#061E3A;color:#F9E6B8;border:2px solid #F9E6B8;box-shadow:0 0 0 2px #061E3A,0 0 0 3.5px #B49B5E;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:cwHub .32s cubic-bezier(.3,1.5,.5,1) both}
-.cw-close svg{width:26px;height:26px}
+.cw-close{position:absolute;left:-29px;top:-29px;width:58px;height:58px;padding:0;border-radius:50%;background:#061E3A;color:#F9E6B8;border:2px solid #F9E6B8;box-shadow:0 0 0 2px #061E3A,0 0 0 3.5px #B49B5E;display:flex;align-items:center;justify-content:center;cursor:pointer;animation:cwHub .32s cubic-bezier(.3,1.5,.5,1) both}
+.cw-close svg{width:24px;height:24px}
 .cw-close:active{transform:scale(.93)}
-.cw-cap{position:absolute;left:-40px;top:42px;width:80px;text-align:center;font-weight:700;font-size:11px;letter-spacing:.12em;text-indent:.12em;color:#F9E6B8;pointer-events:none}
+.cw-cap{position:absolute;left:-40px;top:38px;width:80px;text-align:center;font-weight:700;font-size:11px;letter-spacing:.12em;text-indent:.12em;color:#F9E6B8;pointer-events:none}
 @keyframes cwFade{from{opacity:0}to{opacity:1}}
 @keyframes cwFadeOut{to{opacity:0}}
 @keyframes cwPlate{from{transform:scale(.35) rotate(-70deg);opacity:0}to{transform:none;opacity:1}}
@@ -580,7 +580,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}   /* 先導動畫：音樂鈕放在
   <div class="cw-back" id="cwBack"></div>
   <div class="cw-plate" aria-hidden="true"><i class="cw-ticks"></i></div>
   <div class="cw-items">
-    <a class="cw-item cw-0" href="https://line.me/R/ti/p/@sci-maid" target="_blank" rel="noopener"><span class="cw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2B3158" stroke-width="1.7" stroke-linejoin="round"><ellipse cx="12" cy="10.8" rx="8.6" ry="7.2"/><path d="M7.6 16.4 6.9 20l3.3-2.1"/><text x="12" y="13.6" text-anchor="middle" font-size="5" font-weight="800" fill="#2B3158" stroke="none">LINE</text></svg></span><span class="cw-label">LINE</span></a>
+    <a class="cw-item cw-0" href="https://line.me/R/ti/p/@sci-maid" target="_blank" rel="noopener"><span class="cw-ic"><svg viewBox="0 0 24 24" fill="#2B3158" aria-hidden="true"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></span><span class="cw-label">LINE</span></a>
     <a class="cw-item cw-1" href="https://www.instagram.com/sci.maid/" target="_blank" rel="noopener"><span class="cw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2B3158" stroke-width="1.7"><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="4.6"/><circle cx="12" cy="12" r="3.9"/><circle cx="17.1" cy="6.9" r="1.2" fill="#2B3158" stroke="none"/></svg></span><span class="cw-label">Instagram</span></a>
     <a class="cw-item cw-2" href="https://line.me/R/oaMessage/@sci-maid/" target="_blank" rel="noopener"><span class="cw-ic"><svg viewBox="0 0 24 24" fill="none" stroke="#2B3158" stroke-width="1.7" stroke-linejoin="round"><path d="M12 4.2c-4.3 0-7.8 2.8-7.8 6.3 0 2 1.2 3.9 3 5l-.5 2.5 2.9-1.8c.7.2 1.5.3 2.4.3 4.3 0 7.8-2.8 7.8-6.3S16.3 4.2 12 4.2Z"/><path d="M12 8.1l.9 2.3 2.3.9-2.3.9-.9 2.3-.9-2.3-2.3-.9 2.3-.9z" fill="#2B3158" stroke="none"/></svg></span><span class="cw-label" id="cwChatLb">跟小希對話</span></a>
     <button type="button" class="cw-close" id="cwClose" aria-label="關閉"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
