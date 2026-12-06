@@ -283,7 +283,7 @@ window.SITE_CONFIG = {
       "quickMap": "Switch Map",
       "quickBook": "Book a Seat",
       "quickCal": "Calendar",
-      "cwChat": "Chat with Kisa-chan", "cwCap": "Contact the Academy", "calLoading": "Loading…",
+      "cwChat": "Chat with Kisa-chan", "cwSoon": "This feature is not yet available — please look forward to it.", "cwCap": "Contact the Academy", "calLoading": "Loading…",
       "calErr": "Could not reach the Academy server. Please try again later.",
       "calEmptyMonth": "The duty roster for this month has not been published yet.",
       "calNoMaid": "The duty roster for this day has not been published yet.",
@@ -379,10 +379,10 @@ window.SITE_CONFIG = {
         ]
       },
       "club": {
-        "name": "Maid Café",
+        "name": "Maid Cafe",
         "role": "After-School Maid Research Club · The First Store",
         "lead": "The Science Academy's maid cafe — right here, waiting for you after school.",
-        "alt": "Inside the Maid Café: a tea room facing the rose garden, a bay-window seat, round tables set with tea things and sweets",
+        "alt": "Inside the Maid Cafe: a tea room facing the rose garden, a bay-window seat, round tables set with tea things and sweets",
         "room": {
           "rumor": [
             "At the table by the window, there always seems to be one extra seat left empty. Some say it is kept for a special guest who has yet to appear; someone else once found a small, unsigned card under a saucer that read only: “放課後、物語が始まる。” (“After school, the story begins.”) The next day, the card was gone."
@@ -464,7 +464,7 @@ window.SITE_CONFIG = {
       "quickMap": "マップ切替",
       "quickBook": "予約",
       "quickCal": "カレンダー",
-      "cwChat": "きさちゃんと話す", "cwCap": "お問い合わせ", "calLoading": "読み込み中…",
+      "cwChat": "きさちゃんと話す", "cwSoon": "この機能は近日公開予定です。お楽しみに。", "cwCap": "お問い合わせ", "calLoading": "読み込み中…",
       "calErr": "学院のサーバーに接続できませんでした。しばらくしてからお試しください。",
       "calEmptyMonth": "この月の出勤表はまだ公開されていません。",
       "calNoMaid": "この日の出勤はまだ公開されていません。",
