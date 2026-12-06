@@ -1328,7 +1328,7 @@ RV.layout=function(first){
     if(first){const cx=c0?c0.x/bs[0]*cw:cw/2,cy=c0?(c0.y-(c0.h||0)/2)/bs[1]*ch:ch/2;
       RV.tx=Math.max(minX,Math.min(0,vw/2-cx));RV.ty=Math.max(minY,Math.min(0,vh/2-cy))}
     RV.tx=Math.max(minX,Math.min(0,RV.tx||0));RV.ty=Math.max(minY,Math.min(0,RV.ty||0));
-    gsap.set(cv,{x:RV.tx,y:RV.ty});
+    if(!RV.z&&!RV.open)gsap.set(cv,{x:RV.tx,y:RV.ty});
   } else {
     RV.pan=cw>vw*1.12; // 直式螢幕：左右滑動看全景，不裁掉物件
     cv.style.top=((vh-ch)/2)+'px';
@@ -1378,8 +1378,8 @@ RV.zoomTo=function(spot,cb){
   if(RM||!cv||!spot){cb();return}
   RV.busy=true;const tk=RV.tk=(RV.tk||0)+1;
   const go=()=>{if(tk!==RV.tk)return;
-    gsap.set(cv,{x:0,y:0,scale:1});
-    const cr=cv.getBoundingClientRect(),cw=cr.width,ch=cr.height,[x,y,w,h]=spot.r;
+    const crB=cv.getBoundingClientRect(),curX=+gsap.getProperty(cv,'x')||0,curY=+gsap.getProperty(cv,'y')||0;
+    const cr={left:crB.left-curX,top:crB.top-curY,width:crB.width,height:crB.height},cw=cr.width,ch=cr.height,[x,y,w,h]=spot.r;
     const lx=(x+w/2)/base[0]*cw,ly=(y+h/2)/base[1]*ch,Px=cr.left+lx,Py=cr.top+ly;
     const z=Math.min(1.45,Math.max(1.18,.5*innerHeight/(h/base[1]*ch))); // 小東西推近一點，大東西少推一點
     let dx=(innerWidth/2-Px)*.75,dy=(innerHeight*.48-Py)*.75;
@@ -1388,9 +1388,9 @@ RV.zoomTo=function(spot,cb){
     gsap.set(cv,{transformOrigin:`${lx}px ${ly}px`});
     gsap.to(cv,{scale:z,x:dx,y:dy,duration:.65,ease:'power2.inOut',onComplete(){RV.z=true;RV.busy=false;RV.fitLb();if(tk===RV.tk)cb()}});
   };
-  if(RV.z)gsap.to(cv,{scale:1,x:0,y:0,duration:.3,ease:'power2.inOut',onComplete:go});else go();
+  if(RV.z)gsap.to(cv,{scale:1,x:FINE?0:(RV.tx||0),y:FINE?0:(RV.ty||0),duration:.3,ease:'power2.inOut',onComplete:go});else go();
 };
-RV.zoomOut=function(force){const cv=$('#rvCv');if(!cv||(!RV.z&&!force))return;RV.z=false;gsap.killTweensOf(cv,'scale,x,y');gsap.to(cv,{scale:1,x:0,y:0,duration:RM?.01:.55,ease:'power2.inOut',onComplete:RV.fitLb})};
+RV.zoomOut=function(force){const cv=$('#rvCv');if(!cv||(!RV.z&&!force))return;RV.z=false;gsap.killTweensOf(cv,'scale,x,y');gsap.to(cv,{scale:1,x:FINE?0:(RV.tx||0),y:FINE?0:(RV.ty||0),duration:RM?.01:.55,ease:'power2.inOut',onComplete:RV.fitLb})};
 RV.close=function(){
   if(window.FireSfx)FireSfx.stop();
   const pop=$('#rvPop');if(!pop)return;
