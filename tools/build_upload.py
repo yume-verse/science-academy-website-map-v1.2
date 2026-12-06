@@ -26,6 +26,9 @@ INLINE = ['assets/img/crest-emblem.webp', 'assets/img/crest-name.webp', 'assets/
 # 固定分包（其餘依檔名自動歸類，見 pack_of）
 FIXED = {
     'assets/img/gate_open_bg.webp': 'gate', 'assets/img/gate_open_bg-night.webp': 'gate', 'assets/img/gate_leaf_l.webp': 'gate', 'assets/img/gate_leaf_r.webp': 'gate',
+    'assets/img/gate_leaf_l-night.webp': 'gate', 'assets/img/gate_leaf_r-night.webp': 'gate',
+    'assets/img/gate_main_l.webp': 'gate', 'assets/img/gate_fold_l.webp': 'gate', 'assets/img/gate_main_r.webp': 'gate', 'assets/img/gate_fold_r.webp': 'gate',
+    'assets/img/gate_main_l-night.webp': 'gate', 'assets/img/gate_fold_l-night.webp': 'gate', 'assets/img/gate_main_r-night.webp': 'gate', 'assets/img/gate_fold_r-night.webp': 'gate',
     'assets/img/map-2560.webp': 'map', 'assets/img/map-5120.webp': 'map-hd',
     'assets/img/plan.webp': 'plan', 'assets/img/plan-night.webp': 'plan',
     'assets/img/map-2560-night.webp': 'map', 'assets/img/map-5120-night.webp': 'map-hd',
@@ -151,7 +154,7 @@ def main():
     report.insert(0, ('index.html', len(html.encode('utf8')), '網頁本體＋素材清單＋校徽'))
 
     # ── 4. 其餘檔案照原樣複製 ──
-    for rel in ['data/site.js', 'data/rooms.js', 'README.md', '.nojekyll', 'assets/og.jpg', 'download/investor-handout.pdf']:
+    for rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'README.md', '.nojekyll', 'assets/og.jpg', 'download/investor-handout.pdf']:
         p = os.path.join(SRC, rel)
         if os.path.isfile(p):
             os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
