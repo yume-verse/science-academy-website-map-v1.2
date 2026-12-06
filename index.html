@@ -838,14 +838,13 @@ function init(cfg){
   cwEl.querySelectorAll('.cw-item').forEach(a=>a.addEventListener('click',cwClose));
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cwClose()});
 
-  /* ── 點擊音效：與客人端 App 同一批音檔、同規則（洗牌袋版本不連播、音量 .7、同次點擊只播最高優先的一個；
-        第一次點按後才出聲；右下音樂鈕關掉時音效一起靜音） ── */
+  /* ── 點擊音效：與客人端 App 同一批音檔、同規則（洗牌袋版本不連播、音量 .7；
+        音效與配樂分開——比照 App 的獨立音效開關，音樂關掉也照播；點下當下同步播，手機瀏覽器才不會擋） ── */
   const SFXP={action:4,nav:3,control:2,panel:1,tap:0},sfxBag={},sfxLast={},sfxVoices=new Set();
-  let sfxUnlocked=false,sfxPend=null,sfxTimer=null;
+  let sfxUnlocked=false;
   function sfxVariant(n){let b=sfxBag[n];if(!b||!b.length){b=[0,1,2,3];for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}if(b[b.length-1]===sfxLast[n])[b[0],b[b.length-1]]=[b[b.length-1],b[0]];sfxBag[n]=b}return sfxLast[n]=b.pop()}
   function sfxFire(n){const D=window.SA_SFX;if(!D)return;const src=D[n+'-'+sfxVariant(n)];if(!src)return;const a=new Audio(src);a.volume=.7;sfxVoices.add(a);a.addEventListener('ended',()=>sfxVoices.delete(a));if(sfxVoices.size>3){const o=sfxVoices.values().next().value;if(o&&o!==a){try{o.pause()}catch(e){}sfxVoices.delete(o)}}try{const p=a.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
-  function sfxFlush(){sfxTimer=null;const p=sfxPend;sfxPend=null;if(!p||!sfxUnlocked)return;const bb=$('#bgmBtn');if(bb&&bb.classList.contains('off'))return;sfxFire(p.n)}
-  function SFX(n,prio){if(!n)return;prio=prio||0;if(!sfxPend||prio>=sfxPend.p)sfxPend={n:n,p:prio};if(!sfxTimer)sfxTimer=setTimeout(sfxFlush,0)}
+  function SFX(n){if(!n||!sfxUnlocked)return;sfxFire(n)}
   document.addEventListener('pointerdown',()=>{sfxUnlocked=true},{passive:true});
   document.addEventListener('click',e=>{
     const t=e.target;if(!t||!t.closest)return;
