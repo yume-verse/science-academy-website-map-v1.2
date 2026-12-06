@@ -300,6 +300,34 @@ body[data-state=building] #bar{z-index:36} /* 房間裡也看得到導覽列與�
 .menu .it.hasimg span{grid-column:2/-1}
 .pn.menu-pn .pn-b{padding:0}
 .pn.menu-pn .pn-foot{padding:10px 22px 14px;border-top:2px solid #22295a1f}
+/* 出勤行事曆（地圖上的懸浮窗，與房間面板同款） */
+#calPop{z-index:30}
+.rcal-mbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.rcal-mbar .mt{font:700 19px var(--serif);color:var(--navy);letter-spacing:.06em}
+.rcal-mbar button{width:38px;height:38px;border-radius:50%;border:2px solid #22295a;background:#fff;font-size:18px;line-height:1;box-shadow:0 3px 0 #22295a;cursor:pointer}
+.rcal-mbar button:disabled{opacity:.35;box-shadow:none;cursor:default}
+.rcal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:5px}
+.rcal-wd div{text-align:center;font-size:12px;font-weight:700;color:#5A5344}
+.rcal-wd div.sun{color:#A33B2E}
+.rcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.rcal-cell{border:1.5px solid #CABA9A;border-radius:8px;background:#FFFDF8;min-height:74px;padding:4px 5px;text-align:left;font:inherit;cursor:pointer;width:100%}
+.rcal-cell.blank{border:none;background:transparent;cursor:default;min-height:0}
+.rcal-cell.past{opacity:.55}
+.rcal-cell.sel{border-color:var(--navy);box-shadow:0 0 0 1.5px var(--navy) inset;background:#FBF3DF}
+.rcal-dn{font-size:13.5px;font-weight:900;color:var(--navy);display:flex;gap:4px;align-items:center}
+.rcal-cell.sun .rcal-dn{color:#A33B2E}
+.rcal-today{font-size:9px;font-weight:700;color:#fff;background:#B08D3E;border-radius:99px;padding:1px 5px;letter-spacing:.05em;white-space:nowrap;flex:none}
+.rcal-grp{margin-top:2px;font-size:10px;line-height:1.5;word-break:break-all;color:var(--ink)}
+.rcal-grp .pl{color:#8A6D1F;font-weight:900;margin-right:2px;white-space:nowrap}
+.rcal-dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:2px;vertical-align:1px}
+.rcal-legend{margin-top:10px;font-size:12px;color:#5A5344;text-align:center;line-height:1.8}
+.rcal-legend b{color:var(--navy)}
+.rcal-note{margin-top:8px;text-align:center;font-size:13px;color:#5A5344}
+.rcal-act{margin-top:14px;text-align:center}
+.rcal-act .sd{font:700 16px var(--serif);color:var(--navy);letter-spacing:.04em}
+.rcal-act .sm{font-size:13px;color:#5A5344;margin-top:4px;line-height:1.7}
+.rcal-act .btn{margin-top:10px;min-height:44px}
+@media (max-width:640px){.rcal-cell{min-height:60px;padding:3px 4px}.rcal-grp{font-size:9px}.rcal-dn{font-size:12px}}
 
 /* 分頁型（抽屜、書本） */
 .tb{display:grid;grid-template-columns:210px 1fr;gap:18px}
@@ -516,6 +544,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}   /* 先導動畫：音樂鈕放在
 <nav id="quick" aria-label="建築列表"></nav>
 <div class="swipe" id="mapSwipe" aria-hidden="true"></div>
 <div class="swipe" id="mapToast" aria-hidden="true"></div>
+<div class="rv-pop" id="calPop" hidden><div class="rv-back" id="calBack"></div><div class="pn" id="calPn" role="dialog" aria-modal="true" aria-labelledby="calT"><div class="pn-h"><h2 id="calT"></h2><button class="pn-x" id="calX">×</button></div><div class="pn-b" id="calB"></div></div></div>
 
 <section id="room" aria-live="polite"><div class="flash"></div><div class="wrap" id="roomBody"></div></section>
 
@@ -532,7 +561,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}   /* 先導動畫：音樂鈕放在
 </div>
 
 <script src="js/gsap.min.js?v=28033e44"></script>
-<script src="data/site.js?v=e0b61e93"></script>
+<script src="data/site.js?v=83b2e279"></script>
 <script src="data/rooms.js?v=7a9204f7"></script>
 <script>/* 由 tools/build_upload.py 產生：素材清單（哪個檔案在哪一包）與開場用的校徽 */
 window.SITE_PACKS={"packs":{"bgm":["data/pack-bgm-1.js?v=f1c87c5a","data/pack-bgm-2.js?v=6130088f"],"bgm2":["data/pack-bgm2-1.js?v=ac09588b","data/pack-bgm2-2.js?v=7e02ed72"],"bgm3":["data/pack-bgm3-1.js?v=1ec35d24","data/pack-bgm3-2.js?v=c4cb23bd"],"gate":["data/pack-gate.js?v=c4e5c083"],"map":["data/pack-map.js?v=9cf03015"],"map-hd":["data/pack-map-hd-1.js?v=d90cc9e5","data/pack-map-hd-2.js?v=3b56c938"],"misc":["data/pack-misc.js?v=e440df27"],"plan":["data/pack-plan.js?v=526402ad"],"room-admission":["data/pack-room-admission.js?v=c0b74f5c"],"room-canteen":["data/pack-room-canteen-1.js?v=2d029bd2","data/pack-room-canteen-2.js?v=8e309172"],"room-club":["data/pack-room-club.js?v=9dbeb7b6"],"room-discipline":["data/pack-room-discipline.js?v=98f8bf33"],"room-events":["data/pack-room-events.js?v=dcea9ec2"],"room-library":["data/pack-room-library.js?v=6803a368"],"room-lounge":["data/pack-room-lounge.js?v=34aa0f8d"],"room-news":["data/pack-room-news.js?v=41bbdf83"],"room-vault":["data/pack-room-vault.js?v=83fc8f50"]},"files":{"assets/audio/bgm.mp3":"bgm","assets/audio/bgm-2.mp3":"bgm2","assets/audio/bgm-3.mp3":"bgm3","assets/img/gate_fold_l-night.webp":"gate","assets/img/gate_fold_l.webp":"gate","assets/img/gate_fold_r-night.webp":"gate","assets/img/gate_fold_r.webp":"gate","assets/img/gate_leaf_l-night.webp":"gate","assets/img/gate_leaf_l.webp":"gate","assets/img/gate_leaf_r-night.webp":"gate","assets/img/gate_leaf_r.webp":"gate","assets/img/gate_main_l-night.webp":"gate","assets/img/gate_main_l.webp":"gate","assets/img/gate_main_r-night.webp":"gate","assets/img/gate_main_r.webp":"gate","assets/img/gate_open_bg-night.webp":"gate","assets/img/gate_open_bg.webp":"gate","assets/img/map-2560-night.webp":"map","assets/img/map-2560.webp":"map","assets/img/map-5120-night.webp":"map-hd","assets/img/map-5120.webp":"map-hd","assets/img/xiaoxi-chess-default.webp":"misc","assets/img/xiaoxi-chess-pout.webp":"misc","assets/img/xiaoxi-chess-think.webp":"misc","assets/img/xiaoxi-chess-win.webp":"misc","assets/img/plan-night.webp":"plan","assets/img/plan.webp":"plan","assets/img/maid_letter.webp":"room-admission","assets/img/maid_rulebook.webp":"room-admission","assets/img/room_admission-night.webp":"room-admission","assets/img/room_admission.webp":"room-admission","assets/img/dish-01.webp":"room-canteen","assets/img/dish-02.webp":"room-canteen","assets/img/dish-03.webp":"room-canteen","assets/img/dish-04.webp":"room-canteen","assets/img/dish-05.webp":"room-canteen","assets/img/dish-06.webp":"room-canteen","assets/img/dish-07.webp":"room-canteen","assets/img/dish-08.webp":"room-canteen","assets/img/dish-09.webp":"room-canteen","assets/img/dish-10.webp":"room-canteen","assets/img/dish-11.webp":"room-canteen","assets/img/dish-12.webp":"room-canteen","assets/img/dish-13.webp":"room-canteen","assets/img/dish-14.webp":"room-canteen","assets/img/dish-15.webp":"room-canteen","assets/img/dish-16.webp":"room-canteen","assets/img/dish-17.webp":"room-canteen","assets/img/dish-18.webp":"room-canteen","assets/img/dish-19.webp":"room-canteen","assets/img/dish-20.webp":"room-canteen","assets/img/dish-21.webp":"room-canteen","assets/img/dish-22.webp":"room-canteen","assets/img/dish-23.webp":"room-canteen","assets/img/dish-24.webp":"room-canteen","assets/img/dish-25.webp":"room-canteen","assets/img/dish-26.webp":"room-canteen","assets/img/dish-27.webp":"room-canteen","assets/img/dish-27b.webp":"room-canteen","assets/img/dish-27c.webp":"room-canteen","assets/img/dish-28.webp":"room-canteen","assets/img/dish-29.webp":"room-canteen","assets/img/dish-30.webp":"room-canteen","assets/img/dish-31.webp":"room-canteen","assets/img/dish-32.webp":"room-canteen","assets/img/dish-33.webp":"room-canteen","assets/img/dish-34.webp":"room-canteen","assets/img/maid_wave.webp":"room-canteen","assets/img/room_canteen-lit-night.webp":"room-canteen","assets/img/room_canteen-lit.webp":"room-canteen","assets/img/room_canteen-night.webp":"room-canteen","assets/img/room_canteen.webp":"room-canteen","assets/img/maid_curtsy.webp":"room-club","assets/img/room_club-night.webp":"room-club","assets/img/room_club.webp":"room-club","assets/img/room_discipline-night.webp":"room-discipline","assets/img/room_discipline.webp":"room-discipline","assets/img/cal-01.webp":"room-events","assets/img/cal-02.webp":"room-events","assets/img/cal-03.webp":"room-events","assets/img/cal-04.webp":"room-events","assets/img/cal-05.webp":"room-events","assets/img/cal-06.webp":"room-events","assets/img/cal-07.webp":"room-events","assets/img/cal-08.webp":"room-events","assets/img/cal-09.webp":"room-events","assets/img/cal-10.webp":"room-events","assets/img/cal-11.webp":"room-events","assets/img/cal-12.webp":"room-events","assets/img/maid_run.webp":"room-events","assets/img/room_events-night.webp":"room-events","assets/img/room_events.webp":"room-events","assets/img/maid_book.webp":"room-library","assets/img/room_library-night.webp":"room-library","assets/img/room_library.webp":"room-library","assets/img/maid_teatray.webp":"room-lounge","assets/img/room_lounge-lit-night.webp":"room-lounge","assets/img/room_lounge-lit.webp":"room-lounge","assets/img/room_lounge-night.webp":"room-lounge","assets/img/room_lounge.webp":"room-lounge","assets/img/xiaoxi.webp":"room-lounge","assets/img/ig-01.webp":"room-news","assets/img/maid_wink.webp":"room-news","assets/img/room_news-night.webp":"room-news","assets/img/room_news.webp":"room-news","assets/img/maid_key.webp":"room-vault","assets/img/room_vault-night.webp":"room-vault","assets/img/room_vault-tiltl-night.webp":"room-vault","assets/img/room_vault-tiltl.webp":"room-vault","assets/img/room_vault-tiltr-night.webp":"room-vault","assets/img/room_vault-tiltr.webp":"room-vault","assets/img/room_vault.webp":"room-vault"},"alias":{"assets/img/room_admission-1280.webp":"assets/img/room_admission.webp","assets/img/room_canteen-1280.webp":"assets/img/room_canteen.webp","assets/img/room_canteen-lit-1280.webp":"assets/img/room_canteen-lit.webp","assets/img/room_club-1280.webp":"assets/img/room_club.webp","assets/img/room_discipline-1280.webp":"assets/img/room_discipline.webp","assets/img/room_events-1280.webp":"assets/img/room_events.webp","assets/img/room_library-1280.webp":"assets/img/room_library.webp","assets/img/room_lounge-1280.webp":"assets/img/room_lounge.webp","assets/img/room_lounge-lit-1280.webp":"assets/img/room_lounge-lit.webp","assets/img/room_news-1280.webp":"assets/img/room_news.webp","assets/img/room_vault-1280.webp":"assets/img/room_vault.webp","assets/img/room_vault-tiltl-1280.webp":"assets/img/room_vault-tiltl.webp","assets/img/room_vault-tiltr-1280.webp":"assets/img/room_vault-tiltr.webp"},"tour":"js/tour.js?v=4561ed05"};
@@ -552,7 +581,7 @@ let C,W,H,state='intro',busy=false,current=null;
 let LANG='zh';
 const setState=s=>{state=s;document.body.dataset.state=s;if(s!=='building')document.body.classList.remove('pn-open')};
 const hid=()=>location.hash.replace(/^#\/?/,'');   // 網址 # 後面的 id；#canteen 與 #/canteen 都接受
-function UI_ZH(k){return {gateFallback:'大門圖片沒有載入成功，先以地圖上的大門代替',enter:'進入地圖',navMap:'回到地圖',navTour:'學院導覽',navClub:'放課後女僕研究社',navVault:'投資人',boardStart:'開始導覽',boardTimePre:'預估時間 ',quickTour:'學院導覽',quickMap:'切換地圖',quickBook:'預約',quickCal:'行事曆',quickApply:'女僕投單',mapSwitchMsg:'其他區域還未開放喔！',skip:'略過',roomPh:'場景圖沒有載入成功',roomLoading:'場景載入中…',panHint:'← 左右滑動看全景 →',mapPanHint:'← 左右拖曳，看整個學院 →',blkMood:'氛圍',blkTodo:'在這裡可以做什麼',blkFeatures:'空間特徵',blkRules:'開放與守則',blkRumor:'學院傳聞',tourRole:'學院導覽 · GUIDED TOUR',tourH1:'跟著導覽走一圈',tourSub:'把地圖翻過來，看看每棟建築裡面。',tourEnter:'進去看看',tourPrev:'上一站',tourNext:'下一站',tourPlay:'繼續播放',tourPause:'暫停',tourHint:'滾輪或上下滑動，可以自己控制前進後退',tourEndH:'導覽到這裡結束',tourEndP:'回到地圖，點任何一棟建築都可以走進去。',tourAgain:'再看一次',tourLoading:'導覽準備中…',mapError:'地圖沒有載入成功，請重新整理頁面',xiaoxiAlt:'小希的立繪',bgm:'背景音樂開關'}[k]}
+function UI_ZH(k){return {gateFallback:'大門圖片沒有載入成功，先以地圖上的大門代替',enter:'進入地圖',navMap:'回到地圖',navTour:'學院導覽',navClub:'放課後女僕研究社',navVault:'投資人',boardStart:'開始導覽',boardTimePre:'預估時間 ',quickTour:'學院導覽',quickMap:'切換地圖',quickBook:'預約',quickCal:'行事曆',quickApply:'女僕投單',mapSwitchMsg:'其他區域還未開放喔！',calLoading:'載入中…',calErr:'連不上學院的伺服器，請稍後再試。',calEmptyMonth:'這個月的出勤表尚未公布。',calNoMaid:'這天尚未公布出勤。',calBookDay:'預約這天',calNotBookable:'這天尚未開放線上訂位。',calPastDay:'這天已經過了。',calToday:'今日',calShifts:'班別',skip:'略過',roomPh:'場景圖沒有載入成功',roomLoading:'場景載入中…',panHint:'← 左右滑動看全景 →',mapPanHint:'← 左右拖曳，看整個學院 →',blkMood:'氛圍',blkTodo:'在這裡可以做什麼',blkFeatures:'空間特徵',blkRules:'開放與守則',blkRumor:'學院傳聞',tourRole:'學院導覽 · GUIDED TOUR',tourH1:'跟著導覽走一圈',tourSub:'把地圖翻過來，看看每棟建築裡面。',tourEnter:'進去看看',tourPrev:'上一站',tourNext:'下一站',tourPlay:'繼續播放',tourPause:'暫停',tourHint:'滾輪或上下滑動，可以自己控制前進後退',tourEndH:'導覽到這裡結束',tourEndP:'回到地圖，點任何一棟建築都可以走進去。',tourAgain:'再看一次',tourLoading:'導覽準備中…',mapError:'地圖沒有載入成功，請重新整理頁面',xiaoxiAlt:'小希的立繪',bgm:'背景音樂開關'}[k]}
 function L10N(){return (C&&C.i18n&&C.i18n[LANG])||null}
 function ui(k){const t=L10N();return (t&&t.ui&&t.ui[k])||UI_ZH(k)}
 function loc(b){const t=L10N(),tr=t&&t.buildings&&t.buildings[b.id];
@@ -777,11 +806,75 @@ function mapSwipe(show,done){
 // 手機快捷列（功能導向）：切換地圖＝提示其他區域未開放；預約／女僕投單＝開對應頁面；行事曆＝進活動教室開年曆面板
 let toastTimer=0;
 function mapToast(){const el=$('#mapToast');if(!el)return;el.textContent=ui('mapSwitchMsg');el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2200)}
+
+/* 出勤行事曆懸浮窗：跟希恩絲 App 預約行事曆同源（後端 /roster/days），樣式與房間面板同款 */
+const CAL_API='https://yumeverse-api-test.yume-verse-studio.workers.dev';
+const CAL_WD={zh:['日','一','二','三','四','五','六'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ja:['日','月','火','水','木','金','土']};
+const CAL_MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const CAL_PER={zh:{'早班':'早班','中班':'中班','晚班':'晚班'},en:{'早班':'Morning','中班':'Afternoon','晚班':'Evening'},ja:{'早班':'早番','中班':'中番','晚班':'遅番'}};
+const calState={y:0,m:0,sel:'',cache:{},bookable:null,bookableTried:false};
+const calPad=n=>String(n).padStart(2,'0');
+function calTodayParts(){const d=new Date(Date.now()+8*3600*1000);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),str:d.getUTCFullYear()+'-'+calPad(d.getUTCMonth()+1)+'-'+calPad(d.getUTCDate())}}
+function calPerName(p){return (CAL_PER[LANG]||CAL_PER.zh)[p]||p}
+function calMonthTitle(y,m){return LANG==='en'?CAL_MON_EN[m-1]+' '+y:y+' 年 '+m+' 月'}
+function calDayLabel(ds){const wd=new Date(ds+'T00:00:00Z').getUTCDay(),m=+ds.slice(5,7),d=+ds.slice(8,10);
+  if(LANG==='en')return CAL_WD.en[wd]+', '+CAL_MON_EN[m-1].slice(0,3)+' '+d;
+  if(LANG==='ja')return m+'月'+d+'日（'+CAL_WD.ja[wd]+'）';
+  return m+' 月 '+d+' 日（'+CAL_WD.zh[wd]+'）'}
+function calFetchMonth(y,m){const key=y+'-'+calPad(m);if(calState.cache[key])return;
+  const last=new Date(Date.UTC(y,m,0)).getUTCDate();
+  fetch(CAL_API+'/roster/days?from='+key+'-01&to='+key+'-'+calPad(last)).then(r=>r.json()).then(d=>{
+    calState.cache[key]=d&&d.ok?{days:d.days||{},periods:d.periods||[]}:{days:{},periods:[],err:true};
+    if(!$('#calPop').hidden)calRender();
+  }).catch(()=>{calState.cache[key]={days:{},periods:[],err:true};if(!$('#calPop').hidden)calRender()})}
+function calLoadBookable(){if(calState.bookableTried)return;calState.bookableTried=true;
+  fetch(CAL_API+'/reservation/days').then(r=>r.json()).then(d=>{if(d&&d.ok&&d.dates){calState.bookable=new Set(d.dates.map(x=>x.date));if(!$('#calPop').hidden)calRender()}}).catch(()=>{})}
+function calRender(){const B=$('#calB');if(!B)return;const tp=calTodayParts(),y=calState.y,m=calState.m,key=y+'-'+calPad(m),data=calState.cache[key];
+  const minOff=(y<2026||(y===2026&&m<=12)),maxBase=new Date(Date.UTC(tp.y,tp.m-1+6,1)),maxOff=(y>maxBase.getUTCFullYear()||(y===maxBase.getUTCFullYear()&&m>=maxBase.getUTCMonth()+1));
+  const mbar=`<div class="rcal-mbar"><button type="button" data-cal-nav="-1" ${minOff?'disabled':''}>‹</button><div class="mt">${esc(calMonthTitle(y,m))}</div><button type="button" data-cal-nav="1" ${maxOff?'disabled':''}>›</button></div>`;
+  if(!data){B.innerHTML=mbar+`<p class="rcal-note">${esc(ui('calLoading'))}</p>`;calFetchMonth(y,m);return}
+  if(data.err){B.innerHTML=mbar+`<p class="rcal-note">${esc(ui('calErr'))}</p>`;return}
+  const wdRow=`<div class="rcal-wd">${(CAL_WD[LANG]||CAL_WD.zh).map((w,i)=>`<div class="${i===0?'sun':''}">${esc(w)}</div>`).join('')}</div>`;
+  const firstWd=new Date(Date.UTC(y,m-1,1)).getUTCDay(),nDays=new Date(Date.UTC(y,m,0)).getUTCDate();
+  let cells='';for(let i=0;i<firstWd;i++)cells+='<div class="rcal-cell blank"></div>';
+  let any=false;
+  for(let d=1;d<=nDays;d++){const ds=key+'-'+calPad(d),wd=new Date(Date.UTC(y,m-1,d)).getUTCDay(),list=data.days[ds]||[];
+    if(list.length)any=true;
+    const byP={};list.forEach(x=>{(byP[x.period]=byP[x.period]||[]).push(x)});
+    const grps=(data.periods||[]).map(p=>{const g=byP[p.period];if(!g||!g.length)return'';
+      return `<div class="rcal-grp"><span class="pl">${esc(calPerName(p.period))}</span>${g.map(x=>`<span style="white-space:nowrap">${x.color&&/^[0-9a-fA-F]{6}$/.test(x.color)?`<span class="rcal-dot" style="background:#${x.color}"></span>`:''}${esc(x.name)}</span>`).join('、')}</div>`}).join('');
+    cells+=`<button type="button" class="rcal-cell${wd===0?' sun':''}${ds<tp.str?' past':''}${ds===calState.sel?' sel':''}" data-ds="${ds}"><div class="rcal-dn">${d}${ds===tp.str?`<span class="rcal-today">${esc(ui('calToday'))}</span>`:''}</div>${grps}</button>`}
+  const legend=(data.periods&&data.periods.length)?`<p class="rcal-legend"><b>${esc(ui('calShifts'))}：</b>${data.periods.map(p=>esc(calPerName(p.period))+' '+p.start+'–'+p.end).join(' ・ ')}</p>`:'';
+  const note=any?'':`<p class="rcal-note">${esc(ui('calEmptyMonth'))}</p>`;
+  let act='';
+  if(calState.sel&&calState.sel.slice(0,7)===key){const list=data.days[calState.sel]||[],byP={};list.forEach(x=>{(byP[x.period]=byP[x.period]||[]).push(x.name)});
+    const parts=(data.periods||[]).map(p=>byP[p.period]?esc(calPerName(p.period))+'：'+byP[p.period].map(esc).join('、'):'').filter(Boolean);
+    const sm=parts.length?parts.join('　'):esc(ui('calNoMaid'));
+    let tail='';
+    if(calState.sel<tp.str)tail=`<p class="sm">${esc(ui('calPastDay'))}</p>`;
+    else if(calState.bookable&&!calState.bookable.has(calState.sel))tail=`<p class="sm">${esc(ui('calNotBookable'))}</p>`;
+    else if(calState.bookable)tail=`<a class="btn" href="https://sci-maid.moe/reservation?date=${calState.sel}&lang=${LANG}" target="_blank" rel="noopener">${esc(ui('calBookDay'))} →</a>`;
+    act=`<div class="rcal-act"><div class="sd">${esc(calDayLabel(calState.sel))}</div><div class="sm">${sm}</div>${tail}</div>`}
+  B.innerHTML=mbar+wdRow+`<div class="rcal-grid">${cells}</div>`+legend+note+act}
+function openCal(){const tp=calTodayParts();calState.y=tp.y;calState.m=tp.m;calState.sel=tp.str;
+  $('#calT').textContent=ui('quickCal');
+  const pop=$('#calPop');pop.hidden=false;
+  gsap.fromTo('#calPn',{opacity:0,y:16,scale:.97},{opacity:1,y:0,scale:1,duration:RM?.01:.28,ease:'power2.out'});
+  calRender();calLoadBookable()}
+function closeCal(){const pop=$('#calPop');if(pop.hidden)return;
+  gsap.to('#calPn',{opacity:0,y:12,duration:RM?.01:.18,onComplete(){pop.hidden=true}})}
+$('#calX').addEventListener('click',closeCal);
+$('#calBack').addEventListener('click',closeCal);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeCal()});
+$('#calB').addEventListener('click',e=>{const nav=e.target.closest('[data-cal-nav]');
+  if(nav){calState.m+=+nav.dataset.calNav;if(calState.m<1){calState.m=12;calState.y--}if(calState.m>12){calState.m=1;calState.y++}calRender();return}
+  const cell=e.target.closest('.rcal-cell[data-ds]');if(cell){calState.sel=cell.dataset.ds;calRender()}});
+
 document.addEventListener('click',e=>{const t=e.target.closest('[data-fn]');if(!t)return;const f=t.dataset.fn;
   if(f==='mapswitch')mapToast();
   else if(f==='book')window.open('https://sci-maid.moe/reservation?lang='+LANG,'_blank','noopener');
   else if(f==='apply')window.open('https://sci-maid.moe/apply?lang='+LANG,'_blank','noopener');
-  else if(f==='cal')window.open('https://sci-maid.moe/calendar?lang='+LANG,'_blank','noopener')});
+  else if(f==='cal')openCal()});
 
 // 名牌寬度跟著文字長度走，並且不超出地圖左右邊
 function sizePlates(){
