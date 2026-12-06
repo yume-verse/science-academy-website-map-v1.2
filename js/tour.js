@@ -37,12 +37,12 @@ const wx = px => (px / PW - .5) * BW, wz = py => (py / PH - .5) * BD;
    c＝建築中心（名牌位置）；base＝布景板立在哪一條橫線上（y）；side＝文字在哪一側（l＝文字左、布景右）；az＝鏡頭偏左或偏右幾度
    rooms＝這一棟有好幾個房間（本館）：兩塊雙面布景板，依序是 左板正面／右板正面／右板背面／左板背面 */
 const STOPS = {
-  vault:   { c: [702, 186],  base: 112, w: 31, gap: 2.6, side: 'l', az: -9, rooms: ['vault', 'admission', 'discipline', 'news'] },
-  library: { c: [188, 225],  base: 124, w: 40, side: 'r', az: 13 },
-  canteen: { c: [1290, 235], base: 146, w: 42, side: 'l', az: -13 },
-  club:    { c: [215, 690],  base: 598, w: 40, side: 'r', az: 13 },
-  events:  { c: [720, 735],  base: 652, w: 42, side: 'l', az: -11 },
-  lounge:  { c: [1275, 712], base: 610, w: 42, side: 'r', az: 12 }
+  vault:   { c: [732, 215],  base: 352, w: 31, gap: 2.6, side: 'l', az: -9, rooms: ['vault', 'admission', 'discipline', 'news'] },
+  library: { c: [316, 268],  base: 392, w: 40, side: 'r', az: 13 },
+  canteen: { c: [1222, 306], base: 422, w: 42, side: 'l', az: -13 },
+  club:    { c: [317, 651],  base: 748, w: 40, side: 'r', az: 13 },
+  events:  { c: [775, 647],  base: 725, w: 42, side: 'l', az: -11 },
+  lounge:  { c: [1247, 623], base: 727, w: 42, side: 'r', az: 12 }
 };
 const NAVY = [0.133, 0.161, 0.353], CREAM = [0.984, 0.965, 0.933], HAZE = [0.83, 0.90, 0.985], EDGE = [0.30, 0.20, 0.11];
 const HAZE_N = [0.09, 0.13, 0.25], EDGE_N = [0.15, 0.10, 0.05];   // 夜間版霧色／板緣色
