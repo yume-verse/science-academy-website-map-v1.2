@@ -859,7 +859,7 @@ function init(cfg){
     if(t.closest('.pn-x,.rv-back'))return SFX('close',SFXP.control);
     if(t.closest('#calB a.btn'))return SFX('calendar',SFXP.control);
     if(t.closest('.cal-d,[data-day]'))return SFX('date',SFXP.control);
-    if(t.closest('button,a,select,input,[data-go],[data-fn]'))return SFX('tap',SFXP.tap);
+    if(t.closest('button,a,select,input,[data-go],[data-fn]'))return SFX('pick',SFXP.tap);
   });
   // 直向螢幕看地圖：左右拖曳平移（拖曳後的那次 click 不觸發建築）
   let pan=null,eatUntil=0;
