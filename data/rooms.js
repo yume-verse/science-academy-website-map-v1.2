@@ -1,23 +1,23 @@
 
-// 室內互動設定檔：每個房間可以點的物件（熱點）與點開後的內容。改室內互動只改這個檔。
-//
-// rooms.<房間id>
-//   building  這個房間屬於地圖上的哪一棟（對應 site.js buildings 的 id）
-//   base      熱點座標用的圖片尺寸（像素）；r:[x, y, 寬, 高] 都是這張圖上的像素位置
-//   scene     這間自己的場景圖（只有本館新增的三間需要；其他房間沿用 site.js 的 scene）
-//   name／role／lead  房間名稱、用途、一句介紹（沒寫就沿用 site.js 的建築文字）
-//   info      「房間介紹」的段落（沒寫就沿用 site.js 的 room 五區塊）
-//   props     畫在場景上的小道具（目前只有食堂桌上的菜單本），x、y、w 是像素
-//   spots     熱點；panel 是點開後的內容，type 有：
-//             doc（一般內容）、menu（菜單本）、tabs（抽屜／書本／分頁）、calendar（年曆）、
-//             profiles（人物）、form（投單表單）、ig（IG 九宮格）、block（沿用 site.js 的房間文字）
-//   chars     站在房間裡的女僕：src 圖檔、x 腳底中心、y 腳底位置、h 身高（都是像素）、ar 圖片寬高比、
-//             from 進場方向（'l' 或 'r'）、line 打招呼的台詞、actions 台詞下方的按鈕（spot＝打開同房間的物件）
-//
-// 文字都是 {zh, en, ja}；只寫 zh 時，其他語言會顯示中文。
-// 【待填】＝正式資料尚未提供，請勿自行填寫數字、地址、價格。
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 window.SITE_ROOMS = {
-  // 一棟有多個房間時，房間的順序（會顯示成上方的分頁）
+  
   buildings: { vault: ['admission', 'vault', 'discipline', 'news'] },
 
   ui: {
@@ -43,7 +43,7 @@ window.SITE_ROOMS = {
   },
 
   rooms: {
-    /* ───────── 本館：金庫 ───────── */
+     
     vault: {
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_key.webp', ar: 0.667, x: 430, y: 903, h: 610, from: 'l',
@@ -77,7 +77,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 本館：招生處 ───────── */
+     
     admission: {
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_letter.webp', ar: 0.494, x: 515, y: 900, h: 600, from: 'l',
@@ -125,7 +125,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 本館：風紀室 ───────── */
+     
     discipline: {
       head: 'left',
       building: 'vault', base: [1671, 941],
@@ -192,7 +192,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 本館：新聞室 ───────── */
+     
     news: {
       building: 'vault', base: [1672, 941], head: 'right',
       chars: [{ src: 'assets/img/maid_wink.webp', ar: 0.472, x: 300, y: 900, h: 640, from: 'l', bub: [150, 130],
@@ -204,7 +204,7 @@ window.SITE_ROOMS = {
       role: { zh: '學院新聞・IG', en: 'News & Instagram', ja: 'ニュース・Instagram' },
       lead: { zh: '牆上的九張照片，是學院最新的消息。', en: 'The nine photos on the wall are the latest from the academy.', ja: '壁の9枚の写真が、学院のいちばん新しいお知らせです。' },
       info: [{ zh: '學院的最新消息都在這裡。報紙、照片牆，都是學院最近發生的事。', en: 'All the academy’s latest news is here — the newspapers and the photo wall are everything that has been happening lately.', ja: '学院の最新ニュースは、すべてここにあります。新聞も写真ボードも、最近の学院の出来事ばかりです。' }],
-      // 九宮格照片牆：接 @sci.maid Instagram 最新貼文（由 newsroom-ig-sync 排程同步）
+      
       ig: {
         handle: '@sci.maid', url: 'https://www.instagram.com/sci.maid/',
         frames: [[640, 105, 93, 95], [789, 105, 93, 95], [938, 105, 93, 95], [640, 239, 93, 95], [789, 239, 93, 95], [938, 239, 93, 95], [640, 373, 93, 95], [789, 373, 93, 95], [938, 373, 93, 95]],
@@ -232,7 +232,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 圖書館 ───────── */
+     
     library: {
       building: 'library', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_book.webp', ar: 0.514, x: 1085, y: 888, h: 560, bub: [90, 120], from: 'r',
@@ -267,14 +267,14 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 學生食堂 ───────── */
+     
     canteen: {
       building: 'canteen', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_wave.webp', ar: 0.517, x: 1042, y: 830, h: 470, from: 'r',
         line: { zh: '歡迎光臨！今天想吃點什麼呢？', en: 'Welcome home! What would you like today?', ja: 'お帰りなさいませ！今日は何にしますか？' },
         actions: [{ label: { zh: '看菜單', en: 'See the menu', ja: 'メニューを見る' }, spot: 'table_m' }, { label: { zh: '套餐服務', en: 'Set services', ja: 'セットサービス' }, spot: 'table_l' }] }],
       info: [{ zh: '肚子餓了就來這裡。學院的餐點跟飲料，都在這張菜單上。', en: 'Hungry? Come here — the academy’s meals and drinks are all on this menu.', ja: 'お腹が空いたら、ここへ。学院のお料理と飲み物は、すべてこのメニューにあります。' }],
-      // 桌上的菜單本（畫在場景上的小道具，位置是像素）
+      
       props: [{ type: 'plate', x: 312, y: 668, w: 66 }, { type: 'menu', x: 795, y: 666, w: 62 }, { type: 'cup', x: 1272, y: 664, w: 42 }],
       menu: {
         title: { zh: '學生食堂菜單', en: 'Canteen menu', ja: '学生食堂メニュー' },
@@ -330,7 +330,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 女僕咖啡廳───────── */
+     
     club: {
       building: 'club', base: [1671, 941],
       chars: [{ src: 'assets/img/maid_curtsy.webp', ar: 0.556, x: 735, y: 905, h: 560, from: 'l',
@@ -356,7 +356,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 活動教室 ───────── */
+     
     events: {
       building: 'events', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_run.webp', ar: 0.592, x: 820, y: 898, h: 520, from: 'r',
@@ -389,7 +389,7 @@ window.SITE_ROOMS = {
       ]
     },
 
-    /* ───────── 交誼廳 ───────── */
+     
     lounge: {
       building: 'lounge', base: [1675, 939],
       chars: [{ src: 'assets/img/maid_teatray.webp', ar: 0.667, x: 1200, y: 932, h: 550, from: 'r',

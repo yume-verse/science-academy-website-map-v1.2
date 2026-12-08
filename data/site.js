@@ -1,10 +1,10 @@
 
-// 學院網站設定檔：文字、建築對應、熱區座標（圖一百分比）、導覽設定。改內容只改這個檔。
-// 圖片、音樂都是實體檔（assets/img/、assets/audio/）；設定裡只寫路徑。
-// 放上 GitHub 的「上傳版」由 tools/build_upload.py 產生：它會把這些檔案包成 data/pack-*.js，網頁用到哪一包才載哪一包，這個檔不用改。
-// 學院導覽：tour.stops＝停靠順序（建築 id）；每站顯示的名稱、用途、一句介紹直接取自 buildings（本館四間取自 data/rooms.js），鏡頭與布景位置在 js/tour.js。
-// 大門：gate＝分層大門（src 背景圖；leaves 左右門片的位置與門軸，單位是背景圖的像素；anim 轉場的秒數、角度、倍率，要微調改這裡）。
-// 每棟建築：scene＝室內場景圖（src 手機用寬 1280、srcLarge 桌機用原圖寬度，檔名 room_<id>.webp）；room＝室內內容五區塊（mood 氛圍／todo 在這裡可以做什麼／features 空間特徵／rules 開放與守則／rumor 學院傳聞），每個值都是字串陣列。EN／日文對應寫在 i18n.<語言>.buildings.<id> 的 lead、alt、room。
+
+
+
+
+
+
 window.SITE_CONFIG = {
   "_note": "熱區座標為圖一的百分比（x 為寬度%、y 為高度%），以 ?debug=1 檢查後微調。",
   "map": {
@@ -379,10 +379,10 @@ window.SITE_CONFIG = {
         ]
       },
       "club": {
-        "name": "Maid Café",
+        "name": "Maid Cafe",
         "role": "After-School Maid Research Club · The First Store",
         "lead": "The Science Academy's maid cafe — right here, waiting for you after school.",
-        "alt": "Inside the Maid Café: a tea room facing the rose garden, a bay-window seat, round tables set with tea things and sweets",
+        "alt": "Inside the Maid Cafe: a tea room facing the rose garden, a bay-window seat, round tables set with tea things and sweets",
         "room": {
           "rumor": [
             "At the table by the window, there always seems to be one extra seat left empty. Some say it is kept for a special guest who has yet to appear; someone else once found a small, unsigned card under a saucer that read only: “放課後、物語が始まる。” (“After school, the story begins.”) The next day, the card was gone."

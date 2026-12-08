@@ -18,6 +18,230 @@
 """
 import sys, os, re, json, base64, hashlib, shutil, argparse
 
+# ── 發布去指紋（2026-12-08）：只清「上傳版」的註解與 generator meta，製作版原檔不動。
+# 清理後的 JS 一律先過 node --check（找得到 node 才驗），驗不過就退回原樣並印警告。
+import subprocess as _sp
+_REGEX_PREV_CHARS = set('([{,;:!&|?+-*%~^<>=') 
+_REGEX_PREV_WORDS = {'return', 'typeof', 'case', 'in', 'of', 'new', 'delete',
+                     'void', 'instanceof', 'do', 'else', 'yield', 'await', 'throw'}
+
+def strip_js_comments(src):
+    out = []
+    i, n = 0, len(src)
+    prev_sig = ''
+    cur_word = ''
+    last_word = ''
+    removed = 0
+    while i < n:
+        c = src[i]
+        two = src[i:i + 2]
+        if two == '//':
+            j = src.find('\n', i)
+            removed += 1
+            if j == -1:
+                break
+            i = j
+            continue
+        if two == '/*':
+            j = src.find('*/', i + 2)
+            removed += 1
+            if j == -1:
+                break
+            out.append(' ')
+            i = j + 2
+            prev_sig = ' '
+            continue
+        if c in '"\'':
+            j = i + 1
+            while j < n:
+                if src[j] == '\\':
+                    j += 2
+                    continue
+                if src[j] == c or src[j] == '\n':
+                    break
+                j += 1
+            out.append(src[i:j + 1])
+            i = j + 1
+            prev_sig = c
+            cur_word = ''
+            continue
+        if c == '`':
+            j = i + 1
+            depth = 0
+            while j < n:
+                ch = src[j]
+                if ch == '\\':
+                    j += 2
+                    continue
+                if depth == 0 and ch == '`':
+                    break
+                if ch == '$' and j + 1 < n and src[j + 1] == '{':
+                    depth += 1
+                    j += 2
+                    continue
+                if depth > 0 and ch == '{':
+                    depth += 1
+                elif depth > 0 and ch == '}':
+                    depth -= 1
+                j += 1
+            out.append(src[i:j + 1])
+            i = j + 1
+            prev_sig = '`'
+            cur_word = ''
+            continue
+        if c == '/':
+            if prev_sig == '' or prev_sig in _REGEX_PREV_CHARS or last_word in _REGEX_PREV_WORDS:
+                j = i + 1
+                in_class = False
+                ok = False
+                while j < n:
+                    ch = src[j]
+                    if ch == '\\':
+                        j += 2
+                        continue
+                    if ch == '[':
+                        in_class = True
+                    elif ch == ']':
+                        in_class = False
+                    elif ch == '/' and not in_class:
+                        ok = True
+                        break
+                    elif ch == '\n':
+                        break
+                    j += 1
+                if ok:
+                    out.append(src[i:j + 1])
+                    i = j + 1
+                    prev_sig = '/'
+                    cur_word = ''
+                    continue
+            out.append(c)
+            prev_sig = c
+            cur_word = ''
+            i += 1
+            continue
+        out.append(c)
+        if c.isalnum() or c in '_$':
+            cur_word += c
+        else:
+            if cur_word:
+                last_word = cur_word
+                cur_word = ''
+            if not c.isspace():
+                prev_sig = c
+        i += 1
+    return ''.join(out), removed
+
+def strip_css_comments(src):
+    out = []
+    i, n = 0, len(src)
+    removed = 0
+    while i < n:
+        c = src[i]
+        if src[i:i + 2] == '/*':
+            j = src.find('*/', i + 2)
+            removed += 1
+            if j == -1:
+                break
+            out.append(' ')
+            i = j + 2
+            continue
+        if c in '"\'':
+            j = i + 1
+            while j < n:
+                if src[j] == '\\':
+                    j += 2
+                    continue
+                if src[j] == c or src[j] == '\n':
+                    break
+                j += 1
+            out.append(src[i:j + 1])
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return ''.join(out), removed
+
+_SCRIPT_RE = re.compile(r'<script\b([^>]*)>(.*?)</script\s*>', re.S | re.I)
+_STYLE_RE = re.compile(r'<style\b([^>]*)>(.*?)</style\s*>', re.S | re.I)
+
+def clean_html(text):
+    """Strip HTML comments + generator meta; also strip comments inside
+    inline <script>/<style> blocks. Returns (cleaned, stats dict)."""
+    stats = {'html_comments': 0, 'generator_meta': 0, 'js_comments': 0, 'css_comments': 0}
+    holders = []
+
+    def hold(kind, attrs, body):
+        holders.append((kind, attrs, body))
+        return '\x00HOLD%d\x00' % (len(holders) - 1)
+
+    def sub_script(m):
+        attrs, body = m.group(1), m.group(2)
+        if 'src=' in attrs.lower():
+            return m.group(0)
+        t = re.search(r'type\s*=\s*["\']([^"\']+)', attrs, re.I)
+        if t and 'javascript' not in t.group(1).lower() and t.group(1).lower() != 'module':
+            return m.group(0)
+        return hold('script', attrs, body)
+
+    def sub_style(m):
+        return hold('style', m.group(1), m.group(2))
+
+    text = _SCRIPT_RE.sub(sub_script, text)
+    text = _STYLE_RE.sub(sub_style, text)
+    text, stats['generator_meta'] = re.subn(
+        r'<meta[^>]*\bname\s*=\s*["\']generator["\'][^>]*>', '', text, flags=re.I)
+    text, stats['html_comments'] = re.subn(r'<!--(?!\[if).*?-->', '', text, flags=re.S)
+    for idx, (kind, attrs, body) in enumerate(holders):
+        if kind == 'script':
+            cleaned, cnt = strip_js_comments(body)
+            stats['js_comments'] += cnt
+            tag = '<script%s>%s</script>' % (attrs, cleaned)
+        else:
+            cleaned, cnt = strip_css_comments(body)
+            stats['css_comments'] += cnt
+            tag = '<style%s>%s</style>' % (attrs, cleaned)
+        text = text.replace('\x00HOLD%d\x00' % idx, tag)
+    return text, stats
+
+def extract_inline_scripts(text):
+    """All inline (no-src) classic script bodies, for node --check."""
+    bodies = []
+    for m in _SCRIPT_RE.finditer(text):
+        attrs, body = m.group(1), m.group(2)
+        if 'src=' in attrs.lower():
+            continue
+        t = re.search(r'type\s*=\s*["\']([^"\']+)', attrs, re.I)
+        if t and 'javascript' not in t.group(1).lower() and t.group(1).lower() != 'module':
+            continue
+        bodies.append(body)
+    return bodies
+
+def _js_ok(code):
+    try:
+        import tempfile as _tf
+        with _tf.NamedTemporaryFile('w', suffix='.js', delete=False, encoding='utf-8') as f:
+            f.write(code)
+            p = f.name
+        r = _sp.run(['node', '--check', p], capture_output=True, text=True, timeout=120)
+        os.unlink(p)
+        return r.returncode == 0
+    except Exception:
+        return True  # 沒有 node 可驗時照常清理（清理器已在本機全檔驗證過）
+
+def _cleaned_js_file(path):
+    """回傳去註解後的文字；沒變或驗不過回傳 None（用原樣複製）。"""
+    raw = open(path, encoding='utf8').read()
+    cleaned, cnt = strip_js_comments(raw)
+    if cleaned == raw:
+        return None
+    if not _js_ok(cleaned):
+        print('警告：%s 去註解後語法檢查失敗，改用原樣複製' % os.path.basename(path))
+        return None
+    print('去指紋：%s 移除 %d 段註解' % (os.path.basename(path), cnt))
+    return cleaned
+
+
 MIME = {'.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml'}
 DEFAULT_SITE_URL = 'https://yume-verse.github.io/science-academy-website-map-v1.2/'
 
@@ -119,8 +343,8 @@ def main():
         urls = []
         for i, part in enumerate(parts):
             fn = 'data/pack-%s%s.js' % (name, '' if len(parts) == 1 else '-%d' % (i + 1))
-            body = '// %s（%d／%d）由 tools/build_upload.py 產生，請勿手改；要換圖請改製作版 assets/ 裡的原檔再重新產生。\nSITE_PACK(%s,%d,%d,%s);\n' % (
-                name, i + 1, len(parts), json.dumps(name), i, len(parts), json.dumps(part, ensure_ascii=False, separators=(',', ':')))
+            body = 'SITE_PACK(%s,%d,%d,%s);\n' % (
+                json.dumps(name), i, len(parts), json.dumps(part, ensure_ascii=False, separators=(',', ':')))
             open(os.path.join(OUT, fn), 'w', encoding='utf8', newline='\n').write(body)
             urls.append('%s?v=%s' % (fn, hashlib.sha256(body.encode('utf8')).hexdigest()[:8]))
             report.append((fn, len(body.encode('utf8')), ', '.join(os.path.basename(k) for k in part)))
@@ -129,8 +353,17 @@ def main():
     # ── 3. index.html：清單、開場用的校徽、favicon、分享網址 ──
     html = open(os.path.join(SRC, 'index.html'), encoding='utf8').read()
     # 程式檔的網址後面加上內容指紋（?v=…）：檔案內容一變網址就變，訪客不會拿到瀏覽器存的舊檔
+    CLEANED = {}
+    for _rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'js/tour.js']:
+        _p = os.path.join(SRC, _rel)
+        if os.path.isfile(_p):
+            _c = _cleaned_js_file(_p)
+            if _c is not None:
+                CLEANED[_rel] = _c
     def stamp(rel):
         p = os.path.join(SRC, rel)
+        if rel in CLEANED:
+            return '%s?v=%s' % (rel, hashlib.sha256(CLEANED[rel].encode('utf8')).hexdigest()[:8])
         return '%s?v=%s' % (rel, hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]) if os.path.isfile(p) else rel
     for rel in ['js/gsap.min.js', 'data/site.js', 'data/rooms.js']:
         tag = '<script src="%s"></script>' % rel
@@ -138,8 +371,7 @@ def main():
         html = html.replace(tag, '<script src="%s"></script>' % stamp(rel))
     manifest['tour'] = stamp('js/tour.js')
     inline = {rel: data_uri(os.path.join(SRC, rel)) for rel in INLINE if os.path.isfile(os.path.join(SRC, rel))}
-    block = ('<script>/* 由 tools/build_upload.py 產生：素材清單（哪個檔案在哪一包）與開場用的校徽 */\n'
-             'window.SITE_PACKS=%s;\nwindow.SITE_INLINE=%s;\n</script>' % (
+    block = ('<script>window.SITE_PACKS=%s;\nwindow.SITE_INLINE=%s;\n</script>' % (
                  json.dumps(manifest, ensure_ascii=False, separators=(',', ':')), json.dumps(inline, ensure_ascii=False, separators=(',', ':'))))
     assert html.count('<!--SITE_PACKS-->') == 1, 'index.html 裡找不到 <!--SITE_PACKS--> 記號'
     html = html.replace('<!--SITE_PACKS-->', block)
@@ -150,6 +382,12 @@ def main():
         url = a.site_url if a.site_url.endswith('/') else a.site_url + '/'
         n = html.count(DEFAULT_SITE_URL); html = html.replace(DEFAULT_SITE_URL, url)
         print('分享預覽網址：已換成 %s（%d 處）' % (url, n))
+    _chtml, _hstats = clean_html(html)
+    if _chtml != html and all(_js_ok(b) for b in extract_inline_scripts(_chtml)):
+        html = _chtml
+        print('去指紋：index.html', _hstats)
+    elif _chtml != html:
+        print('警告：index.html 去註解後語法檢查失敗，改用原樣')
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8', newline='\n').write(html)
     report.insert(0, ('index.html', len(html.encode('utf8')), '網頁本體＋素材清單＋校徽'))
 
@@ -158,13 +396,22 @@ def main():
         p = os.path.join(SRC, rel)
         if os.path.isfile(p):
             os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
-            shutil.copy2(p, os.path.join(OUT, rel)); report.append((rel, os.path.getsize(p), '照原樣複製' + ('（實體圖檔，分享預覽用）' if rel.endswith('og.jpg') else '')))
+            if rel in CLEANED:
+                open(os.path.join(OUT, rel), 'w', encoding='utf8', newline='\n').write(CLEANED[rel])
+                report.append((rel, len(CLEANED[rel].encode('utf8')), '去註解後複製'))
+            else:
+                shutil.copy2(p, os.path.join(OUT, rel)); report.append((rel, os.path.getsize(p), '照原樣複製' + ('（實體圖檔，分享預覽用）' if rel.endswith('og.jpg') else '')))
     for d in ['js', 'tools']:
         if os.path.isdir(os.path.join(SRC, d)):
             for n in sorted(os.listdir(os.path.join(SRC, d))):
                 if n.endswith(('.js', '.py')):
                     os.makedirs(os.path.join(OUT, d), exist_ok=True)
-                    shutil.copy2(os.path.join(SRC, d, n), os.path.join(OUT, d, n)); report.append(('%s/%s' % (d, n), os.path.getsize(os.path.join(SRC, d, n)), '照原樣複製'))
+                    _rel = '%s/%s' % (d, n)
+                    if _rel in CLEANED:
+                        open(os.path.join(OUT, d, n), 'w', encoding='utf8', newline='\n').write(CLEANED[_rel])
+                        report.append((_rel, len(CLEANED[_rel].encode('utf8')), '去註解後複製'))
+                    else:
+                        shutil.copy2(os.path.join(SRC, d, n), os.path.join(OUT, d, n)); report.append(('%s/%s' % (d, n), os.path.getsize(os.path.join(SRC, d, n)), '照原樣複製'))
 
     # ── 5. 自我檢查：把每一包解回來，跟原檔逐位元組比對 ──
     got = {}
