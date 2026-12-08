@@ -145,23 +145,27 @@ window.SITE_ROOMS = {
               { zh: '請勿觸碰女僕與工作人員', en: 'Please do not touch maids or staff', ja: 'メイド・スタッフへのお触りは禁止です' },
               { zh: '請勿索取私人聯絡方式', en: 'Please do not ask for personal contact details', ja: '個人の連絡先は聞かないでください' },
               { zh: '請勿在店外等候或跟隨工作人員', en: 'Please do not wait outside for or follow staff', ja: '店外での待ち伏せ・つきまといは禁止です' },
-              { zh: '請遵守用餐時間', en: 'Please keep to your seating time', ja: '利用時間を守ってください' }
-            ] } },
-        { id: 'n2', r: [803, 225, 145, 200], label: { zh: '告示二：拍照規則', en: 'Notice 2: Photos', ja: '掲示2：撮影のきまり' },
-          panel: { type: 'doc', paper: true, title: { zh: '告示二　拍照規則', en: 'Notice 2 — Photos', ja: '掲示2　撮影のきまり' },
-            list: [
+              { zh: '請遵守用餐時間', en: 'Please keep to your seating time', ja: '利用時間を守ってください' },
               { zh: '可以拍攝自己的餐點', en: 'Photos of your own food are welcome', ja: 'ご自身のお料理の撮影はOK' },
               { zh: '全店禁止使用閃光燈拍攝', en: 'No flash photography anywhere in the academy', ja: '館内はフラッシュ撮影禁止です' },
               { zh: '店內禁止拍攝女僕與工作人員；想合照請使用拍立得服務', en: 'No photos of maids or staff; for a photo together, use the polaroid service', ja: 'メイド・スタッフの撮影は禁止。一緒に撮りたいときはチェキをどうぞ' },
               { zh: '請勿拍攝其他客人', en: 'Please do not photograph other guests', ja: '他のお客さまは撮らないでください' }
             ] } },
-        { id: 'n3', r: [992, 225, 145, 200], label: { zh: '告示三：違規處理', en: 'Notice 3: If rules are broken', ja: '掲示3：違反したとき' },
-          panel: { type: 'doc', paper: true, title: { zh: '告示三　違規處理', en: 'Notice 3 — If rules are broken', ja: '掲示3　違反したとき' },
+        { id: 'n2', r: [803, 225, 145, 200], label: { zh: '告示二：違規處理', en: 'Notice 2: If rules are broken', ja: '掲示2：違反したとき' },
+          panel: { type: 'doc', paper: true, title: { zh: '告示二　違規處理', en: 'Notice 2 — If rules are broken', ja: '掲示2　違反したとき' },
             list: [
               { zh: '第一次：風紀委員提醒', en: 'First time: a reminder from staff', ja: '1回目：風紀委員から注意' },
               { zh: '再次違規：請離店', en: 'Again: asked to leave', ja: '2回目：ご退店いただきます' },
               { zh: '情節嚴重：謝絕再次入社', en: 'Serious cases: no return to the academy', ja: '悪質な場合：今後の入社をお断りします' }
             ] } },
+        { id: 'n3', r: [992, 225, 145, 200], label: { zh: '告示三：出禁名單', en: 'Notice 3: No-entry list', ja: '掲示3：出入禁止リスト' },
+          panel: { type: 'doc', paper: true, title: { zh: '告示三　出禁名單', en: 'Notice 3 — No-entry list', ja: '掲示3　出入禁止リスト' },
+            body: [
+              { zh: '為維護安全及優質的校園環境，希恩絲學院對下列主人／大小姐謝絕招待。本名單依各店家公開公告整理，僅列暱稱，不另述事由。', en: 'To keep the academy safe and welcoming, Science Academy does not receive the following masters and mistresses. This list is compiled from the public notices of other shops — nicknames only, with no reasons stated.', ja: '安全で心地よい学院のため、下記のご主人様・お嬢様のご入校をお断りしています。各店の公開公告をもとに、ニックネームのみを掲載しています（理由は記していません）。' },
+              { zh: '星魂（傑克）、良政、澤拉圖、巴那、小羽、關宇、文華、月（tsuki）、Kiora、伍O殷、毛怪、小翔、腫泡泡、陳若天、小安、醫生、Abby Gu、Jia Qi、咩噗、芋圓、家軒、雪（阿雪）、黃x銘、老賴主人、曉林、思思、官若、黑豬、肥奴、林先生、BC、松永、RAISON、爹爹、安澄、小宇、脆脆、Mio、煙斗、雷姆、河景、判官、梁先生、飛鳥、阿元、奧斯卡、Joe、兔兔、萌萌、KEN（吉伊）、盤子、yi（問問）、奕暈、路西法、述月、ZET、維克、月、企鵝、KoKo、寶哥、ALBERT、建建、貝倫、小宴、琴、Ken、Jason、夜赫、蘇打、小銘、小白/Yuki、小X態' }
+            ],
+            note: { zh: '若您認為名單誤列，可以申請特別許可進入學院：學院收到申請後會向原店家查證，申訴屬實者會給予特別許可。', en: 'If you believe you were listed by mistake, you may apply for special permission to enter: the academy will verify with the original shop, and a justified appeal will be granted special permission.', ja: '誤って掲載されたと思われる方は、特別許可を申請できます。学院が元の店に確認し、正当な場合は特別許可を出します。' },
+            actions: [{ label: { zh: '申請特別許可', en: 'Apply for special permission', ja: '特別許可を申請する' }, url: 'https://sci-maid.moe/appeal' }] } },
         { id: 'book', r: [478, 592, 290, 82], label: { zh: '規則手冊', en: 'Rule book', ja: '規則の本' },
           panel: { type: 'doc', title: { zh: '校規全文', en: 'Full rules', ja: '校則全文' },
             body: [{ zh: '希恩絲學院的校規全文。來訪的每位主人、大小姐，都請先讀過一遍喔。', en: 'The full academy rules. Masters and mistresses, please read them once before you settle in.', ja: '希恩絲学院の校則全文です。ご来校のご主人様・お嬢様は、まず一読をお願いします。' }],
