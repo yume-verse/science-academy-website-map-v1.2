@@ -71,7 +71,7 @@ window.SITE_ROOMS = {
         { id: 'cab_l', r: [0, 215, 320, 485], label: { zh: '左側檔案櫃', en: 'Left cabinet', ja: '左のキャビネット' },
           panel: { type: 'doc', title: { zh: '投資簡報下載', en: 'Investor deck', ja: '投資資料のダウンロード' },
             body: [{ zh: '面試時發給應徵者的學院介紹資料，已經整合成一份 PDF。按下載後輸入密碼，就能取得檔案。', en: 'The academy introduction handout from our interviews, combined into one PDF. Press download and enter the password to get the file.', ja: '面接でお渡しした学院紹介資料を、1つの PDF にまとめました。ダウンロードボタンを押してパスワードを入力すると取得できます。' }],
-            actions: [{ label: { zh: '下載簡報（PDF）', en: 'Download the deck (PDF)', ja: '資料をダウンロード（PDF）' }, dl: 'download/investor-handout.pdf', pw: '0909658980' }] } },
+            actions: [{ label: { zh: '下載簡報（PDF）', en: 'Download the deck (PDF)', ja: '資料をダウンロード（PDF）' }, vault: 'handout' }] } },
         { id: 'scales', bare: true, r: [562, 515, 95, 105], label: { zh: '天秤', en: 'Scales', ja: '天秤' },
           panel: { type: 'scales' } }
       ]
