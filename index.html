@@ -1060,7 +1060,8 @@ function playIntro(){
   $('#lines').innerHTML=locIntro().lines.map(l=>`<p>${esc(l)}</p>`).join('');
   const intro=$('#intro');let done=false;
   const end=()=>{if(done)return;done=true;store.set('sa_intro_seen','1');tl.kill();
-    gsap.to(intro,{opacity:0,duration:RM?.01:.5,onComplete(){intro.remove();toGate()}})};
+    
+    toGate(()=>gsap.to(intro,{opacity:0,duration:RM?.01:.5,onComplete(){intro.remove();if(state==='gate'&&!$('#gate').hidden)$('#enter').focus()}}))};
   intro.addEventListener('click',end);addEventListener('keydown',function k(e){removeEventListener('keydown',k);end()});
   setVB(gateBox());
   const tl=gsap.timeline();
@@ -1118,7 +1119,7 @@ function gateReady(){
     else sh.style.webkitMaskImage=sh.style.maskImage=`url("${(G.url&&G.url[k])||L.src}")`; 
   });
   gateTries=0;G.ok=true;$('#gate').classList.add('ready');gateLayout();
-  if(state==='gate'&&!busy){if(!$('#gateWait').hidden){$('#gate').hidden=false;$('#enter').focus()}gateShow()}
+  if(state==='gate'&&!busy){if(!$('#gateWait').hidden){$('#gate').hidden=false;if(!$('#intro'))$('#enter').focus()}gateShow()}
 }
 function gateLayout(){ 
   if(!G.ok)return;
@@ -1142,23 +1143,35 @@ function gateLayout(){
   }else{sc.style.background=SA_NIGHT()?'#08193f':'';bg.style.webkitMaskImage=bg.style.maskImage=''}
   $('#gateGlow').style.background=`radial-gradient(circle at ${ox}px ${oy}px,#fff 0,#fffaf0 16%,#fff9 38%,#fff0 70%)`;
 }
-function gateShow(){
-  gateLayout(); 
-  requestAnimationFrame(()=>{gateLayout();
-    gsap.set('#gateScene',{opacity:1}); 
-    const w=$('#gateWait');
-    if(!w.hidden)gsap.to(w,{opacity:0,duration:RM?.01:.3,ease:'power1.out',onComplete(){w.hidden=true;w.style.opacity=''}}); 
-    if(!RM){Petals.start(gateAnim().petals);gateParallax(true)} 
-  });
+function gateShow(then){   
+  gateLayout();
+  let shown=false;
+  const show=()=>{if(shown)return;shown=true;
+    requestAnimationFrame(()=>{gateLayout();
+      gsap.set('#gateScene',{opacity:1});          
+      requestAnimationFrame(()=>{                  
+        const w=$('#gateWait');
+        if(!w.hidden)gsap.to(w,{opacity:0,duration:RM?.01:.3,ease:'power1.out',onComplete(){w.hidden=true;w.style.opacity=''}});
+        if(!RM&&state==='gate'){Petals.start(gateAnim().petals);gateParallax(true)}
+        if(then)then();
+      });
+    });
+  };
+  
+  Promise.all([$('#gateBg'),$('.gleaf.l .gc'),$('.gleaf.r .gc')].map(im=>im&&im.decode?im.decode().catch(()=>{}):0)).then(show,show);
+  setTimeout(show,700);
 }
 function gateHide(){$('#gate').hidden=true;Petals.stop();gateParallax(false)}
-function toGate(){
-  setState('gate');setVB(gateBox());$('#board').style.display='none';$('#quick').style.visibility='hidden';
-  if(!G.ok&&!G.failed){$('#gateWait').hidden=false;$('#enter').onclick=openGate;return}
-  const w=$('#gateWait');w.style.opacity='';w.hidden=false; 
-  $('#gate').hidden=false;$('#enter').focus();$('#enter').onclick=openGate;
-  if(G.ok){gateLayout();gateShow();
-    [180,500,1000].forEach(ms=>setTimeout(()=>{if(state==='gate'&&!G.opening)gateLayout()},ms))} 
+function toGate(then){   
+  const covered=typeof then==='function',next=fn=>requestAnimationFrame(()=>requestAnimationFrame(fn));
+  setState('gate');setVB(gateBox());$('#board').style.display='none';$('#quick').style.visibility='hidden';$('#enter').onclick=openGate;
+  const w=$('#gateWait'),gate=$('#gate');
+  if(G.failed){w.hidden=true;gate.hidden=false;if(covered)next(then);else $('#enter').focus();return}   
+  if(!G.ok){w.style.opacity='';w.hidden=false;if(covered)next(then);return}                              
+  if(covered)w.hidden=true;else{w.style.opacity='';w.hidden=false}                                       
+  gate.hidden=false;if(!covered)$('#enter').focus();
+  gateShow(then);
+  [180,500,1000].forEach(ms=>setTimeout(()=>{if(state==='gate'&&!G.opening)gateLayout()},ms));
 }
 let gpx=null;
 function gateParallax(on){ 
