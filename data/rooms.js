@@ -213,7 +213,8 @@ window.SITE_ROOMS = {
         handle: '@sci.maid', url: 'https://www.instagram.com/sci.maid/',
         frames: [[640, 105, 93, 95], [789, 105, 93, 95], [938, 105, 93, 95], [640, 239, 93, 95], [789, 239, 93, 95], [938, 239, 93, 95], [640, 373, 93, 95], [789, 373, 93, 95], [938, 373, 93, 95]],
         posts: [
-          { img: 'assets/img/ig-01.webp', date: '2026.12.03', url: 'https://www.instagram.com/reel/DgfI2ZVzUdD/', cap: { zh: "學院官網正式上線", en: "The academy website is live", ja: "学院の公式サイトがオープン" }, full: { zh: "✦ 學院官網，正式上線 ✦\n\n第一批女僕新生已陸續報到，\n學院也悄悄展開了開學前的準備！\n\n各位是不是也很好奇，\n未來的校園生活呢？\n\n線上校園正式開放參觀！♡\n每一處角落，都藏著等待探索的小小驚喜。\n\n在正式開學之前，\n不妨先來一場屬於你的校園巡禮吧 ♡\n\nsci-maid.moe\n\n✦ 12/14 試營運・準備迎接開學日\n期待與各位在學院相遇！\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀", en: "✦ The Academy Website Is Now Live ✦\n\nThe first class of new maids has been arriving one by one,\nand the academy has quietly begun its preparations for the opening!\n\nAren't you curious, too,\nabout the campus life that awaits?\n\nThe online campus is now officially open for visits! ♡\nEvery corner hides a little surprise waiting to be discovered.\n\nBefore the school term officially begins,\nwhy not take a campus tour of your own? ♡\n\nsci-maid.moe\n\n✦ 12/14 Trial opening — getting ready to welcome the first day of school\nWe look forward to meeting you at the academy!\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀", ja: "✦ 学院の公式サイト、正式オープン ✦\n\n第一期のメイド新入生たちが続々と到着し、\n学院でも開校前の準備がひそかに始まっています！\n\nみなさんも気になりませんか、\nこれからのキャンパスライフが？\n\nオンラインキャンパスが正式に公開されました！♡\nどの角にも、探索を待つ小さな驚きが隠れています。\n\n正式な開校の前に、\nあなただけのキャンパスツアーはいかがですか ♡\n\nsci-maid.moe\n\n✦ 12/14 プレオープン・開校日に向けて準備中\n学院でみなさんにお会いできるのを楽しみにしています！\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀" } },
+          { img: 'assets/img/ig-01.webp', date: '2026.12.10', url: 'https://www.instagram.com/p/Dgwul5NDGxm/', cap: { zh: "試營運預約登記開放，邀請將透過 IG 私訊送出", en: "Trial-opening reservations are open — invitations go out by Instagram DM", ja: "プレオープン予約受付中、招待はInstagramのDMでお届け" }, full: { zh: "試營運期間，許多服務尚未開放，實習女僕們也還在努力學習，體驗或許不盡完美，還請主人、大小姐多多包涵。\n\n如果能接受這些小小的不完美，也願意包容實習女僕們，歡迎填單申請喔。\n\n學院的接待能力有限，確認可以接待的時段與人數後，會一一透過 IG 私訊送出試營運體驗邀請——請先追蹤學院 IG、留意陌生訊息，邀請訊息裡會附上學院地址和 App 專屬邀請碼。\n\n試營運預約登記 ▸ https://sci-maid.moe/reservation\n\n希恩絲學院，歡迎各位主人、大小姐光臨 ♡", en: "During the trial opening, many services are not yet available, and our trainee maids are still learning hard, so the experience may not be perfect — we ask our masters and young ladies for your kind understanding.\n\nIf you can accept these small imperfections and are willing to be patient with our trainee maids, you are welcome to fill in the form and apply.\n\nThe academy's capacity is limited. Once we have confirmed the times and party sizes we can accommodate, we will send trial-opening experience invitations one by one via Instagram DM — please follow the academy's Instagram first and watch for message requests; the invitation message will include the academy address and an App-exclusive invitation code.\n\nTrial opening reservation registration ▸ https://sci-maid.moe/reservation\n\nScience Academy welcomes all our masters and young ladies ♡", ja: "プレオープン期間中、まだ開放されていないサービスも多く、研修中のメイドたちも一生懸命勉強中です。体験は完璧ではないかもしれませんが、ご主人様、お嬢様、どうかご容赦ください。\n\nこれらの小さな不完全さを受け入れ、研修中のメイドたちを温かく見守っていただける方は、ぜひフォームからお申し込みください。\n\n学院の受け入れ人数には限りがあります。受け入れ可能な時間帯と人数を確認したうえで、InstagramのDMでプレオープン体験の招待を順次お送りします——まず学院のInstagramをフォローして、メッセージリクエストにご注意ください。招待メッセージには学院の住所とアプリ専用招待コードが含まれます。\n\nプレオープン予約登録 ▸ https://sci-maid.moe/reservation\n\n希恩絲学院、ご主人様、お嬢様のお越しをお待ちしております ♡" } },
+          { img: 'assets/img/ig-02.webp', date: '2026.12.03', url: 'https://www.instagram.com/reel/DgfI2ZVzUdD/', cap: { zh: "學院官網正式上線", en: "The academy website is live", ja: "学院の公式サイトがオープン" }, full: { zh: "✦ 學院官網，正式上線 ✦\n\n第一批女僕新生已陸續報到，\n學院也悄悄展開了開學前的準備！\n\n各位是不是也很好奇，\n未來的校園生活呢？\n\n線上校園正式開放參觀！♡\n每一處角落，都藏著等待探索的小小驚喜。\n\n在正式開學之前，\n不妨先來一場屬於你的校園巡禮吧 ♡\n\nsci-maid.moe\n\n✦ 12/14 試營運・準備迎接開學日\n期待與各位在學院相遇！\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀", en: "✦ The Academy Website Is Now Live ✦\n\nThe first class of new maids has been arriving one by one,\nand the academy has quietly begun its preparations for the opening!\n\nAren't you curious, too,\nabout the campus life that awaits?\n\nThe online campus is now officially open for visits! ♡\nEvery corner hides a little surprise waiting to be discovered.\n\nBefore the school term officially begins,\nwhy not take a campus tour of your own? ♡\n\nsci-maid.moe\n\n✦ 12/14 Trial opening — getting ready to welcome the first day of school\nWe look forward to meeting you at the academy!\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀", ja: "✦ 学院の公式サイト、正式オープン ✦\n\n第一期のメイド新入生たちが続々と到着し、\n学院でも開校前の準備がひそかに始まっています！\n\nみなさんも気になりませんか、\nこれからのキャンパスライフが？\n\nオンラインキャンパスが正式に公開されました！♡\nどの角にも、探索を待つ小さな驚きが隠れています。\n\n正式な開校の前に、\nあなただけのキャンパスツアーはいかがですか ♡\n\nsci-maid.moe\n\n✦ 12/14 プレオープン・開校日に向けて準備中\n学院でみなさんにお会いできるのを楽しみにしています！\n\n#希恩絲學院 #放課後女僕研究社 #台中女僕咖啡 #女僕咖啡廳 #線上校園參觀" } },
         ]
       },
       spots: [
@@ -411,9 +412,9 @@ window.SITE_ROOMS = {
       ],
       profiles: [
         { img: 'xiaoxi', name: { zh: '小希', en: 'Kisa-chan', ja: 'きさちゃん' }, role: { zh: '學院看板娘・2D 虛擬女僕', en: 'Academy mascot — 2D virtual maid', ja: '学院の看板娘・2Dバーチャルメイド' }, desc: { zh: '住在學院裡的看板娘。幸運物：小星星、月亮胸針；幸運色：月光金。', en: 'The academy mascot who lives right here in the academy. Lucky items: little stars and a moon brooch; lucky colour: moonlight gold.', ja: '学院に住む看板娘。ラッキーアイテム：小さな星と月のブローチ。ラッキーカラー：月光ゴールド。' } },
-        { name: { zh: '第一位已招募女僕', en: 'Recruited maid No. 1', ja: '採用メイド1人目' } },
-        { name: { zh: '第二位已招募女僕', en: 'Recruited maid No. 2', ja: '採用メイド2人目' } },
-        { name: { zh: '第三位已招募女僕', en: 'Recruited maid No. 3', ja: '採用メイド3人目' } },
+        { name: { zh: 'ここ（coco）', en: 'Coco', ja: 'ここ（coco）' }, role: { zh: '女僕長', en: 'Head maid', ja: 'メイド長' } },
+        { name: { zh: 'やき（yaki）', en: 'Yaki', ja: 'やき（yaki）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
+        { name: { zh: 'あゆ（ayu）', en: 'Ayu', ja: 'あゆ（ayu）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: '第四位已招募女僕', en: 'Recruited maid No. 4', ja: '採用メイド4人目' } },
         { name: { zh: '第五位已招募女僕', en: 'Recruited maid No. 5', ja: '採用メイド5人目' } },
         { name: { zh: '第六位已招募女僕', en: 'Recruited maid No. 6', ja: '採用メイド6人目' } },
@@ -430,7 +431,11 @@ window.SITE_ROOMS = {
         { name: { zh: '第十七位已招募女僕', en: 'Recruited maid No. 17', ja: '採用メイド17人目' } },
         { name: { zh: '第十八位已招募女僕', en: 'Recruited maid No. 18', ja: '採用メイド18人目' } },
         { name: { zh: '第十九位已招募女僕', en: 'Recruited maid No. 19', ja: '採用メイド19人目' } },
-        { name: { zh: '第二十位已招募女僕', en: 'Recruited maid No. 20', ja: '採用メイド20人目' } }
+        { name: { zh: '第二十位已招募女僕', en: 'Recruited maid No. 20', ja: '採用メイド20人目' } },
+        { name: { zh: '第二十一位已招募女僕', en: 'Recruited maid No. 21', ja: '採用メイド21人目' } },
+        { name: { zh: '第二十二位已招募女僕', en: 'Recruited maid No. 22', ja: '採用メイド22人目' } },
+        { name: { zh: '第二十三位已招募女僕', en: 'Recruited maid No. 23', ja: '採用メイド23人目' } },
+        { name: { zh: '第二十四位已招募女僕', en: 'Recruited maid No. 24', ja: '採用メイド24人目' } }
       ]
     }
   }
