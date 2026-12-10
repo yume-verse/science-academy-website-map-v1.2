@@ -90,6 +90,10 @@ body.debug .hot{stroke:#e6007a;stroke-dasharray:24 12;fill:#e6007a18}
 #enter:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .gscene{position:absolute;inset:0;opacity:0;visibility:hidden;background:#68a6fc}
 #gate.ready .gscene{visibility:visible}
+#gateWait{position:fixed;inset:0;z-index:45;display:grid;place-items:center;background:#061E3A;text-align:center}
+#gateWait[hidden]{display:none}
+#gateWait img{width:92px;height:auto;opacity:.92}
+#gateWait p{margin:14px 0 0;color:#F3E6D3;font-size:15px;letter-spacing:.12em}
 .gcam{position:absolute;inset:0;will-change:transform}
 .gworld{position:absolute;left:0;top:0;transform-origin:0 0}
 .gbg{position:absolute;left:0;top:0;display:block;max-width:none;will-change:transform,filter}
@@ -570,6 +574,8 @@ body[data-state=intro] #bgmBtn{bottom:112px}
   </div>
 </div>
 
+<div id="gateWait" hidden><div><img data-asset="assets/img/crest-emblem.webp" alt=""><p id="gateWaitTx">場景載入中…</p></div></div>
+
 <header id="bar">
   <button id="home" aria-label="回到校本部全景"><img data-asset="assets/img/crest-emblem.webp" alt="私立希恩絲學院 校徽"></button>
   <nav id="nav" aria-label="主要導覽">
@@ -659,7 +665,7 @@ function locIntro(){const t=L10N(),tr=t&&t.intro;return {lines:(tr&&tr.lines)||C
 function applyLang(l){
   LANG=l;store.set('sa_lang',l);
   document.documentElement.lang=l==='zh'?'zh-Hant-TW':l;
-  $('#gatePh').textContent=ui('gateFallback');$('#enter').textContent=ui('enter');
+  $('#gatePh').textContent=ui('gateFallback');$('#enter').textContent=ui('enter');$('#gateWaitTx').textContent=ui('roomLoading');
   document.querySelector('#nav [data-go="map"]').textContent=ui('navMap');
   document.querySelector('#nav [data-go="tour"]').textContent=ui('navTour');
   document.querySelector('#nav [data-go="club"]').textContent=ui('navClub');
@@ -1100,6 +1106,7 @@ function gateLoad(){
 function gateFail(){ 
   if(G.failed)return;G.failed=true;G.ok=false;
   const gate=$('#gate');gate.classList.remove('ready');gate.classList.add('fallback');Petals.stop();
+  if(state==='gate'){$('#gateWait').hidden=true;gate.hidden=false}
 }
 function gateReady(){
   const g=C.gate;
@@ -1111,7 +1118,7 @@ function gateReady(){
     else sh.style.webkitMaskImage=sh.style.maskImage=`url("${(G.url&&G.url[k])||L.src}")`; 
   });
   gateTries=0;G.ok=true;$('#gate').classList.add('ready');gateLayout();
-  if(state==='gate'&&!busy)gateShow();
+  if(state==='gate'&&!busy){if(!$('#gateWait').hidden){$('#gateWait').hidden=true;$('#gate').hidden=false;$('#enter').focus()}gateShow()}
 }
 function gateLayout(){ 
   if(!G.ok)return;
@@ -1144,7 +1151,9 @@ function gateShow(){
 }
 function gateHide(){$('#gate').hidden=true;Petals.stop();gateParallax(false)}
 function toGate(){
-  setState('gate');setVB(gateBox());$('#board').style.display='none';$('#quick').style.visibility='hidden';$('#gate').hidden=false;$('#enter').focus();$('#enter').onclick=openGate;
+  setState('gate');setVB(gateBox());$('#board').style.display='none';$('#quick').style.visibility='hidden';
+  if(!G.ok&&!G.failed){$('#gateWait').hidden=false;$('#enter').onclick=openGate;return}
+  $('#gate').hidden=false;$('#enter').focus();$('#enter').onclick=openGate;
   if(G.ok){gateLayout();gateShow();
     [180,500,1000].forEach(ms=>setTimeout(()=>{if(state==='gate'&&!G.opening)gateLayout()},ms))} 
 }
