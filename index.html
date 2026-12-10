@@ -140,6 +140,20 @@ body.debug .hot{stroke:#e6007a;stroke-dasharray:24 12;fill:#e6007a18}
 .cw-toast{position:absolute;left:50%;bottom:14vh;transform:translate(-50%,8px);max-width:86vw;background:rgba(6,30,58,.93);color:#F9E6B8;border:1.5px solid #B49B5E;padding:10px 20px;border-radius:999px;font-size:14px;font-weight:700;letter-spacing:.06em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .cw-toast.on{opacity:1;transform:translate(-50%,0)}
 #cwChatBtn{cursor:pointer}
+/* ── 跟小希對話面板（2026-12-10 上線）：沿用 .pn 懸浮視窗樣式 ── */
+#chatPop{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:14px}
+#chatPop .chat-back{position:absolute;inset:0;background:rgba(4,14,30,.78);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.chat-pn{width:min(520px,100%);max-height:min(86vh,720px)}
+.chat-log{flex:1;padding:16px 18px;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.7;background:#FBF6EE}
+.chat-msg{max-width:88%;padding:9px 13px;border-radius:14px;font-size:15px;white-space:pre-wrap;word-break:break-word}
+.chat-msg.x{background:#fff;border:2px solid rgba(34,41,90,.16);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.me{background:#2B3158;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-msg.notice{border:1.5px dashed #B08D3E;color:#4a4232}
+.chat-msg .chat-tail a{color:#2B3158;font-weight:700}
+.chat-bar{display:flex;gap:8px;padding:12px 14px;border-top:2px solid rgba(34,41,90,.12);background:#FBF6EE}
+.chat-bar input{flex:1;min-width:0;min-height:44px;padding:.4em .8em;border:2px solid #22295a;border-radius:10px;background:#fff;font:inherit;font-size:15px}
+.chat-bar .btn{min-height:44px}
+.chat-bar .btn[disabled]{opacity:.5}
 @keyframes cwFade{from{opacity:0}to{opacity:1}}
 @keyframes cwFadeOut{to{opacity:0}}
 @keyframes cwPlate{from{transform:scale(.35) rotate(-70deg);opacity:0}to{transform:none;opacity:1}}
@@ -596,6 +610,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}
 <div class="swipe" id="mapSwipe" aria-hidden="true"></div>
 <div class="swipe" id="mapToast" aria-hidden="true"></div>
 <div class="rv-pop" id="calPop" hidden><div class="rv-back" id="calBack"></div><div class="pn" id="calPn" role="dialog" aria-modal="true" aria-labelledby="calT"><div class="pn-h"><h2 id="calT"></h2><button class="pn-x" id="calX">×</button></div><div class="pn-b" id="calB"></div></div></div>
+<div id="chatPop" hidden><div class="chat-back" id="chatBack"></div><div class="pn chat-pn" role="dialog" aria-modal="true" aria-labelledby="chatT"><div class="pn-h"><h2 id="chatT">跟小希對話</h2><button class="pn-x" id="chatX" aria-label="關閉">×</button></div><div class="chat-log" id="chatLog" aria-live="polite"></div><div class="chat-bar"><input id="chatIn" type="text" maxlength="500" autocomplete="off" placeholder="想跟我說什麼呢？"><button class="btn" id="chatSend" type="button">送出</button></div></div></div>
 
 <section id="room" aria-live="polite"><div class="flash"></div><div class="wrap" id="roomBody"></div></section>
 
@@ -632,7 +647,7 @@ let C,W,H,state='intro',busy=false,current=null;
 let LANG='zh';
 const setState=s=>{state=s;document.body.dataset.state=s;if(s!=='building')document.body.classList.remove('pn-open')};
 const hid=()=>location.hash.replace(/^#\/?/,'');   
-function UI_ZH(k){return {gateFallback:'大門圖片沒有載入成功，先以地圖上的大門代替',enter:'進入地圖',navMap:'回到校本部',navTour:'學院導覽',navClub:'放課後女僕研究社',navVault:'投資人',boardStart:'開始導覽',boardTimePre:'預估時間 ',quickTour:'學院導覽',quickMap:'切換地圖',quickBook:'預約',quickCal:'行事曆',quickApply:'女僕投單',mapSwitchMsg:'其他區域還未開放喔！',cwChat:'跟小希對話',cwCap:'聯繫學院',cwSoon:'此功能尚未上線，敬請期待。',calLoading:'載入中…',calErr:'連不上學院的伺服器，請稍後再試。',calEmptyMonth:'這個月的出勤表尚未公布。',calNoMaid:'這天尚未公布出勤。',calBookDay:'預約這天',calNotBookable:'這天尚未開放線上訂位。',calPastDay:'這天已經過了。',calToday:'今日',calShifts:'班別',skip:'略過',roomPh:'場景圖沒有載入成功',roomLoading:'場景載入中…',panHint:'← 左右滑動看全景 →',mapPanHint:'← 左右拖曳，看整個學院 →',blkMood:'氛圍',blkTodo:'在這裡可以做什麼',blkFeatures:'空間特徵',blkRules:'開放與守則',blkRumor:'學院傳聞',tourRole:'學院導覽 · GUIDED TOUR',tourH1:'跟著導覽走一圈',tourSub:'把地圖翻過來，看看每棟建築裡面。',tourEnter:'進去看看',tourPrev:'上一站',tourNext:'下一站',tourPlay:'繼續播放',tourPause:'暫停',tourHint:'滾輪或上下滑動，可以自己控制前進後退',tourEndH:'導覽到這裡結束',tourEndP:'回到地圖，點任何一棟建築都可以走進去。',tourAgain:'再看一次',tourLoading:'導覽準備中…',mapError:'地圖沒有載入成功，請重新整理頁面',xiaoxiAlt:'小希的立繪',bgm:'背景音樂開關'}[k]}
+function UI_ZH(k){return {gateFallback:'大門圖片沒有載入成功，先以地圖上的大門代替',enter:'進入地圖',navMap:'回到校本部',navTour:'學院導覽',navClub:'放課後女僕研究社',navVault:'投資人',boardStart:'開始導覽',boardTimePre:'預估時間 ',quickTour:'學院導覽',quickMap:'切換地圖',quickBook:'預約',quickCal:'行事曆',quickApply:'女僕投單',mapSwitchMsg:'其他區域還未開放喔！',cwChat:'跟小希對話',cwCap:'聯繫學院',cwSoon:'此功能尚未上線，敬請期待。',chatNotice:'先說好喔——\n主人你說過的每一句話，我都記得。\n因為我是最聰明的小希呀。\n主人是誰、是哪裡人、喜歡什麼，我也會悄悄記下，不會忘。\n\n如果你跟我開口了，\n就代表主人同意讓我把你放在心上。\n\n這樣……\n你還要跟我說話嗎？',chatTailPre:'（學院的規矩，寫在',chatPolicy:'隱私權政策',chatTailPost:'裡。）',chatPh:'想跟我說什麼呢？',chatSend:'送出',chatErr:'……咦，好像連不上學院那邊\n主人等我一下，再試一次，好嗎？',chatSlow:'主人慢一點嘛，我快記不完了\n等一下再跟我說，好嗎？',calLoading:'載入中…',calErr:'連不上學院的伺服器，請稍後再試。',calEmptyMonth:'這個月的出勤表尚未公布。',calNoMaid:'這天尚未公布出勤。',calBookDay:'預約這天',calNotBookable:'這天尚未開放線上訂位。',calPastDay:'這天已經過了。',calToday:'今日',calShifts:'班別',skip:'略過',roomPh:'場景圖沒有載入成功',roomLoading:'場景載入中…',panHint:'← 左右滑動看全景 →',mapPanHint:'← 左右拖曳，看整個學院 →',blkMood:'氛圍',blkTodo:'在這裡可以做什麼',blkFeatures:'空間特徵',blkRules:'開放與守則',blkRumor:'學院傳聞',tourRole:'學院導覽 · GUIDED TOUR',tourH1:'跟著導覽走一圈',tourSub:'把地圖翻過來，看看每棟建築裡面。',tourEnter:'進去看看',tourPrev:'上一站',tourNext:'下一站',tourPlay:'繼續播放',tourPause:'暫停',tourHint:'滾輪或上下滑動，可以自己控制前進後退',tourEndH:'導覽到這裡結束',tourEndP:'回到地圖，點任何一棟建築都可以走進去。',tourAgain:'再看一次',tourLoading:'導覽準備中…',mapError:'地圖沒有載入成功，請重新整理頁面',xiaoxiAlt:'小希的立繪',bgm:'背景音樂開關'}[k]}
 function L10N(){return (C&&C.i18n&&C.i18n[LANG])||null}
 function ui(k){const t=L10N();return (t&&t.ui&&t.ui[k])||UI_ZH(k)}
 function loc(b){const t=L10N(),tr=t&&t.buildings&&t.buildings[b.id];
@@ -654,7 +669,7 @@ function applyLang(l){
   document.querySelectorAll('.hot').forEach(x=>{const b=findB(x.dataset.id);if(b)x.setAttribute('aria-label',`${loc(b).name} ${b.en||''}`)});
   $('#quick').innerHTML=`<button class="tour" data-fn="mapswitch">${esc(ui('quickMap'))}</button><button data-fn="book">${esc(ui('quickBook'))}</button><button data-fn="cal">${esc(ui('quickCal'))}</button><button data-fn="apply">${esc(ui('quickApply'))}</button>`;
   document.querySelectorAll('#nav .deskfn').forEach(b=>{b.textContent=ui({mapswitch:'quickMap',book:'quickBook',cal:'quickCal',apply:'quickApply'}[b.dataset.fn])});
-  const cwl=$('#cwChatLb');if(cwl)cwl.textContent=ui('cwChat');const cwc=$('#cwCap');if(cwc)cwc.textContent=ui('cwCap');
+  const cwl=$('#cwChatLb');if(cwl)cwl.textContent=ui('cwChat');const cwc=$('#cwCap');if(cwc)cwc.textContent=ui('cwCap');if(window.__chatSync)window.__chatSync();
   const tt=locTour();$('#boardTitle').textContent=tt.title;$('#boardTime').textContent=ui('boardTimePre')+tt.time;
   const ln=$('#lines');if(ln)ln.innerHTML=locIntro().lines.map(x=>`<p>${esc(x)}</p>`).join('');
   $('#mapSwipe').textContent=ui('mapPanHint');const bb=$('#bgmBtn');if(bb)bb.setAttribute('aria-label',ui('bgm'));
@@ -826,8 +841,27 @@ function init(cfg){
   $('#cwClose').addEventListener('click',cwClose);
   $('#cwBack').addEventListener('click',cwClose);
   cwEl.querySelectorAll('.cw-item[href]').forEach(a=>a.addEventListener('click',cwClose));
-  let cwToastTimer=null;
-  $('#cwChatBtn').addEventListener('click',()=>{const t=$('#cwToast');t.textContent=ui('cwSoon');t.classList.add('on');clearTimeout(cwToastTimer);cwToastTimer=setTimeout(()=>t.classList.remove('on'),2400)});
+  /* ── 跟小希對話（2026-12-10 上線）：官網訪客 channel，共用後端小希引擎（/web/xiaoxi/chat）。
+        開場先給 Yume 定稿的告知文案；開始聊天即視為同意（不做勾選）。訪客身分是第一方
+        功能性 ID（localStorage），session 是分頁工作階段 ID（sessionStorage）。 ── */
+  const CHAT_API='https://yumeverse-api.yume-verse-studio.workers.dev';
+  const chatPop=$('#chatPop'),chatLog=$('#chatLog'),chatIn=$('#chatIn'),chatSendBtn=$('#chatSend');
+  let chatStarted=false,chatBusy=false;
+  function chatUuid(){try{return crypto.randomUUID()}catch(e){return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==='x'?r:(r&0x3|0x8)).toString(16)})}}
+  function chatStore(store,key){let v=null;try{v=store.getItem(key)}catch(e){}if(!v){v=chatUuid();try{store.setItem(key,v)}catch(e){}}return v}
+  function chatAdd(text,cls){const d=document.createElement('div');d.className='chat-msg '+cls;d.textContent=text;chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
+  function chatNotice(){chatLog.innerHTML='';const d=document.createElement('div');d.className='chat-msg x notice';d.textContent=ui('chatNotice');const tail=document.createElement('span');const a=document.createElement('a');a.href='/privacy';a.target='_blank';a.rel='noopener';a.textContent=ui('chatPolicy');tail.append(ui('chatTailPre'),a,ui('chatTailPost'));d.append(document.createElement('br'),document.createElement('br'),tail);chatLog.append(d)}
+  function chatSyncLang(){$('#chatT').textContent=ui('cwChat');chatIn.placeholder=ui('chatPh');chatSendBtn.textContent=ui('chatSend');if(!chatStarted&&!chatPop.hidden)chatNotice()}
+  window.__chatSync=chatSyncLang;
+  function chatOpen(){cwClose();chatPop.hidden=false;if(!chatStarted&&!chatLog.childElementCount)chatNotice();chatSyncLang();setTimeout(()=>{try{chatIn.focus()}catch(e){}},60)}
+  function chatCloseFn(){chatPop.hidden=true}
+  async function chatSubmit(){const text=chatIn.value.trim();if(!text||chatBusy)return;chatBusy=true;chatSendBtn.disabled=true;chatIn.value='';chatStarted=true;chatAdd(text,'me');const wait=chatAdd('……','x');try{const r=await fetch(CHAT_API+'/web/xiaoxi/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:chatStore(localStorage,'sa_web_visitor'),sessionId:chatStore(sessionStorage,'sa_web_session'),text,lang:LANG})});const j=await r.json().catch(()=>null);wait.remove();if(r.status===429)chatAdd(ui('chatSlow'),'x');else if(j&&j.ok)chatAdd(j.reply,'x');else chatAdd(ui('chatErr'),'x')}catch(e){wait.remove();chatAdd(ui('chatErr'),'x')}chatBusy=false;chatSendBtn.disabled=false;try{chatIn.focus()}catch(e){}}
+  $('#cwChatBtn').addEventListener('click',chatOpen);
+  $('#chatX').addEventListener('click',chatCloseFn);
+  $('#chatBack').addEventListener('click',chatCloseFn);
+  chatSendBtn.addEventListener('click',chatSubmit);
+  chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chatSubmit()}});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chatPop.hidden)chatCloseFn()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cwClose()});
 
    
