@@ -5,291 +5,287 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <link rel="icon" href="data:," />
-<title>試營運建議排班</title>
+<title>試營運排班圈選</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet" />
 <style>
 :root {
---navy: #061E3A;
---navy-2: #0B2C52;
---gold: #C0A062;
---gold-soft: #E9DCC0;
---paper: #FAF6EC;
---card: #FFFFFF;
---ink: #22303F;
---muted: #7A7263;
---line: #E3D9C4;
---red: #B3372C;
---red-bg: #FBEAE7;
---ok: #2E7D4F;
---ok-bg: #E7F3EA;
---warn: #D97A1F;
---warn-bg: #FDF0DF;
---fixed-bg: #E8E8EA;
---fixed-ink: #5A6068;
---shadow: 0 2px 10px rgba(6, 30, 58,.08);
+  --navy: #061E3A;
+  --navy-2: #0B2C52;
+  --gold: #C0A062;
+  --gold-soft: #E9DCC0;
+  --paper: #FAF6EC;
+  --card: #FFFFFF;
+  --ink: #22303F;
+  --muted: #7A7263;
+  --line: #E3D9C4;
+  --red: #B3372C;
+  --red-ring: #D43A2C;
+  --red-bg: #FDECEA;
+  --ok: #2E7D4F;
+  --ok-bg: #E7F3EA;
+  --warn: #D97A1F;
+  --warn-bg: #FDF0DF;
+  --fixed-bg: #ECECEE;
+  --fixed-ink: #5A6068;
+  --shadow: 0 2px 10px rgba(6, 30, 58, .08);
 }
-* { box-sizing: border-box;}
-html { -webkit-text-size-adjust: 100%;}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
 body {
-margin: 0;
-background: var(--paper);
-color: var(--ink);
-font-family: "Noto Sans TC", system-ui, sans-serif;
-padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Noto Sans TC", system-ui, sans-serif;
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
 }
-button { font-family: inherit; cursor: pointer; min-height: 2.5rem;}
+button { font-family: inherit; cursor: pointer; }
 
 /* ---------- header ---------- */
 header {
-background: var(--navy);
-color: #F5EEDD;
-padding: 22px 18px 18px;
-border-bottom: 4px solid var(--gold);
+  background: var(--navy);
+  color: #F5EEDD;
+  padding: 22px 18px 18px;
+  border-bottom: 4px solid var(--gold);
 }
-header.crest {
-font-family: "Noto Serif TC", serif;
-font-size: 12px;
-letter-spacing:.35em;
-color: var(--gold);
-margin: 0 0 6px;
+header .crest {
+  font-family: "Noto Serif TC", serif;
+  font-size: 12px;
+  letter-spacing: .35em;
+  color: var(--gold);
+  margin: 0 0 6px;
 }
 header h1 {
-font-family: "Noto Serif TC", serif;
-font-weight: 900;
-font-size: clamp(24px, 6vw, 34px);
-margin: 0 0 6px;
-letter-spacing:.04em;
+  font-family: "Noto Serif TC", serif;
+  font-weight: 900;
+  font-size: clamp(24px, 6vw, 34px);
+  margin: 0 0 6px;
+  letter-spacing: .04em;
 }
-header p.sub { margin: 0; font-size: 14px; color: #C9D4E4; line-height: 1.7;}
-header p.sub b { color: var(--gold-soft); font-weight: 700;}
+header p.sub { margin: 0; font-size: 14px; color: #C9D4E4; line-height: 1.7; }
+header p.sub b { color: var(--gold-soft); font-weight: 700; }
 
-main { max-width: 1060px; margin: 0 auto; padding: 16px 14px 40px;}
+main { max-width: 1060px; margin: 0 auto; padding: 16px 14px 40px; }
 
-/* ---------- pool ---------- */
 .panel {
-background: var(--card);
-border: 1px solid var(--line);
-border-radius: 14px;
-box-shadow: var(--shadow);
-padding: 14px 14px 12px;
-margin-bottom: 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  padding: 14px 14px 12px;
+  margin-bottom: 16px;
 }
 .panel h2 {
-font-family: "Noto Serif TC", serif;
-font-size: 17px;
-margin: 0 0 4px;
-color: var(--navy);
-letter-spacing:.05em;
+  font-family: "Noto Serif TC", serif;
+  font-size: 17px;
+  margin: 0 0 4px;
+  color: var(--navy);
+  letter-spacing: .05em;
 }
-.panel.hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.7;}
-.pool { display: flex; flex-wrap: wrap; gap: 10px;}
-.chip {
-display: inline-flex; align-items: center; gap: 7px;
-border-radius: 999px;
-font-size: 15px; font-weight: 700;
-padding: 8px 14px;
-min-height: 40px;
-user-select: none; -webkit-user-select: none;
-touch-action: none;
-border: 1.5px solid transparent;
-white-space: nowrap;
-}
-.chip.cnt { font-size: 12px; font-weight: 500; opacity:.85;}
-.chip.pool-chip {
-background: var(--navy);
-color: #F7F1E1;
-box-shadow: 0 2px 6px rgba(6,30,58,.25);
-}
-.chip.pool-chip.cnt { color: var(--gold-soft);}
-.chip.pool-chip.selected {
-background: var(--gold);
-color: var(--navy);
-outline: 3px solid rgba(192,160,98,.45);
-}
-.chip.pool-chip.selected.cnt { color: var(--navy-2);}
-.chip.cell-chip {
-background: #EAF0F8;
-color: var(--navy);
-border-color: #B9C9DE;
-padding: 6px 8px 6px 13px;
-min-height: 38px;
-}
-.chip.cell-chip.selected { background: var(--gold); border-color: var(--gold); color: var(--navy);}
-.chip.cell-chip.unreg {
-background: var(--warn-bg);
-color: #9A5410;
-border-color: var(--warn);
-}
-.chip.cell-chip.unreg.selected { background: var(--warn); color: #fff;}
-.chip.x {
-display: inline-flex; align-items: center; justify-content: center;
-width: 26px; height: 26px; border-radius: 50%;
-border: none; background: rgba(6,30,58,.10);
-color: inherit; font-size: 15px; line-height: 1; padding: 0;
-min-height: 26px; flex: none;
-}
-.chip.x:active { background: rgba(6,30,58,.25);}
-.chip.fixed {
-background: var(--fixed-bg);
-color: var(--fixed-ink);
-border-color: #C9CBD0;
-padding: 6px 13px;
-min-height: 38px;
-touch-action: auto;
-font-weight: 500;
-}
-.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-top: 12px;}
-.legend span { display: inline-flex; align-items: center; gap: 6px;}
-.dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; flex: none;}
-.dot.navy { background: var(--navy);}
-.dot.grey { background: #B9BCC2;}
-.dot.orange { background: var(--warn);}
+.panel .hint { font-size: 13px; color: var(--muted); margin: 0 0 10px; line-height: 1.7; }
 
-/* ---------- board ---------- */
-.board-head {
-display: grid; grid-template-columns: 92px 1fr 1fr 1fr; gap: 10px;
-margin: 4px 2px 8px;
-font-family: "Noto Serif TC", serif;
-color: var(--navy); font-weight: 700; font-size: 15px;
+/* ---------- matrix table ---------- */
+.table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table.matrix {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 660px;
 }
-.board-head.sh small { display: block; font-family: "Noto Sans TC", sans-serif; font-weight: 400; font-size: 12px; color: var(--muted);}
-.day-row { display: grid; grid-template-columns: 92px 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px;}
-.day-label {
-background: var(--navy);
-color: #F5EEDD;
-border-radius: 12px;
-display: flex; flex-direction: column; align-items: center; justify-content: center;
-padding: 10px 4px; text-align: center;
+table.matrix th, table.matrix td {
+  border-bottom: 1px solid var(--line);
+  padding: 9px 8px;
+  text-align: center;
+  vertical-align: middle;
 }
-.day-label.d { font-family: "Noto Serif TC", serif; font-size: 19px; font-weight: 900;}
-.day-label.w { font-size: 13px; color: var(--gold-soft); margin-top: 2px;}
-.day-label.tag { font-size: 11px; margin-top: 6px; background: rgba(192,160,98,.25); color: var(--gold-soft); border: 1px solid rgba(192,160,98,.5); border-radius: 999px; padding: 2px 8px;}
-.cell {
-background: var(--card);
-border: 1.5px solid var(--line);
-border-radius: 12px;
-padding: 9px 9px 8px;
-min-height: 104px;
-display: flex; flex-direction: column; gap: 6px;
-box-shadow: var(--shadow);
-transition: border-color.12s, background.12s;
+table.matrix thead th {
+  font-family: "Noto Serif TC", serif;
+  color: var(--navy);
+  font-size: 16px;
+  font-weight: 700;
+  border-bottom: 2px solid var(--gold);
+  white-space: nowrap;
 }
-.cell.drop-hover { border-color: var(--gold); background: #FFF9EA;}
-.cell.names { display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; flex: 1;}
-.cell.empty-note { font-size: 12.5px; color: #B4AB97; align-self: center; padding: 4px 2px;}
-.cell.status {
-font-size: 13px; font-weight: 700;
-border-top: 1px dashed var(--line);
-padding-top: 6px;
-display: flex; justify-content: space-between; align-items: center;
+table.matrix thead th small {
+  display: block;
+  font-family: "Noto Sans TC", sans-serif;
+  font-weight: 400;
+  font-size: 11.5px;
+  color: var(--muted);
 }
-.cell.status.count { color: var(--muted); font-weight: 500;}
-.cell.status.short { color: var(--red);}
-.cell.status.full { color: var(--ok);}
-.cell.short-cell { border-color: #EFC5BF;}
-.cell.short-cell.status { border-top-color: #EFC5BF;}
+table.matrix tbody tr:last-child th,
+table.matrix tbody tr:last-child td { border-bottom: none; }
+th.person, td.person {
+  text-align: left;
+  white-space: nowrap;
+  position: sticky;
+  left: 0;
+  background: var(--card);
+  z-index: 2;
+  padding-left: 4px;
+}
+.person .pname { font-size: 17px; font-weight: 700; color: var(--navy); }
+.person .ptag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 6px;
+  vertical-align: 2px;
+}
+.ptag.fixed-tag { background: var(--fixed-bg); color: var(--fixed-ink); border: 1px solid #C9CBD0; }
+.ptag.train-tag { background: var(--warn-bg); color: #9A5410; border: 1px solid var(--warn); }
+td.count-cell, th.count-cell { white-space: nowrap; }
+.count-num { font-family: "Noto Serif TC", serif; font-size: 19px; font-weight: 900; color: var(--navy); }
+.count-cell .unit { font-size: 12px; color: var(--muted); }
 
-/* ---------- summary & actions ---------- */
-.summary-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;}
-.sum-item {
-background: var(--paper);
-border: 1px solid var(--line);
-border-radius: 10px;
-padding: 7px 12px;
-font-size: 14px;
+tr.fixed-row { background: #F4F4F6; }
+tr.fixed-row th.person { background: #F4F4F6; }
+tr.fixed-row .pname { color: var(--fixed-ink); }
+
+/* shift buttons */
+.shifts { display: inline-flex; gap: 7px; justify-content: center; }
+.shift-btn {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 2px solid #B9C9DE;
+  background: #EAF0F8;
+  color: var(--navy);
+  font-size: 17px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  position: relative;
+  transition: background .12s, border-color .12s, color .12s;
+  -webkit-tap-highlight-color: transparent;
 }
-.sum-item b { color: var(--navy); font-size: 15px;}
-.sum-item.reg { color: var(--muted); font-size: 12.5px;}
-.gap-list { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.9;}
-.gap-list li b { color: var(--red);}
-.all-ok { font-size: 14px; color: var(--ok); font-weight: 700; margin: 0;}
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;}
+.shift-btn:active { transform: scale(.94); }
+.shift-btn.on {
+  background: var(--red-bg);
+  border-color: var(--red-ring);
+  color: var(--red);
+  box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--red-ring);
+}
+.shift-static {
+  width: 46px; height: 46px;
+  border-radius: 50%;
+  border: 2px solid #C9CBD0;
+  background: var(--fixed-bg);
+  color: var(--fixed-ink);
+  font-size: 17px; font-weight: 500;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cell-empty { color: #C9C0AA; font-size: 15px; }
+
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--muted); margin-top: 12px; }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend .demo-on, .legend .demo-off, .legend .demo-fixed {
+  width: 22px; height: 22px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; flex: none;
+}
+.legend .demo-on { background: var(--red-bg); border: 2px solid var(--red-ring); color: var(--red); box-shadow: 0 0 0 1.5px #fff, 0 0 0 3px var(--red-ring); }
+.legend .demo-off { background: #EAF0F8; border: 2px solid #B9C9DE; color: var(--navy); }
+.legend .demo-fixed { background: var(--fixed-bg); border: 2px solid #C9CBD0; color: var(--fixed-ink); }
+
+/* ---------- summary ---------- */
+.sum-day { margin-bottom: 12px; }
+.sum-day:last-child { margin-bottom: 2px; }
+.sum-day .d-head {
+  font-family: "Noto Serif TC", serif;
+  font-weight: 700; font-size: 15.5px; color: var(--navy);
+  margin-bottom: 6px;
+}
+.sum-day .d-head .busy {
+  font-family: "Noto Sans TC", sans-serif;
+  font-size: 11px; font-weight: 700;
+  background: rgba(192,160,98,.2); color: #8A6D2F;
+  border: 1px solid rgba(192,160,98,.55);
+  border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: 2px;
+}
+.sum-shifts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sum-chip {
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  line-height: 1.5;
+}
+.sum-chip b { color: var(--navy); }
+.sum-chip .st-ok { color: var(--ok); font-weight: 700; }
+.sum-chip .st-short { color: var(--red); font-weight: 700; }
+.sum-chip .st-over { color: var(--warn); font-weight: 700; }
+.sum-chip.is-ok { background: var(--ok-bg); border-color: #BFE0CC; }
+.sum-chip.is-short { background: var(--red-bg); border-color: #EFC5BF; }
+.sum-chip.is-over { background: var(--warn-bg); border-color: #F2D3AC; }
+
+/* ---------- actions ---------- */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
 .btn {
-border-radius: 10px; border: 1.5px solid var(--navy);
-padding: 10px 18px; font-size: 15px; font-weight: 700;
-background: var(--navy); color: #F7F1E1;
-min-height: 46px;
+  border-radius: 10px; border: 1.5px solid var(--navy);
+  padding: 10px 18px; font-size: 15px; font-weight: 700;
+  background: var(--navy); color: #F7F1E1;
+  min-height: 46px;
 }
-.btn.ghost { background: transparent; color: var(--navy);}
-.btn:active { transform: translateY(1px);}
+.btn.ghost { background: transparent; color: var(--navy); }
+.btn:active { transform: translateY(1px); }
 .toast {
-position: fixed; left: 50%; bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-transform: translateX(-50%) translateY(20px);
-background: var(--navy); color: #F7F1E1;
-padding: 11px 22px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
-opacity: 0; pointer-events: none; transition: opacity.2s, transform.2s;
-box-shadow: 0 6px 20px rgba(6,30,58,.35); z-index: 60; white-space: nowrap;
+  position: fixed; left: 50%; bottom: calc(26px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  transform: translateX(-50%) translateY(20px);
+  background: var(--navy); color: #F7F1E1;
+  padding: 11px 22px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  box-shadow: 0 6px 20px rgba(6,30,58,.35); z-index: 60; white-space: nowrap;
 }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0);}
-.drag-ghost {
-position: fixed; z-index: 80; pointer-events: none;
-transform: translate(-50%, -50%) scale(1.04);
-box-shadow: 0 10px 24px rgba(6,30,58,.35);
-opacity:.95;
-}
-footer { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 16px 26px; line-height: 1.8;}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+footer { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 16px 26px; line-height: 1.8; }
 
-/* ---------- mobile ---------- */
 @media (max-width: 640px) {
-.board-head { display: none;}
-.day-row { grid-template-columns: 1fr; gap: 8px; margin-bottom: 18px;}
-.day-label { flex-direction: row; gap: 10px; padding: 8px 12px; justify-content: flex-start;}
-.day-label.w { margin-top: 0;}
-.day-label.tag { margin-top: 0; margin-left: auto;}
-.cell { min-height: 0;}
-.cell::before {
-content: attr(data-shift-label);
-font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 14px; color: var(--navy);
-}
-.chip { font-size: 15.5px;}
+  .person .pname { font-size: 16px; }
+  .shift-btn, .shift-static { width: 44px; height: 44px; font-size: 16.5px; }
+  table.matrix th, table.matrix td { padding: 8px 6px; }
 }
 </style>
 </head>
 <body>
 <header>
-<p class="crest">私立希恩絲學院</p>
-<h1>試營運建議排班</h1>
-<p class="sub">12/14（一）～12/18（五）・早班 <b>13:00–16:00</b>／中班 <b>16:00–19:00</b>／晚班 <b>19:00–22:00</b><br />排法：登記班數多的人多上一點，但不按比例——登記 6・6・5・4・4 班，實排 2・2・2・1・1 班。</p>
+  <p class="crest">私立希恩絲學院</p>
+  <h1>試營運排班圈選</h1>
+  <p class="sub">12/14（一）～12/18（五）・早班 <b>13:00–16:00</b>／中班 <b>16:00–19:00</b>／晚班 <b>19:00–22:00</b><br />點班別小鈕就能圈起來＝排進班表，再點一次取消；灰色的ここ是固定班、每班都計入人數。</p>
 </header>
 
 <main>
-<section class="panel" aria-label="名字池">
-<h2>名字池</h2>
-<p class="hint">把名字<b>拖進</b>下面的班別格子，或<b>先點名字、再點格子</b>放進去；點格子裡名字旁的 × 可以移除，拖著格子裡的名字也能直接換班。</p>
-<div class="pool" id="pool"></div>
-<div class="legend">
-<span><i class="dot navy"></i>深藍＝已登記該班別</span>
-<span><i class="dot orange"></i>橘色＝沒登記這個班別（還是可以排）</span>
-<span><i class="dot grey"></i>灰色＝ここ，固定班、不能移動（やき跟新人一樣可以調整）</span>
-</div>
-</section>
+  <section class="panel" aria-label="排班圈選表">
+    <h2>每人登記的班別</h2>
+    <p class="hint">表格裡只列出每個人有填的班別。初始狀態是 Yume 在筆記上圈好的版本，可以直接增減。</p>
+    <div class="table-scroll">
+      <table class="matrix" id="matrix"></table>
+    </div>
+    <div class="legend">
+      <span><i class="demo-on">早</i>已圈選＝排進班表</span>
+      <span><i class="demo-off">早</i>有登記、未圈選</span>
+      <span><i class="demo-fixed">早</i>ここ固定班</span>
+    </div>
+  </section>
 
-<div class="board-head" aria-hidden="true">
-<div></div>
-<div class="sh">早班<small>13:00–16:00</small></div>
-<div class="sh">中班<small>16:00–19:00</small></div>
-<div class="sh">晚班<small>19:00–22:00</small></div>
-</div>
-<div id="board"></div>
+  <section class="panel" aria-label="每日人數彙總">
+    <h2>每日人數彙總</h2>
+    <p class="hint">人數含固定班ここ，加上所有被圈選的人。</p>
+    <div id="summary"></div>
+  </section>
 
-<section class="panel" aria-label="彙總">
-<h2>彙總</h2>
-<div class="summary-grid" id="summary"></div>
-<div id="gaps"></div>
-</section>
-
-<section class="panel" aria-label="操作">
-<div class="actions">
-<button class="btn" id="copyBtn" type="button">複製目前排班（文字）</button>
-<button class="btn ghost" id="resetBtn" type="button">回到建議排班</button>
-</div>
-<p class="hint" style="margin:10px 0 0;">調整會自動存在這台裝置的瀏覽器裡，下次打開還是調整後的版本。</p>
-</section>
+  <section class="panel" aria-label="操作">
+    <div class="actions">
+      <button class="btn" id="copyBtn" type="button">複製目前排班（文字）</button>
+      <button class="btn ghost" id="resetBtn" type="button">回到 Yume 圈選版</button>
+    </div>
+    <p class="hint" style="margin:10px 0 0;">圈選會自動存在這台裝置的瀏覽器裡，下次打開還是調整後的版本。</p>
+  </section>
 </main>
 
-<footer>私立希恩絲學院 ・ 試營運排班調整用</footer>
+<footer>私立希恩絲學院 ・ 試營運排班圈選用</footer>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -297,379 +293,312 @@ font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 14px; color: v
 
 /* ---------------- data ---------------- */
 var SHIFTS = [
-{ key: "early", label: "早班", time: "13:00–16:00"},
-{ key: "mid", label: "中班", time: "16:00–19:00"},
-{ key: "late", label: "晚班", time: "19:00–22:00"}
+  { key: "early", label: "早", full: "早班", time: "13:00–16:00" },
+  { key: "mid",   label: "中", full: "中班", time: "16:00–19:00" },
+  { key: "late",  label: "晚", full: "晚班", time: "19:00–22:00" }
 ];
 var DAYS = [
-{ date: "12/14", dow: "一", busy: true},
-{ date: "12/15", dow: "二", busy: true},
-{ date: "12/16", dow: "三", busy: false},
-{ date: "12/17", dow: "四", busy: false},
-{ date: "12/18", dow: "五", busy: false}
+  { date: "12/14", dow: "一", busy: true },
+  { date: "12/15", dow: "二", busy: true },
+  { date: "12/16", dow: "三", busy: false },
+  { date: "12/17", dow: "四", busy: false },
+  { date: "12/18", dow: "五", busy: false }
 ];
 // target headcount per cell
 var TARGETS = {
-"12/14": { early: 3, mid: 3, late: 3},
-"12/15": { early: 3, mid: 3, late: 3},
-"12/16": { early: 2, mid: 3, late: 3},
-"12/17": { early: 2, mid: 3, late: 3},
-"12/18": { early: 2, mid: 3, late: 3}
+  "12/14": { early: 3, mid: 3, late: 3 },
+  "12/15": { early: 3, mid: 3, late: 3 },
+  "12/16": { early: 2, mid: 3, late: 3 },
+  "12/17": { early: 2, mid: 3, late: 3 },
+  "12/18": { early: 2, mid: 3, late: 3 }
 };
-// fixed staff (not draggable): ここ only — やき is movable like the newcomers
-function fixedStaff(date, shift) {
-return ["ここ"];
-}
-// availability per person (within 12/14–12/18); やき's availWord labels her range as 可上班
+// avail: shifts each person registered, per day. tag: "fixed" | "train" | null
 var PEOPLE = [
-{ name: "やき", availWord: "可上班", avail: ["12/14|early", "12/14|mid", "12/14|late", "12/15|early", "12/16|early", "12/16|mid", "12/16|late", "12/17|early", "12/17|mid", "12/17|late", "12/18|early", "12/18|mid", "12/18|late"]},
-{ name: "立羽", avail: ["12/16|early", "12/16|mid", "12/17|early", "12/17|mid", "12/17|late"]},
-{ name: "餘曦", avail: ["12/14|mid", "12/15|early", "12/16|early", "12/16|mid", "12/17|early", "12/17|mid"]},
-{ name: "mio", avail: ["12/14|mid", "12/14|late", "12/17|early", "12/17|mid"]},
-{ name: "凜楓", avail: ["12/14|early", "12/16|early", "12/17|early", "12/17|mid"]},
-{ name: "塔塔", avail: ["12/14|mid", "12/14|late", "12/15|late", "12/17|mid", "12/17|late", "12/18|early"]},
-{ name: "小西", avail: []}
+  { name: "ここ", tag: "fixed", avail: {
+    "12/14": ["early", "mid", "late"], "12/15": ["early", "mid", "late"],
+    "12/16": ["early", "mid", "late"], "12/17": ["early", "mid", "late"],
+    "12/18": ["early", "mid", "late"] } },
+  { name: "やき", tag: null, avail: {
+    "12/14": ["early", "mid", "late"], "12/15": ["early"],
+    "12/16": ["early", "mid", "late"], "12/17": ["early", "mid", "late"],
+    "12/18": ["early", "mid", "late"] } },
+  { name: "立羽", tag: null, avail: {
+    "12/16": ["early", "mid"], "12/17": ["early", "mid", "late"] } },
+  { name: "餘曦", tag: null, avail: {
+    "12/14": ["mid"], "12/15": ["early"], "12/16": ["early", "mid"], "12/17": ["early", "mid"] } },
+  { name: "mio", tag: null, avail: {
+    "12/14": ["mid", "late"], "12/17": ["early", "mid"], "12/18": ["early"] } },
+  { name: "凜楓", tag: null, avail: {
+    "12/14": ["early"], "12/16": ["early"], "12/17": ["early", "mid"] } },
+  { name: "塔塔", tag: null, avail: {
+    "12/14": ["mid", "late"], "12/15": ["late"], "12/17": ["mid", "late"], "12/18": ["early"] } },
+  { name: "阿咩", tag: "train", avail: { "12/16": ["early", "mid"] } },
+  { name: "佩佩", tag: "train", avail: { "12/17": ["early"] } },
+  { name: "諾", tag: "train", avail: { "12/17": ["early", "mid"] } }
 ];
-function person(name) {
-for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].name === name) return PEOPLE[i];
-return null;
-}
-function isRegistered(name, cellKey) { return person(name).avail.indexOf(cellKey)!== -1;}
-function cellKey(date, shift) { return date + "|" + shift;}
-
-// suggested schedule (movable people: やき + newcomers)
-var SUGGESTED = {
-"12/14|early": ["やき", "凜楓"],
-"12/14|mid": ["やき", "mio"],
-"12/14|late": ["やき", "塔塔"],
-"12/15|early": ["やき", "餘曦"],
-"12/15|mid": [],
-"12/15|late": ["塔塔"],
-"12/16|early": ["やき"],
-"12/16|mid": ["やき", "立羽"],
-"12/16|late": ["やき"],
-"12/17|early": ["やき"],
-"12/17|mid": ["やき", "餘曦"],
-"12/17|late": ["やき", "立羽"],
-"12/18|early": ["やき"],
-"12/18|mid": ["やき"],
-"12/18|late": ["やき"]
+// Yume's circled picks from the notebook (initial state); ここ is fixed, not stored here
+var INITIAL = {
+  "やき": ["12/14|early", "12/14|mid", "12/14|late", "12/15|early",
+           "12/16|early", "12/16|mid", "12/16|late",
+           "12/17|early", "12/17|mid", "12/17|late",
+           "12/18|early", "12/18|mid", "12/18|late"],
+  "立羽": ["12/16|early", "12/16|mid"],
+  "餘曦": ["12/15|early", "12/17|mid"],
+  "mio": ["12/14|mid", "12/14|late", "12/18|early"],
+  "凜楓": ["12/14|early"],
+  "塔塔": ["12/15|late", "12/17|late", "12/18|early"],
+  "阿咩": [],
+  "佩佩": [],
+  "諾": []
 };
+
+function cellKey(date, shift) { return date + "|" + shift; }
+function person(name) {
+  for (var i = 0; i < PEOPLE.length; i++) if (PEOPLE[i].name === name) return PEOPLE[i];
+  return null;
+}
 
 /* ---------------- state ---------------- */
-var LS_KEY = "sci-schedule-1214-v2";
-var state = loadState();
-var selected = null; // {name, from: cellKey|null} null = from pool
+var LS_KEY = "sci-schedule-1214-v3";
+var state = loadState(); // { personName: [cellKey, ...] } for non-fixed people
 
-function clone(o) { return JSON.parse(JSON.stringify(o));}
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
 function loadState() {
-try {
-var raw = localStorage.getItem(LS_KEY);
-if (raw) {
-var parsed = JSON.parse(raw);
-// sanity: every expected cell exists as an array
-var ok = true;
-Object.keys(SUGGESTED).forEach(function (k) {
-if (!Array.isArray(parsed[k])) ok = false;
-});
-if (ok) return parsed;
-}
-} catch (e) { /* fall through */}
-return clone(SUGGESTED);
+  try {
+    var raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      var parsed = JSON.parse(raw);
+      var ok = true;
+      PEOPLE.forEach(function (p) {
+        if (p.tag === "fixed") return;
+        if (!Array.isArray(parsed[p.name])) ok = false;
+      });
+      if (ok) {
+        // keep only cells the person actually registered
+        PEOPLE.forEach(function (p) {
+          if (p.tag === "fixed") return;
+          parsed[p.name] = parsed[p.name].filter(function (k) {
+            var parts = k.split("|");
+            var av = p.avail[parts[0]] || [];
+            return av.indexOf(parts[1]) !== -1;
+          });
+        });
+        return parsed;
+      }
+    }
+  } catch (e) { /* fall through */ }
+  return clone(INITIAL);
 }
 function saveState() {
-try { localStorage.setItem(LS_KEY, JSON.stringify(state));} catch (e) { /* ignore */}
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
 }
+function isOn(name, key) { return (state[name] || []).indexOf(key) !== -1; }
+function circledCount(name) { return (state[name] || []).length; }
 
-/* ---------------- helpers ---------------- */
-function assignedCount(name) {
-var n = 0;
-Object.keys(state).forEach(function (k) { if (state[k].indexOf(name)!== -1) n++;});
-return n;
-}
 function cellTotal(date, shift) {
-return fixedStaff(date, shift).length + state[cellKey(date, shift)].length;
+  var n = 1; // ここ fixed in every cell
+  PEOPLE.forEach(function (p) {
+    if (p.tag === "fixed") return;
+    if (isOn(p.name, cellKey(date, shift))) n++;
+  });
+  return n;
 }
 function toast(msg) {
-var t = document.getElementById("toast");
-t.textContent = msg;
-t.classList.add("show");
-clearTimeout(t._timer);
-t._timer = setTimeout(function () { t.classList.remove("show");}, 1800);
+  var t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function () { t.classList.remove("show"); }, 1800);
 }
 
-/* ---------------- render ---------------- */
-var poolEl = document.getElementById("pool");
-var boardEl = document.getElementById("board");
+/* ---------------- render: matrix ---------------- */
+var matrixEl = document.getElementById("matrix");
 
 function render() {
-renderPool();
-renderBoard();
-renderSummary();
+  renderMatrix();
+  renderSummary();
 }
 
-function renderPool() {
-poolEl.innerHTML = "";
-PEOPLE.forEach(function (p) {
-var chip = document.createElement("span");
-chip.className = "chip pool-chip" + (selected && selected.name === p.name &&!selected.from? " selected": "");
-chip.dataset.name = p.name;
-chip.dataset.from = "";
-chip.innerHTML = "";
-var nm = document.createElement("span"); nm.textContent = p.name;
-var cnt = document.createElement("span"); cnt.className = "cnt";
-cnt.textContent = "已排 " + assignedCount(p.name) + " / " + (p.availWord || "登記") + " " + p.avail.length + " 班";
-chip.appendChild(nm); chip.appendChild(cnt);
-attachDrag(chip, p.name, null);
-poolEl.appendChild(chip);
-});
+function renderMatrix() {
+  matrixEl.innerHTML = "";
+  var thead = document.createElement("thead");
+  var htr = document.createElement("tr");
+  var th0 = document.createElement("th");
+  th0.className = "person";
+  th0.textContent = "";
+  htr.appendChild(th0);
+  DAYS.forEach(function (day) {
+    var th = document.createElement("th");
+    th.innerHTML = day.date + "<small>（" + day.dow + "）" + (day.busy ? "・預約多" : "") + "</small>";
+    htr.appendChild(th);
+  });
+  var thc = document.createElement("th");
+  thc.className = "count-cell";
+  thc.innerHTML = "圈選<small>班數</small>";
+  htr.appendChild(thc);
+  thead.appendChild(htr);
+  matrixEl.appendChild(thead);
+
+  var tbody = document.createElement("tbody");
+  PEOPLE.forEach(function (p) {
+    var tr = document.createElement("tr");
+    if (p.tag === "fixed") tr.className = "fixed-row";
+
+    var th = document.createElement("th");
+    th.className = "person";
+    var nm = document.createElement("span");
+    nm.className = "pname";
+    nm.textContent = p.name;
+    th.appendChild(nm);
+    if (p.tag === "fixed") {
+      var tg = document.createElement("span");
+      tg.className = "ptag fixed-tag";
+      tg.textContent = "固定";
+      th.appendChild(tg);
+    } else if (p.tag === "train") {
+      var tg2 = document.createElement("span");
+      tg2.className = "ptag train-tag";
+      tg2.textContent = "在職訓練";
+      th.appendChild(tg2);
+    }
+    tr.appendChild(th);
+
+    DAYS.forEach(function (day) {
+      var td = document.createElement("td");
+      var av = p.avail[day.date] || [];
+      if (av.length === 0) {
+        td.innerHTML = '<span class="cell-empty">—</span>';
+      } else {
+        var wrap = document.createElement("span");
+        wrap.className = "shifts";
+        SHIFTS.forEach(function (sh) {
+          if (av.indexOf(sh.key) === -1) return;
+          var key = cellKey(day.date, sh.key);
+          if (p.tag === "fixed") {
+            var s = document.createElement("span");
+            s.className = "shift-static";
+            s.textContent = sh.label;
+            wrap.appendChild(s);
+          } else {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "shift-btn" + (isOn(p.name, key) ? " on" : "");
+            b.textContent = sh.label;
+            b.setAttribute("aria-pressed", isOn(p.name, key) ? "true" : "false");
+            b.setAttribute("aria-label", p.name + " " + day.date + " " + sh.full + (isOn(p.name, key) ? "（已圈選）" : ""));
+            (function (name, k) {
+              b.addEventListener("click", function () { toggle(name, k); });
+            })(p.name, key);
+            wrap.appendChild(b);
+          }
+        });
+        td.appendChild(wrap);
+      }
+      tr.appendChild(td);
+    });
+
+    var cnt = document.createElement("td");
+    cnt.className = "count-cell";
+    if (p.tag === "fixed") {
+      cnt.innerHTML = '<span class="unit">固定 15 班</span>';
+    } else {
+      cnt.innerHTML = '<span class="count-num">' + circledCount(p.name) + '</span> <span class="unit">班</span>';
+    }
+    tr.appendChild(cnt);
+    tbody.appendChild(tr);
+  });
+  matrixEl.appendChild(tbody);
 }
 
-function renderBoard() {
-boardEl.innerHTML = "";
-DAYS.forEach(function (day) {
-var row = document.createElement("div");
-row.className = "day-row";
-var lab = document.createElement("div");
-lab.className = "day-label";
-lab.innerHTML = '<span class="d">' + day.date + '</span><span class="w">（' + day.dow + '）</span>' +
-(day.busy? '<span class="tag">預約多</span>': '');
-row.appendChild(lab);
-SHIFTS.forEach(function (sh) {
-row.appendChild(renderCell(day, sh));
-});
-boardEl.appendChild(row);
-});
-}
-
-function renderCell(day, sh) {
-var key = cellKey(day.date, sh.key);
-var cell = document.createElement("div");
-cell.className = "cell";
-cell.dataset.cell = key;
-cell.dataset.shiftLabel = sh.label + " " + sh.time;
-var names = document.createElement("div");
-names.className = "names";
-
-fixedStaff(day.date, sh.key).forEach(function (n) {
-var c = document.createElement("span");
-c.className = "chip fixed";
-c.textContent = n;
-names.appendChild(c);
-});
-
-var assigned = state[key];
-if (assigned.length === 0) {
-var note = document.createElement("span");
-note.className = "empty-note";
-note.textContent = "尚無新人";
-names.appendChild(note);
-}
-assigned.forEach(function (n) {
-var c = document.createElement("span");
-var unreg =!isRegistered(n, key);
-c.className = "chip cell-chip" + (unreg? " unreg": "") +
-(selected && selected.name === n && selected.from === key? " selected": "");
-c.dataset.name = n;
-c.dataset.from = key;
-if (unreg) c.title = n + "沒有登記這個班別";
-var nm = document.createElement("span"); nm.textContent = n;
-var x = document.createElement("button");
-x.type = "button"; x.className = "x"; x.textContent = "×";
-x.setAttribute("aria-label", "移除 " + n);
-x.addEventListener("pointerdown", function (e) { e.stopPropagation();});
-x.addEventListener("click", function (e) {
-e.stopPropagation();
-removeFrom(key, n);
-});
-c.appendChild(nm); c.appendChild(x);
-attachDrag(c, n, key);
-names.appendChild(c);
-});
-cell.appendChild(names);
-
-var target = TARGETS[day.date][sh.key];
-var total = cellTotal(day.date, sh.key);
-var status = document.createElement("div");
-if (total < target) {
-cell.classList.add("short-cell");
-status.className = "status short";
-status.innerHTML = '<span>缺 ' + (target - total) + ' 人</span><span class="count">' + total + ' / ' + target + ' 人</span>';
-} else {
-status.className = "status full";
-status.innerHTML = '<span>✓ 達標</span><span class="count">' + total + ' / ' + target + ' 人</span>';
-}
-cell.appendChild(status);
-
-cell.addEventListener("click", function () {
-if (suppressClick) return;
-if (selected) placeInto(key);
-});
-return cell;
-}
-
+/* ---------------- render: summary ---------------- */
 function renderSummary() {
-var sum = document.getElementById("summary");
-sum.innerHTML = "";
-PEOPLE.forEach(function (p) {
-var d = document.createElement("div");
-d.className = "sum-item";
-d.innerHTML = "<b>" + p.name + "</b> 實排 " + assignedCount(p.name) + " 班 " +
-'<span class="reg">（' + (p.availWord || "登記") + " " + p.avail.length + " 班）</span>";
-sum.appendChild(d);
-});
-var gaps = [];
-DAYS.forEach(function (day) {
-SHIFTS.forEach(function (sh) {
-var target = TARGETS[day.date][sh.key];
-var total = cellTotal(day.date, sh.key);
-if (total < target) gaps.push(day.date + "（" + day.dow + "）" + sh.label + " 缺 " + (target - total) + " 人");
-});
-});
-var g = document.getElementById("gaps");
-if (gaps.length === 0) {
-g.innerHTML = '<p class="all-ok">✓ 全部班別都達標了</p>';
-} else {
-var html = '<p class="hint" style="margin-bottom:4px;">還缺人的班別：</p><ul class="gap-list">';
-gaps.forEach(function (t) {
-var parts = t.split(" 缺 ");
-html += "<li>" + parts[0] + " <b>缺 " + parts[1] + "</b></li>";
-});
-html += "</ul>";
-g.innerHTML = html;
-}
+  var sum = document.getElementById("summary");
+  sum.innerHTML = "";
+  DAYS.forEach(function (day) {
+    var block = document.createElement("div");
+    block.className = "sum-day";
+    var head = document.createElement("div");
+    head.className = "d-head";
+    head.innerHTML = day.date + "（" + day.dow + "）" + (day.busy ? '<span class="busy">預約多</span>' : "");
+    block.appendChild(head);
+    var row = document.createElement("div");
+    row.className = "sum-shifts";
+    SHIFTS.forEach(function (sh) {
+      var target = TARGETS[day.date][sh.key];
+      var total = cellTotal(day.date, sh.key);
+      var chip = document.createElement("span");
+      var cls, st;
+      if (total < target) { cls = "is-short"; st = '<span class="st-short">缺 ' + (target - total) + " 人</span>"; }
+      else if (total > target) { cls = "is-over"; st = '<span class="st-over">超 ' + (total - target) + " 人</span>"; }
+      else { cls = "is-ok"; st = '<span class="st-ok">✓ 達標</span>'; }
+      chip.className = "sum-chip " + cls;
+      chip.innerHTML = "<b>" + sh.full + "</b> " + total + " / " + target + " 人 " + st;
+      row.appendChild(chip);
+    });
+    block.appendChild(row);
+    sum.appendChild(block);
+  });
 }
 
 /* ---------------- mutations ---------------- */
-function addTo(key, name) {
-if (state[key].indexOf(name) === -1) state[key].push(name);
-}
-function removeFrom(key, name) {
-state[key] = state[key].filter(function (n) { return n!== name;});
-if (selected && selected.name === name && selected.from === key) selected = null;
-saveState(); render();
-}
-function placeInto(key) {
-if (!selected) return;
-if (selected.from && selected.from!== key) removeSilent(selected.from, selected.name);
-addTo(key, selected.name);
-selected = null;
-saveState(); render();
-}
-function removeSilent(key, name) {
-state[key] = state[key].filter(function (n) { return n!== name;});
-}
-
-/* ---------------- drag (Pointer Events, touch-friendly) ---------------- */
-var drag = null; // {name, from, ghost, startX, startY, moved}
-var suppressClick = false;
-
-function attachDrag(el, name, from) {
-el.addEventListener("pointerdown", function (e) {
-if (e.target.classList && e.target.classList.contains("x")) return;
-if (e.button!== undefined && e.button!== 0) return;
-drag = { name: name, from: from, startX: e.clientX, startY: e.clientY, moved: false, ghost: null, hoverCell: null};
-document.addEventListener("pointermove", onDragMove);
-document.addEventListener("pointerup", onDragEnd, { once: true});
-document.addEventListener("pointercancel", onDragEnd, { once: true});
-});
-el.addEventListener("click", function (e) {
-if (suppressClick) return;
-e.stopPropagation();
-// toggle selection
-if (selected && selected.name === name && selected.from === from) selected = null;
-else selected = { name: name, from: from};
-render();
-});
-}
-
-function onDragMove(e) {
-if (!drag) return;
-var dx = e.clientX - drag.startX, dy = e.clientY - drag.startY;
-if (!drag.moved && Math.sqrt(dx * dx + dy * dy) < 8) return;
-if (!drag.moved) {
-drag.moved = true;
-var ghost = document.createElement("span");
-ghost.className = "chip pool-chip drag-ghost";
-ghost.textContent = drag.name;
-document.body.appendChild(ghost);
-drag.ghost = ghost;
-}
-drag.ghost.style.left = e.clientX + "px";
-drag.ghost.style.top = e.clientY + "px";
-var el = document.elementFromPoint(e.clientX, e.clientY);
-var cell = el? el.closest(".cell"): null;
-if (drag.hoverCell && drag.hoverCell!== cell) drag.hoverCell.classList.remove("drop-hover");
-drag.hoverCell = cell;
-if (cell) cell.classList.add("drop-hover");
-e.preventDefault();
-}
-
-function onDragEnd(e) {
-document.removeEventListener("pointermove", onDragMove);
-if (!drag) return;
-var d = drag; drag = null;
-if (d.ghost) d.ghost.remove();
-document.querySelectorAll(".cell.drop-hover").forEach(function (c) { c.classList.remove("drop-hover");});
-if (d.moved) {
-suppressClick = true;
-setTimeout(function () { suppressClick = false;}, 60);
-var el = document.elementFromPoint(e.clientX, e.clientY);
-var cell = el? el.closest(".cell"): null;
-if (cell) {
-var key = cell.dataset.cell;
-if (d.from && d.from!== key) removeSilent(d.from, d.name);
-addTo(key, d.name);
-selected = null;
-saveState(); render();
-}
-}
+function toggle(name, key) {
+  var arr = state[name] || (state[name] = []);
+  var i = arr.indexOf(key);
+  if (i === -1) arr.push(key); else arr.splice(i, 1);
+  saveState();
+  render();
 }
 
 /* ---------------- copy & reset ---------------- */
 function buildText() {
-var lines = [];
-lines.push("");
-DAYS.forEach(function (day) {
-lines.push("");
-lines.push(day.date + "（" + day.dow + "）");
-SHIFTS.forEach(function (sh) {
-var key = cellKey(day.date, sh.key);
-var all = fixedStaff(day.date, sh.key).concat(state[key]);
-var target = TARGETS[day.date][sh.key];
-var total = all.length;
-var mark = total < target? "（缺 " + (target - total) + " 人）": " ✓";
-lines.push(sh.label + " " + sh.time + "：" + all.join("、") + "（" + total + "/" + target + " 人）" + mark);
-});
-});
-lines.push("");
-var per = PEOPLE.map(function (p) { return p.name + " " + assignedCount(p.name) + " 班";});
-lines.push("實排：" + per.join("／"));
-return lines.join("\n");
+  var lines = [];
+  lines.push("試營運排班 12/14（一）～12/18（五）");
+  DAYS.forEach(function (day) {
+    lines.push("");
+    lines.push(day.date + "（" + day.dow + "）");
+    SHIFTS.forEach(function (sh) {
+      var key = cellKey(day.date, sh.key);
+      var names = ["ここ"];
+      PEOPLE.forEach(function (p) {
+        if (p.tag === "fixed") return;
+        if (isOn(p.name, key)) names.push(p.name);
+      });
+      var target = TARGETS[day.date][sh.key];
+      var total = names.length;
+      var mark = total < target ? "（缺 " + (target - total) + " 人）"
+               : total > target ? "（超 " + (total - target) + " 人）" : " ✓";
+      lines.push(sh.full + " " + sh.time + "：" + names.join("、") + "（" + total + "/" + target + " 人）" + mark);
+    });
+  });
+  lines.push("");
+  var per = PEOPLE.filter(function (p) { return p.tag !== "fixed"; })
+    .map(function (p) { return p.name + " " + circledCount(p.name) + " 班"; });
+  lines.push("圈選班數：" + per.join("／") + "（ここ固定 15 班）");
+  return lines.join("\n");
 }
 
 document.getElementById("copyBtn").addEventListener("click", function () {
-var text = buildText();
-function done() { toast("已複製目前排班 ✓");}
-if (navigator.clipboard && navigator.clipboard.writeText) {
-navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done();});
-} else { fallbackCopy(text); done();}
+  var text = buildText();
+  function done() { toast("已複製目前排班 ✓"); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else { fallbackCopy(text); done(); }
 });
 function fallbackCopy(text) {
-var ta = document.createElement("textarea");
-ta.value = text;
-ta.style.position = "fixed"; ta.style.opacity = "0";
-document.body.appendChild(ta);
-ta.select();
-try { document.execCommand("copy");} catch (e) { /* ignore */}
-ta.remove();
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+  ta.remove();
 }
 
 document.getElementById("resetBtn").addEventListener("click", function () {
-state = clone(SUGGESTED);
-selected = null;
-saveState(); render();
-toast("已回到建議排班");
+  state = clone(INITIAL);
+  saveState();
+  render();
+  toast("已回到 Yume 圈選版");
 });
 
 render();
