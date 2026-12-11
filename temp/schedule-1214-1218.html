@@ -268,6 +268,7 @@ footer { text-align: center; font-size: 12px; color: var(--muted); padding: 4px 
       <span><i class="demo-off">早</i>有登記、未圈選</span>
       <span><i class="demo-fixed">早</i>ここ固定班</span>
     </div>
+    <p class="hint" style="margin:10px 0 0;">在職訓練（隨班）：12/16 13:00–17:00 やき・阿咩；12/17 13:00–17:00 月瀨・諾</p>
   </section>
 
   <section class="panel" aria-label="每日人數彙總">
@@ -333,7 +334,7 @@ var PEOPLE = [
   { name: "塔塔", tag: null, avail: {
     "12/14": ["mid", "late"], "12/15": ["late"], "12/17": ["mid", "late"], "12/18": ["early"] } },
   { name: "阿咩", tag: "train", avail: { "12/16": ["early", "mid"] } },
-  { name: "佩佩", tag: "train", avail: { "12/17": ["early"] } },
+  { name: "月瀨", tag: "train", avail: { "12/17": ["early", "mid"] } },
   { name: "諾", tag: "train", avail: { "12/17": ["early", "mid"] } }
 ];
 // Yume's circled picks from the notebook (initial state); ここ is fixed, not stored here
@@ -348,7 +349,7 @@ var INITIAL = {
   "凜楓": ["12/14|early"],
   "塔塔": ["12/15|late", "12/17|late", "12/18|early"],
   "阿咩": [],
-  "佩佩": [],
+  "月瀨": [],
   "諾": []
 };
 
@@ -359,7 +360,7 @@ function person(name) {
 }
 
 /* ---------------- state ---------------- */
-var LS_KEY = "sci-schedule-1214-v3";
+var LS_KEY = "sci-schedule-1214-v4";
 var state = loadState(); // { personName: [cellKey, ...] } for non-fixed people
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
