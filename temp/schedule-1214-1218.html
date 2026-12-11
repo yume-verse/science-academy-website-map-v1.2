@@ -255,14 +255,14 @@ font-family: "Noto Serif TC", serif; font-weight: 700; font-size: 14px; color: v
 </header>
 
 <main>
-<section class="panel" aria-label="新人名字池">
-<h2>新人名字池</h2>
+<section class="panel" aria-label="名字池">
+<h2>名字池</h2>
 <p class="hint">把名字<b>拖進</b>下面的班別格子，或<b>先點名字、再點格子</b>放進去；點格子裡名字旁的 × 可以移除，拖著格子裡的名字也能直接換班。</p>
 <div class="pool" id="pool"></div>
 <div class="legend">
 <span><i class="dot navy"></i>深藍＝已登記該班別</span>
 <span><i class="dot orange"></i>橘色＝沒登記這個班別（還是可以排）</span>
-<span><i class="dot grey"></i>灰色＝主管，固定班、不能移動</span>
+<span><i class="dot grey"></i>灰色＝ここ，固定班、不能移動（やき跟新人一樣可以調整）</span>
 </div>
 </section>
 
@@ -316,13 +316,13 @@ var TARGETS = {
 "12/17": { early: 2, mid: 3, late: 3},
 "12/18": { early: 2, mid: 3, late: 3}
 };
-// fixed supervisors (not draggable)
+// fixed staff (not draggable): ここ only — やき is movable like the newcomers
 function fixedStaff(date, shift) {
-if (date === "12/15" && shift!== "early") return ["ここ"];
-return ["ここ", "やき"];
+return ["ここ"];
 }
-// registered availability per newcomer (within 12/14–12/18)
+// availability per person (within 12/14–12/18); やき's availWord labels her range as 可上班
 var PEOPLE = [
+{ name: "やき", availWord: "可上班", avail: ["12/14|early", "12/14|mid", "12/14|late", "12/15|early", "12/16|early", "12/16|mid", "12/16|late", "12/17|early", "12/17|mid", "12/17|late", "12/18|early", "12/18|mid", "12/18|late"]},
 { name: "立羽", avail: ["12/16|early", "12/16|mid", "12/17|early", "12/17|mid", "12/17|late"]},
 { name: "餘曦", avail: ["12/14|mid", "12/15|early", "12/16|early", "12/16|mid", "12/17|early", "12/17|mid"]},
 { name: "mio", avail: ["12/14|mid", "12/14|late", "12/17|early", "12/17|mid"]},
@@ -337,27 +337,27 @@ return null;
 function isRegistered(name, cellKey) { return person(name).avail.indexOf(cellKey)!== -1;}
 function cellKey(date, shift) { return date + "|" + shift;}
 
-// suggested schedule (newcomers only)
+// suggested schedule (movable people: やき + newcomers)
 var SUGGESTED = {
-"12/14|early": ["凜楓"],
-"12/14|mid": ["mio"],
-"12/14|late": ["塔塔"],
-"12/15|early": ["餘曦"],
+"12/14|early": ["やき", "凜楓"],
+"12/14|mid": ["やき", "mio"],
+"12/14|late": ["やき", "塔塔"],
+"12/15|early": ["やき", "餘曦"],
 "12/15|mid": [],
 "12/15|late": ["塔塔"],
-"12/16|early": [],
-"12/16|mid": ["立羽"],
-"12/16|late": [],
-"12/17|early": [],
-"12/17|mid": ["餘曦"],
-"12/17|late": ["立羽"],
-"12/18|early": [],
-"12/18|mid": [],
-"12/18|late": []
+"12/16|early": ["やき"],
+"12/16|mid": ["やき", "立羽"],
+"12/16|late": ["やき"],
+"12/17|early": ["やき"],
+"12/17|mid": ["やき", "餘曦"],
+"12/17|late": ["やき", "立羽"],
+"12/18|early": ["やき"],
+"12/18|mid": ["やき"],
+"12/18|late": ["やき"]
 };
 
 /* ---------------- state ---------------- */
-var LS_KEY = "sci-suggested-roster-v1";
+var LS_KEY = "sci-schedule-1214-v2";
 var state = loadState();
 var selected = null; // {name, from: cellKey|null} null = from pool
 
@@ -418,7 +418,7 @@ chip.dataset.from = "";
 chip.innerHTML = "";
 var nm = document.createElement("span"); nm.textContent = p.name;
 var cnt = document.createElement("span"); cnt.className = "cnt";
-cnt.textContent = "已排 " + assignedCount(p.name) + " / 登記 " + p.avail.length + " 班";
+cnt.textContent = "已排 " + assignedCount(p.name) + " / " + (p.availWord || "登記") + " " + p.avail.length + " 班";
 chip.appendChild(nm); chip.appendChild(cnt);
 attachDrag(chip, p.name, null);
 poolEl.appendChild(chip);
@@ -515,7 +515,7 @@ PEOPLE.forEach(function (p) {
 var d = document.createElement("div");
 d.className = "sum-item";
 d.innerHTML = "<b>" + p.name + "</b> 實排 " + assignedCount(p.name) + " 班 " +
-'<span class="reg">（登記 ' + p.avail.length + " 班）</span>";
+'<span class="reg">（' + (p.availWord || "登記") + " " + p.avail.length + " 班）</span>";
 sum.appendChild(d);
 });
 var gaps = [];
@@ -644,7 +644,7 @@ lines.push(sh.label + " " + sh.time + "：" + all.join("、") + "（" + total + 
 });
 lines.push("");
 var per = PEOPLE.map(function (p) { return p.name + " " + assignedCount(p.name) + " 班";});
-lines.push("新人實排：" + per.join("／"));
+lines.push("實排：" + per.join("／"));
 return lines.join("\n");
 }
 
