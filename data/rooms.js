@@ -35,6 +35,8 @@ window.SITE_ROOMS = {
     igNote: { zh: '照片牆是精選貼文，最新貼文請到學院 Instagram 看。', en: 'The wall shows selected posts — see our Instagram for the latest.', ja: '写真ボードはセレクト表示です。最新投稿は Instagram でどうぞ。' },
     pwAsk: { zh: '請輸入下載密碼', en: 'Enter the download password', ja: 'ダウンロードのパスワードを入力してください' },
     pwBad: { zh: '密碼不正確', en: 'Incorrect password', ja: 'パスワードが違います' },
+    dlRate: { zh: '剛剛試太多次了，請等一下再試喔', en: 'Too many attempts — please wait a little and try again', ja: '試行回数が多すぎます。少し待ってからお試しください' },
+    dlSrv: { zh: '連線出了點問題，請稍後再試', en: 'A connection problem occurred — please try again later', ja: '接続に問題がありました。しばらくしてからお試しください' },
     dlSubmit: { zh: '送出密碼', en: 'Submit password', ja: 'パスワードを送信' },
     go: { zh: '前往', en: 'Go to', ja: '移動：' },
     pickMonth: { zh: '選一個月份', en: 'Pick a month', ja: '月を選んでね' },

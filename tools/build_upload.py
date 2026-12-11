@@ -243,7 +243,7 @@ def _cleaned_js_file(path):
 
 
 MIME = {'.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml'}
-DEFAULT_SITE_URL = 'https://yume-verse.github.io/science-academy-website-map-v1.2/'
+DEFAULT_SITE_URL = 'https://sci-maid.moe/'
 
 # 開場馬上要用、直接內嵌在 index.html 的檔案
 INLINE = ['assets/img/crest-emblem.webp', 'assets/img/crest-name.webp', 'assets/img/crest-en.webp']
@@ -369,6 +369,9 @@ def main():
         tag = '<script src="%s"></script>' % rel
         assert html.count(tag) == 1, 'index.html 裡找不到 ' + tag
         html = html.replace(tag, '<script src="%s"></script>' % stamp(rel))
+    _stag = '<script src="data/sfx.js" defer></script>'
+    assert html.count(_stag) == 1, 'index.html 裡找不到 data/sfx.js 標籤'
+    html = html.replace(_stag, '<script src="%s" defer></script>' % stamp('data/sfx.js'))
     manifest['tour'] = stamp('js/tour.js')
     inline = {rel: data_uri(os.path.join(SRC, rel)) for rel in INLINE if os.path.isfile(os.path.join(SRC, rel))}
     block = ('<script>window.SITE_PACKS=%s;\nwindow.SITE_INLINE=%s;\n</script>' % (
@@ -392,7 +395,7 @@ def main():
     report.insert(0, ('index.html', len(html.encode('utf8')), '網頁本體＋素材清單＋校徽'))
 
     # ── 4. 其餘檔案照原樣複製 ──
-    for rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'README.md', '.nojekyll', 'assets/og.jpg', 'download/investor-handout.pdf']:
+    for rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'README.md', '.nojekyll', 'assets/og.jpg']:
         p = os.path.join(SRC, rel)
         if os.path.isfile(p):
             os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
