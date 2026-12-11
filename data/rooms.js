@@ -48,7 +48,7 @@ window.SITE_ROOMS = {
      
     vault: {
       building: 'vault', base: [1672, 941],
-      chars: [{ src: 'assets/img/maid_key.webp', ar: 0.667, x: 430, y: 903, h: 610, from: 'l',
+      chars: [{ src: 'assets/img/maid_key.webp', ar: 0.487, x: 420, y: 896, h: 600, from: 'l',
         line: { zh: '這裡是學院的金庫。帳簿跟鑰匙，都由小希保管喔。', en: 'This is the academy vault. Kisa-chan keeps the ledger — and the key.', ja: 'ここは学院の金庫。帳簿と鍵は、きさちゃんが預かっているよ。' },
         actions: [{ label: { zh: '看投資資料', en: 'Investor files', ja: '投資資料を見る' }, spot: 'door' }] }],
       name: { zh: '金庫', en: 'Vault', ja: '金庫' },
@@ -82,7 +82,7 @@ window.SITE_ROOMS = {
      
     admission: {
       building: 'vault', base: [1672, 941],
-      chars: [{ src: 'assets/img/maid_letter.webp', ar: 0.494, x: 515, y: 900, h: 600, from: 'l',
+      chars: [{ src: 'assets/img/maid_letter.webp', ar: 0.500, x: 515, y: 900, h: 603, from: 'l',
         line: { zh: '這封邀請函給你——要不要一起加入學院？', en: 'This invitation is for you. Would you like to join the academy?', ja: 'この招待状、あなたに。いっしょに学院に入らない？' },
         actions: [{ label: { zh: '填寫投單', en: 'Apply', ja: '応募する' }, spot: 'box' }, { label: { zh: '招募條件', en: 'Requirements', ja: '募集要項' }, spot: 'papers' }] }],
       scene: { src: 'assets/img/room_admission-1280.webp', srcLarge: 'assets/img/room_admission.webp', width: 1672, height: 941,
@@ -131,7 +131,7 @@ window.SITE_ROOMS = {
     discipline: {
       head: 'left',
       building: 'vault', base: [1671, 941],
-      chars: [{ src: 'assets/img/maid_rulebook.webp', ar: 0.667, x: 1400, y: 903, h: 590, from: 'r',
+      chars: [{ src: 'assets/img/maid_rulebook.webp', ar: 0.444, x: 1398, y: 896, h: 579, from: 'r',
         line: { zh: '風紀室裡要輕聲細語喔。校規都在這本手冊裡。', en: 'Soft voices in the Discipline Office, please. All the rules are in this book.', ja: '風紀委員室ではお静かに。校則はこの手帳の中だよ。' },
         actions: [{ label: { zh: '看規則手冊', en: 'Read the rule book', ja: '規則の本を見る' }, spot: 'book' }] }],
       scene: { src: 'assets/img/room_discipline-1280.webp', srcLarge: 'assets/img/room_discipline.webp', width: 1671, height: 941,
@@ -201,7 +201,7 @@ window.SITE_ROOMS = {
      
     news: {
       building: 'vault', base: [1672, 941], head: 'right',
-      chars: [{ src: 'assets/img/maid_wink.webp', ar: 0.472, x: 300, y: 900, h: 640, from: 'l', bub: [150, 130],
+      chars: [{ src: 'assets/img/maid_wink.webp', ar: 0.479, x: 300, y: 899, h: 642, from: 'l', bub: [150, 130],
         line: { zh: '最新消息都貼在牆上囉！', en: 'All the latest news is up on the wall!', ja: '最新ニュースは壁に貼ってあるよ！' },
         actions: [{ label: { zh: '看照片牆', en: 'Photo wall', ja: '写真ボード' }, spot: 'ig0' }, { label: { zh: '最新消息', en: 'Latest news', ja: 'お知らせ' }, spot: 'paper' }] }],
       scene: { src: 'assets/img/room_news-1280.webp', srcLarge: 'assets/img/room_news.webp', width: 1672, height: 941,
@@ -242,7 +242,7 @@ window.SITE_ROOMS = {
      
     library: {
       building: 'library', base: [1672, 941],
-      chars: [{ src: 'assets/img/maid_book.webp', ar: 0.514, x: 1085, y: 888, h: 560, bub: [90, 120], from: 'r',
+      chars: [{ src: 'assets/img/maid_book.webp', ar: 0.514, x: 1085, y: 887, h: 559, bub: [90, 120], from: 'r',
         line: { zh: '哇、書頁飛走了……！設定資料在左邊的書架上！', en: 'Whoa, the pages are flying…! The lore books are on the left shelves!', ja: 'わわっ、ページが…！設定資料は左の本棚だよ！' },
         actions: [{ label: { zh: '看設定資料', en: 'Read the lore', ja: '設定資料を見る' }, spot: 'shelves' }] }],
       info: [{ zh: '學院的來歷、世界觀跟傳說，都寫在這裡的書架上。', en: 'The academy’s history, its world and its legends are all written on these shelves.', ja: '学院の来歴も、世界観も、伝説も、ここの本棚に記されています。' }],
@@ -277,7 +277,7 @@ window.SITE_ROOMS = {
      
     canteen: {
       building: 'canteen', base: [1672, 941],
-      chars: [{ src: 'assets/img/maid_wave.webp', ar: 0.517, x: 1042, y: 830, h: 470, from: 'r',
+      chars: [{ src: 'assets/img/maid_wave.webp', ar: 0.518, x: 1042, y: 829, h: 471, from: 'r',
         line: { zh: '歡迎光臨！今天想吃點什麼呢？', en: 'Welcome home! What would you like today?', ja: 'お帰りなさいませ！今日は何にしますか？' },
         actions: [{ label: { zh: '看菜單', en: 'See the menu', ja: 'メニューを見る' }, spot: 'table_m' }, { label: { zh: '套餐服務', en: 'Set services', ja: 'セットサービス' }, spot: 'table_l' }] }],
       info: [{ zh: '肚子餓了就來這裡。學院的餐點跟飲料，都在這張菜單上。', en: 'Hungry? Come here — the academy’s meals and drinks are all on this menu.', ja: 'お腹が空いたら、ここへ。学院のお料理と飲み物は、すべてこのメニューにあります。' }],
@@ -340,7 +340,7 @@ window.SITE_ROOMS = {
      
     club: {
       building: 'club', base: [1671, 941],
-      chars: [{ src: 'assets/img/maid_curtsy.webp', ar: 0.556, x: 735, y: 905, h: 560, from: 'l',
+      chars: [{ src: 'assets/img/maid_curtsy.webp', ar: 0.557, x: 735, y: 905, h: 563, from: 'l',
         line: { zh: '歡迎回來，主人。放學後辛苦了。', en: 'Welcome home, Master. You must be tired after school.', ja: 'お帰りなさいませ、ご主人様・お嬢様。放課後おつかれさまです。' },
         actions: [{ label: { zh: '店舖資訊', en: 'Shop info', ja: '店舗情報' }, spot: 'shopinfo' }, { label: { zh: '預約方案', en: 'Plans & booking', ja: 'ご利用プラン' }, spot: 'table_r' }] }],
       info: [{ zh: '學院會有很多女僕表演、音樂演出，還有學院風的活動，歡迎來玩。', en: 'The academy has plenty of maid performances, music shows and academy-style events. Come and join us.', ja: '学院では、メイドのパフォーマンスや音楽の演奏、学院らしいイベントがたくさんあります。ぜひ遊びに来てください。' }],
@@ -366,7 +366,7 @@ window.SITE_ROOMS = {
      
     events: {
       building: 'events', base: [1672, 941],
-      chars: [{ src: 'assets/img/maid_run.webp', ar: 0.592, x: 820, y: 898, h: 520, from: 'r',
+      chars: [{ src: 'assets/img/maid_run.webp', ar: 0.604, x: 820, y: 897, h: 520, from: 'r',
         line: { zh: '活動快開始了！要看看今年的行程嗎？', en: 'The event is about to start! Want to see this year’s schedule?', ja: 'もうすぐイベント！今年の予定、見てみる？' },
         actions: [{ label: { zh: '看年曆', en: 'See the calendar', ja: '年間予定を見る' }, spot: 'calendar' }] }],
       info: [{ zh: '學院一整年的活動都在這裡。音樂會、表演、節日活動，先來看今年的行程。', en: 'A whole year of academy events lives here — concerts, performances and seasonal celebrations. Come and see this year’s schedule.', ja: '学院の一年分のイベントは、すべてここにあります。音楽会、パフォーマンス、季節の行事。今年の予定を、まず見てみてください。' }],
@@ -399,7 +399,7 @@ window.SITE_ROOMS = {
      
     lounge: {
       building: 'lounge', base: [1675, 939],
-      chars: [{ src: 'assets/img/maid_teatray.webp', ar: 0.667, x: 1200, y: 932, h: 550, from: 'r',
+      chars: [{ src: 'assets/img/maid_teatray.webp', ar: 0.454, x: 1198, y: 926, h: 540, from: 'r',
         line: { zh: '茶泡好了。要不要先認識一下學院的大家？', en: 'The tea is ready. Shall we meet everyone in the academy?', ja: 'お茶が入ったよ。学院のみんなを紹介しようか。' },
         actions: [{ label: { zh: '看人物介紹', en: 'Meet the characters', ja: 'キャラクターを見る' }, spot: 'frames_l' }] }],
       info: [{ zh: '大家放學後聊天、休息的地方。圍著爐火坐下來，慢慢認識學院的大家。', en: 'Where everyone chats and rests after school. Sit down by the fire, and take your time getting to know everyone.', ja: 'みんなが放課後におしゃべりして、くつろぐ場所です。暖炉を囲んで座って、学院のみんなとゆっくり知り合ってください。' }],
