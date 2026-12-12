@@ -244,9 +244,9 @@ window.SITE_CONFIG = {
     "poly": [[44.2, 83.5], [55.8, 83.5], [55.8, 94.5], [44.2, 94.5]],
     "panel": {
       "title": { "zh": "學院大門", "en": "The Academy Gate", "ja": "学院の正門" },
-      "head": { "zh": "其他地圖，待開放", "en": "More maps, coming soon", "ja": "近日公開" },
+      "head": { "zh": "地圖一覽", "en": "Maps", "ja": "マップ一覧" },
       "body": [
-        { "zh": "這扇門通往的地方，不只這座校園。學院的版圖，正在一點一點往外擴張——等每一條新路都鋪好，門就會為你打開。", "en": "This gate leads to more than this campus. The academy is growing, path by path — when each new road is ready, the gate will open for you.", "ja": "この門の先は、このキャンパスだけではありません。学院は少しずつ広がっています——新しい道ができたら、そのたびに門が開きます。" },
+        { "zh": "這扇門通往的地方，不只這座校園。社團大樓已經開放了——從這裡，就能前往學院的其他地圖。", "en": "This gate leads to more than this campus. The Club House is now open — from here, you can travel to the academy's other maps.", "ja": "この門の先は、このキャンパスだけではありません。部室棟がオープンしました——ここから、学院のほかのマップへ行けます。" },
         { "zh": "在那之前，先把校園裡的每個房間走遍吧。下次你推開這扇門的時候，說不定就多了一條沒走過的路。", "en": "Until then, explore every room on campus. The next time you push this gate open, there may be a road you have never walked.", "ja": "それまでは、キャンパスの部屋を全部めぐってみて。次にこの門を開けるとき、まだ歩いたことのない道が増えているかもしれません。" }
       ],
       "list": [
@@ -256,6 +256,31 @@ window.SITE_CONFIG = {
         { "zh": "……以及還不能說的地方", "en": "…and one more place we can't tell you about yet", "ja": "……そして、まだ内緒の場所" }
       ]
     }
+  },
+  "clubmap": {
+    "src": "assets/img/map-club.webp",
+    "srcLarge": "assets/img/map-club.webp",
+    "width": 1125,
+    "height": 633,
+    "buildings": [
+      {
+        "id": "clubhouse",
+        "map": "club",
+        "name": "社團大樓",
+        "en": "CLUB HOUSE",
+        "role": "放課後女僕研究社・輕音部",
+        "poly": [[3.5, 89], [3.5, 29], [6, 28], [6, 20], [9.5, 19.5], [11, 14], [15, 13.5], [20, 14.5], [21.5, 19], [24, 20], [24, 26], [39, 26], [40.5, 19], [44, 15], [47, 10], [49, 4.5], [51, 4.5], [53, 10], [56, 15], [59.5, 19], [60.5, 26], [76, 26], [78.5, 20], [80, 19], [84, 13.5], [88, 14], [90.5, 19.5], [94, 20], [94, 28], [96.5, 29], [96.5, 89]],
+        "lead": "校園另一頭的社團大樓。放課後女僕研究社和輕音部，都在這裡。",
+        "scene": { "src": "assets/img/room_maidlab.webp", "srcLarge": "assets/img/room_maidlab.webp", "width": 1125, "height": 634,
+          "alt": "放課後女僕研究社的社團教室：木課桌椅、講台、黑板與甜點推車" },
+        "room": {
+          "rumor": [
+            "放學後經過社團大樓，常常聽見輕音部的練習聲。有人說，只要琴聲停下來，就會聽見隔壁研究社整齊的「歡迎回來」——那是她們在練習迎接主人。"
+          ]
+        },
+        "planned": ["放課後女僕研究社", "輕音部"]
+      }
+    ]
   },
   "tour": {
     "title": "第一次來？跟著導覽走一圈",
@@ -321,7 +346,10 @@ window.SITE_CONFIG = {
       "xiaoxiAlt": "Kisa-chan character art",
       "panHint": "← Swipe sideways to see the whole room →",
       "gateFallback": "The gate picture didn't load, so the gate on the map is shown instead",
-      "bgm": "Background music on/off"
+      "bgm": "Background music on/off",
+      "mapMain": "Main Campus",
+      "mapClub": "Club House",
+      "mapHere": "You are here"
     },
     "buildings": {
       "vault": {
@@ -421,6 +449,21 @@ window.SITE_CONFIG = {
       "gatepost": {
         "name": "Academy Gate"
       },
+      "clubhouse": {
+        "name": "Club House",
+        "role": "After-School Maid Research Club · Light Music Club",
+        "lead": "The club house across campus — home to the After-School Maid Research Club and the Light Music Club.",
+        "alt": "The Maid Research Club room: wooden desks, a podium, a blackboard and a dessert cart",
+        "room": {
+          "rumor": [
+            "Pass the club house after school and you can often hear the Light Music Club practising. They say that the moment the piano stops, you can hear the research club next door chanting “welcome home” in unison — practising how to greet their masters."
+          ]
+        },
+        "planned": [
+          "After-School Maid Research Club",
+          "Light Music Club"
+        ]
+      },
       "lounge": {
         "name": "Lounge",
         "role": "Meet the Characters",
@@ -503,7 +546,10 @@ window.SITE_CONFIG = {
       "xiaoxiAlt": "きさちゃんの立ち絵",
       "panHint": "← 左右にスワイプして全景を見る →",
       "gateFallback": "正門の画像を読み込めなかったため、マップ上の正門で代用しています",
-      "bgm": "BGM のオン／オフ"
+      "bgm": "BGM のオン／オフ",
+      "mapMain": "校本部",
+      "mapClub": "部室棟",
+      "mapHere": "現在地"
     },
     "buildings": {
       "vault": {
@@ -602,6 +648,21 @@ window.SITE_CONFIG = {
       },
       "gatepost": {
         "name": "学院の正門"
+      },
+      "clubhouse": {
+        "name": "部室棟",
+        "role": "放課後メイド研究会・軽音部",
+        "lead": "キャンパスの向こうの部室棟。放課後メイド研究会と軽音部が、ここにあります。",
+        "alt": "放課後メイド研究会の部室：木の机と椅子、演台、黒板とデザートワゴン",
+        "room": {
+          "rumor": [
+            "放課後、部室棟のそばを通ると、軽音部の練習の音がよく聞こえる。ピアノが止んだ瞬間、隣の研究会から「おかえりなさいませ」がそろって聞こえてくる——ご主人様を迎える練習をしているのだ、という。"
+          ]
+        },
+        "planned": [
+          "放課後メイド研究会",
+          "軽音部"
+        ]
       },
       "lounge": {
         "name": "ラウンジ",
