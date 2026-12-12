@@ -457,7 +457,6 @@ window.SITE_ROOMS = {
           panel: { type: 'doc', title: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
             body: [
               { zh: '這裡是放課後女僕研究社的社團教室。學院的女僕咖啡廳，就是這個社團的放課後活動——研究泡茶、甜點與待客之道，把每一次服務都做到最好。', en: 'This is the club room of the After-School Maid Research Club. The academy’s maid café is this club’s after-school activity — studying tea, desserts and the art of hospitality, so that every service is the best it can be.', ja: 'ここは放課後メイド研究会の部室です。学院のメイド喫茶は、この部の放課後活動——お茶とデザート、そしておもてなしを研究して、ひとつひとつのサービスを最高のものにしています。' },
-              { zh: '講台上掛著學院的校徽。社課開始之前，大家會一起向校徽行禮。', en: 'The academy crest hangs on the podium. Before every club session, everyone bows to it together.', ja: '演台には学院の校章が掛かっています。部活が始まる前に、みんなで校章に一礼します。' }
             ] } },
         { id: 'blackboard', r: [821, 165, 273, 133], label: { zh: '黑板：今日的研究課題', en: 'Blackboard: today’s topic', ja: '黒板：今日の研究テーマ' },
           panel: { type: 'doc', title: { zh: '今日的研究課題', en: 'Today’s research topic', ja: '今日の研究テーマ' },
@@ -487,7 +486,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3', title: { zh: '鈴聲輕響', en: 'Bell ga Hirari Natte', ja: 'ベルがひらり鳴って' } },
               { src: 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3', title: { zh: '雀躍的心', en: 'Haneru Kokoro de', ja: '跳ねる心で' } },
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
-              { src: 'assets/audio/theme-instrumental.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマ（インストゥルメンタル）' } }
+              { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
         { id: 'drums', r: [338, 287, 302, 215], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
           panel: { type: 'doc', title: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
