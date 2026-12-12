@@ -257,7 +257,7 @@ FIXED = {
     'assets/img/plan.webp': 'plan', 'assets/img/plan-night.webp': 'plan',
     'assets/img/map-2560-night.webp': 'map', 'assets/img/map-5120-night.webp': 'map-hd',
     'assets/audio/bgm.mp3': 'bgm', 'assets/audio/bgm-2.mp3': 'bgm2', 'assets/audio/bgm-3.mp3': 'bgm3',
-    'assets/img/map-club.webp': 'clubmap',
+    'assets/img/map-club.webp': 'clubmap', 'assets/img/map-club-night.webp': 'clubmap',
     'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3': 'song1', 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3': 'song2',
     'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3': 'song3', 'assets/audio/theme-instrumental.mp3': 'theme',
     'assets/img/xiaoxi.webp': 'room-lounge',      # 交誼廳「人物介紹」用的立繪
