@@ -444,6 +444,8 @@ window.SITE_ROOMS = {
      
     maidlab: {
       building: 'clubhouse', base: [1125, 634],
+      chars: [{ src: 'assets/img/maid_heart.webp', ar: 0.5, x: 300, y: 600, h: 400, from: 'l',
+        line: { zh: '主人，歡迎來到女僕研究社！這份心意，請收下。', en: 'Welcome to the Maid Research Club, Master! This heart is for you.', ja: 'ご主人様、メイド研究会へようこそ！この気持ち、受け取ってください。' } }],
       scene: { src: 'assets/img/room_maidlab.webp', srcLarge: 'assets/img/room_maidlab.webp', width: 1125, height: 634,
         alt: { zh: '放課後女僕研究社的社團教室：木課桌椅、講台、黑板與甜點推車', en: 'The Maid Research Club room: wooden desks, a podium, a blackboard and a dessert cart', ja: '放課後メイド研究会の部室：木の机と椅子、演台、黒板とデザートワゴン' } },
       name: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
@@ -469,6 +471,8 @@ window.SITE_ROOMS = {
      
     keion: {
       building: 'clubhouse', base: [1125, 633],
+      chars: [{ src: 'assets/img/maid_mic.webp', ar: 0.5, x: 950, y: 600, h: 400, from: 'r',
+        line: { zh: '剛唱完一首！要聽我再唱一首嗎？', en: 'Just finished a song! Want to hear one more?', ja: '一曲歌い終わったところです！もう一曲、聞いてくれますか？' } }],
       scene: { src: 'assets/img/room_keion.webp', srcLarge: 'assets/img/room_keion.webp', width: 1125, height: 633,
         alt: { zh: '輕音部的部室：爵士鼓、電吉他、電子鋼琴與譜架', en: 'The Light Music Club room: drums, electric guitars, an electric piano and music stands', ja: '軽音部の部室：ドラム、エレキギター、電子ピアノと譜面台' } },
       name: { zh: '輕音部', en: 'Light Music Club', ja: '軽音部' },
