@@ -321,14 +321,14 @@ var PEOPLE = [
     "12/18": ["early", "mid", "late"] } },
   { name: "やき", tag: null, avail: {
     "12/14": ["early", "mid", "late"], "12/15": ["early"],
-    "12/16": ["early", "mid", "late"], "12/17": ["early", "mid", "late"],
+    "12/16": ["mid", "late"], "12/17": ["mid", "late"],
     "12/18": ["early", "mid", "late"] } },
   { name: "立羽", tag: null, avail: {
     "12/16": ["early", "mid"], "12/17": ["early", "mid", "late"] } },
   { name: "餘曦", tag: null, avail: {
     "12/14": ["mid"], "12/15": ["early"], "12/16": ["early", "mid"], "12/17": ["early", "mid"] } },
   { name: "mio", tag: null, avail: {
-    "12/14": ["mid", "late"], "12/17": ["early", "mid"], "12/18": ["early"] } },
+    "12/14": ["mid", "late"], "12/17": ["early", "mid"] } },
   { name: "凜楓", tag: null, avail: {
     "12/14": ["early"], "12/16": ["early"], "12/17": ["early", "mid"] } },
   { name: "塔塔", tag: null, avail: {
@@ -340,12 +340,12 @@ var PEOPLE = [
 // Yume's circled picks from the notebook (initial state); ここ is fixed, not stored here
 var INITIAL = {
   "やき": ["12/14|early", "12/14|mid", "12/14|late", "12/15|early",
-           "12/16|early", "12/16|mid", "12/16|late",
-           "12/17|early", "12/17|mid", "12/17|late",
+           "12/16|mid", "12/16|late",
+           "12/17|mid", "12/17|late",
            "12/18|early", "12/18|mid", "12/18|late"],
   "立羽": ["12/16|early", "12/16|mid"],
   "餘曦": ["12/15|early", "12/17|mid"],
-  "mio": ["12/14|mid", "12/14|late", "12/18|early"],
+  "mio": ["12/14|mid", "12/14|late"],
   "凜楓": ["12/14|early"],
   "塔塔": ["12/15|late", "12/17|late", "12/18|early"],
   "阿咩": [],
@@ -360,7 +360,7 @@ function person(name) {
 }
 
 /* ---------------- state ---------------- */
-var LS_KEY = "sci-schedule-1214-v4";
+var LS_KEY = "sci-schedule-1214-v5";
 var state = loadState(); // { personName: [cellKey, ...] } for non-fixed people
 
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
