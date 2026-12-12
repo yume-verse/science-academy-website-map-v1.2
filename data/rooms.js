@@ -451,16 +451,16 @@ window.SITE_ROOMS = {
       lead: { zh: '放課後，女僕們在這裡研究怎麼把服務做得更好。', en: 'After school, the maids gather here to study how to serve even better.', ja: '放課後、メイドたちがここで、もっと良いおもてなしを研究しています。' },
       info: [{ zh: '放課後，女僕們在這裡研究怎麼把服務做得更好——泡茶的溫度、端盤子的姿勢、迎接主人的第一句話，都在這間教室裡反覆練習。', en: 'After school, the maids study here how to serve even better — the temperature of the tea, how to carry a tray, the first words of welcome — all practised again and again in this room.', ja: '放課後、メイドたちはここで、もっと良いおもてなしを研究しています。お茶の温度、トレイの持ち方、ご主人様への最初のひとこと——すべてこの教室で繰り返し練習しています。' }],
       spots: [
-        { id: 'podium', r: [695, 265, 100, 150], label: { zh: '講台：社團介紹', en: 'Podium: about the club', ja: '演台：部の紹介' }, primary: true,
+        { id: 'podium', r: [701, 264, 74, 68], label: { zh: '講台：社團介紹', en: 'Podium: about the club', ja: '演台：部の紹介' }, primary: true,
           panel: { type: 'doc', title: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
             body: [
               { zh: '這裡是放課後女僕研究社的社團教室。學院的女僕咖啡廳，就是這個社團的放課後活動——研究泡茶、甜點與待客之道，把每一次服務都做到最好。', en: 'This is the club room of the After-School Maid Research Club. The academy’s maid café is this club’s after-school activity — studying tea, desserts and the art of hospitality, so that every service is the best it can be.', ja: 'ここは放課後メイド研究会の部室です。学院のメイド喫茶は、この部の放課後活動——お茶とデザート、そしておもてなしを研究して、ひとつひとつのサービスを最高のものにしています。' },
               { zh: '講台上掛著學院的校徽。社課開始之前，大家會一起向校徽行禮。', en: 'The academy crest hangs on the podium. Before every club session, everyone bows to it together.', ja: '演台には学院の校章が掛かっています。部活が始まる前に、みんなで校章に一礼します。' }
             ] } },
-        { id: 'blackboard', r: [850, 130, 240, 170], label: { zh: '黑板：今日的研究課題', en: 'Blackboard: today’s topic', ja: '黒板：今日の研究テーマ' },
+        { id: 'blackboard', r: [821, 165, 273, 133], label: { zh: '黑板：今日的研究課題', en: 'Blackboard: today’s topic', ja: '黒板：今日の研究テーマ' },
           panel: { type: 'doc', title: { zh: '今日的研究課題', en: 'Today’s research topic', ja: '今日の研究テーマ' },
             body: [{ zh: '黑板上寫著今天的研究課題：怎麼在主人進門的第一眼，就讓他覺得「回來了」。答案還在討論中——茶先泡好，笑容也是。', en: 'On the blackboard is today’s research topic: how to make a master feel “I’m home” the moment he walks in. The answer is still under discussion — start with the tea, and have the smile ready too.', ja: '黒板には今日の研究テーマが書かれています。ご主人様が扉を開けた瞬間に「ただいま」と感じてもらうには、どうすればいいか。答えはまだ議論中——まずはお茶を入れて、笑顔も準備しておくこと。' }] } },
-        { id: 'cart', r: [1005, 295, 115, 140], label: { zh: '甜點推車', en: 'Dessert cart', ja: 'デザートワゴン' },
+        { id: 'cart', r: [1002, 300, 110, 83], label: { zh: '甜點推車', en: 'Dessert cart', ja: 'デザートワゴン' },
           panel: { type: 'doc', title: { zh: '茶具與甜點推車', en: 'Tea set and dessert cart', ja: 'お茶とデザートのワゴン' },
             body: [{ zh: '推車上是練習用的茶具與甜點塔。泡壞的茶不端出去，練習用的甜點，倒是常常被大家自己吃掉。', en: 'The cart holds the practice tea set and a tower of desserts. Tea that didn’t turn out never gets served — the practice desserts, though, have a habit of being eaten by the club itself.', ja: 'ワゴンには練習用のお茶道具とデザートタワーが載っています。失敗したお茶は決して出しませんが、練習用のデザートは、なぜかみんなのお腹に消えていきます。' }] } }
       ]
@@ -476,7 +476,7 @@ window.SITE_ROOMS = {
       lead: { zh: '放學後，鼓聲、琴聲和笑聲，會從這間部室的窗戶漏出去。', en: 'After school, drums, piano and laughter drift out of this room’s windows.', ja: '放課後、ドラムとピアノと笑い声が、この部室の窓から漏れてきます。' },
       info: [{ zh: '輕音部的部室。放學後，鼓聲、琴聲和笑聲會從窗戶漏出去。', en: 'The Light Music Club room. After school, drums, piano and laughter drift out of the windows.', ja: '軽音部の部室です。放課後、ドラムとピアノと笑い声が窓から漏れてきます。' }],
       spots: [
-        { id: 'piano', r: [70, 330, 150, 160], label: { zh: '鋼琴：輕音部的歌', en: 'Piano: club songs', ja: 'ピアノ：軽音部のうた' }, primary: true,
+        { id: 'piano', r: [52, 342, 180, 140], label: { zh: '鋼琴：輕音部的歌', en: 'Piano: club songs', ja: 'ピアノ：軽音部のうた' }, primary: true,
           panel: { type: 'player', title: { zh: '輕音部的歌', en: 'Songs of the Light Music Club', ja: '軽音部のうた' },
             intro: { zh: '輕音部收著的歌。點一首，就把它換成現在的背景音樂。', en: 'Songs kept by the Light Music Club. Pick one to make it the background music.', ja: '軽音部が持っている曲。選ぶと、その曲がBGMになります。' },
             tracks: [
@@ -485,10 +485,10 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
               { src: 'assets/audio/theme-instrumental.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマ（インストゥルメンタル）' } }
             ] } },
-        { id: 'drums', r: [340, 265, 300, 270], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
+        { id: 'drums', r: [338, 287, 302, 215], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
           panel: { type: 'doc', title: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
             body: [{ zh: '鼓是輕音部的心跳。練習的時候整棟樓都聽得見——隔壁的研究社說，這樣正好，不會睡著。', en: 'The drums are the Light Music Club’s heartbeat. When they practise, the whole building can hear — the research club next door says that’s just right, it keeps them awake.', ja: 'ドラムは軽音部の心臓の音。練習のときは棟じゅうに響きます——隣の研究会いわく、それくらいがちょうどいい、眠くならなくて済むから、だそうです。' }] } },
-        { id: 'guitars', r: [695, 310, 120, 215], label: { zh: '電吉他', en: 'Electric guitars', ja: 'エレキギター' },
+        { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他', en: 'Electric guitars', ja: 'エレキギター' },
           panel: { type: 'doc', title: { zh: '吉他', en: 'Guitars', ja: 'ギター' },
             body: [{ zh: '兩把電吉他和牆邊的木吉他。聽說誰先學會新歌，誰就可以站在圓毯中間。', en: 'Two electric guitars and an acoustic by the wall. They say whoever learns the new song first gets to stand in the middle of the round rug.', ja: 'エレキギターが2本と、壁際のアコースティックギター。新曲をいちばん先に覚えた人が、丸い絨毯の真ん中に立てるのだそうです。' }] } }
       ]
