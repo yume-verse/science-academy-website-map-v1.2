@@ -470,7 +470,7 @@ window.SITE_ROOMS = {
      
     keion: {
       building: 'clubhouse', base: [1125, 633],
-      chars: [{ src: 'assets/img/maid_mic.webp', ar: 0.5, x: 950, y: 600, h: 400, from: 'r',
+      chars: [{ src: 'assets/img/maid_mic.webp', ar: 0.5, x: 505, y: 580, h: 380, from: 'l',
         line: { zh: '剛唱完一首！要聽我再唱一首嗎？', en: 'Just finished a song! Want to hear one more?', ja: '一曲歌い終わったところです！もう一曲、聞いてくれますか？' } }],
       scene: { src: 'assets/img/room_keion.webp', srcLarge: 'assets/img/room_keion.webp', width: 1125, height: 633,
         alt: { zh: '輕音部的部室：爵士鼓、電吉他、電子鋼琴與譜架', en: 'The Light Music Club room: drums, electric guitars, an electric piano and music stands', ja: '軽音部の部室：ドラム、エレキギター、電子ピアノと譜面台' } },
