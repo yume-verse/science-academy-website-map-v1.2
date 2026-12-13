@@ -488,7 +488,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
-        { id: 'drums', r: [338, 287, 302, 215], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
+        { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
           panel: { type: 'doc', title: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
             body: [{ zh: '鼓是輕音部的心跳。練習的時候整棟樓都聽得見——隔壁的研究社說，這樣正好，不會睡著。', en: 'The drums are the Light Music Club’s heartbeat. When they practise, the whole building can hear — the research club next door says that’s just right, it keeps them awake.', ja: 'ドラムは軽音部の心臓の音。練習のときは棟じゅうに響きます——隣の研究会いわく、それくらいがちょうどいい、眠くならなくて済むから、だそうです。' }] } },
         { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他', en: 'Electric guitars', ja: 'エレキギター' },
