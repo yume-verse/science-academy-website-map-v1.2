@@ -1366,6 +1366,7 @@ function leave(){
   if(state!=='building'){if(state==='map')setVB(FULL());return}
   if(busy)return;busy=true;const b=bOf(current);
   gsap.timeline({onComplete(){busy=false;setState('map');showMapUI(true);
+      if(hid()==='map'&&currentMap!=='main'){setMap('main');setVB(FULL())}
       const s=$(`.hot[data-id="${b.id}"]`);s&&s.classList.add('on');setTimeout(()=>s&&s.classList.remove('on'),1000);settle()}})
     .to('#room',{opacity:0,duration:RM?.01:.35})
     .call(()=>{$('#room').style.display='none';showMapUI(false);RV.open=null;RV.swipe(false)})
