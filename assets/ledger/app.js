@@ -3223,6 +3223,10 @@ function payrollRows(mk) {
 // 快取本身的時效邏輯（300 秒／錯誤 30 秒）不動，這裡是額外的強制失效路徑；重抓完成放開指示自動收起。
 // 樣式不進 ledger-styles.css（Vercel 側），由 JS 注入一份同規格的 style（與鏡像版 .ptr-ind 同一份規則）。
 const PTR_CSS = 'body{overscroll-behavior-y:none}.ptr-ind{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-76px);z-index:1200;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px rgba(90,40,60,.16);font-size:13px;font-weight:800;color:var(--ink-soft);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}.ptr-ind.on{opacity:1}.ptr-ind .ptr-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--pink-pale);border-top-color:var(--pink-deep)}.ptr-ind.busy .ptr-spin{animation:ptr-rot .7s linear infinite}@keyframes ptr-rot{to{transform:rotate(360deg)}}';
+// 已結帳座位磚改藍色（2026-12-14 Yume 指示，與記帳端鏡像版同包同步）：原本淺灰虛線太像空位，
+// 改藍底＋藍虛線框＋深藍字。樣式不進 ledger-styles.css（Vercel 側），由 JS 注入覆寫（同下拉刷新先例）；
+// 注入的 style 在 head 最後、同特異度後者勝，蓋掉 ledger-styles.css 的 .seat.lv-left 灰色定義。其他狀態不動。
+{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}'; document.head.appendChild(st); }
 let ptrPull = null, ptrBusy = false;
 const PTR_MAX = 76, PTR_NEED = 58;
 function ptrEl() {
