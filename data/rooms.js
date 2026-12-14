@@ -496,6 +496,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3', title: { zh: '鈴聲輕響', en: 'Bell ga Hirari Natte', ja: 'ベルがひらり鳴って' } },
               { src: 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3', title: { zh: '雀躍的心', en: 'Haneru Kokoro de', ja: '跳ねる心で' } },
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
+              { src: 'assets/audio/lightmusic-04-kirakira-monogatari.mp3', title: { zh: '閃亮的故事', en: 'Kirakira Monogatari', ja: 'きらきら物語' } },
+              { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3', title: { zh: '輕輕響起的小聲音', en: 'Hirari to Hibiku Chiisana Oto', ja: 'ひらりと響く小さな音' } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
         { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他：輕音部的歌', en: 'Electric guitars: club songs', ja: 'エレキギター：軽音部のうた' },
