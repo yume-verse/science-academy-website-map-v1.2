@@ -1697,7 +1697,7 @@ function tabsFor() {
   if (isReviewStaff()) return ['seats', 'more'];
   switch (role()) {
     case 'company': return ['home', 'cosers', 'records', 'more'];
-    case 'maidManager': return ['home', 'schedule', 'maids', 'more'];
+    case 'maidManager': return ['home', 'seats', 'schedule', 'maids', 'more']; // 2026-12-14（Yume 指示）：座位圖進手機底部分頁，放在營業額（home）與班表（schedule）之間；與記帳端鏡像同批同步（/ledger/ 純前端常設授權）
     case 'shopManager': return ['seats', 'reconcile', 'schedule', 'more']; // 2026-12-05 22:39：收銀對帳回底部分頁、會員管理回「更多」
     default: return isMaidUser() ? ['mHome', 'seats', 'mSched', 'mGuests', 'more'] : ['home', 'checkout', 'inventory', 'bookings', 'more'];
   }
