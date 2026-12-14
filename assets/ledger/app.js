@@ -3107,7 +3107,7 @@ function viewMaidHome() {
   const redemptionTotal = ex.letters.amount + ex.itemRedemptions.amount, onlineTotal = ex.paidMessages.amount;
   let html = dayPicker('', false);
   html += card(`<span class="sub heavy soft">${isToday() ? '今天營業額' : '當天營業額'}</span><b class="num" id="maid-home-total" style="font-size:40px;font-weight:900;color:var(--pink-deep)">${money(s.total)}</b><span class="sub bold soft">座位結帳 ${s.list.length} 筆・加購 ${s.items} 件</span>${info('座位費', money(s.seatFees))}${info('基礎加購', money(s.basicAddOns))}${info('個人互動', money(s.personalAddOns))}<span id="maid-home-online">${info('線上服務', money(onlineTotal))}</span><span id="maid-home-redemption">${info('道具核銷', money(redemptionTotal))}</span>${ex.itemRedemptions.unpricedCount ? `<span class="cap soft">道具核銷另有 ${ex.itemRedemptions.unpricedCount} 件沒有定價，只計件數、未計金額</span>` : ''}${HR}<div class="row" id="maid-home-paid"><b class="sub grow">已收款</b><b class="sub num">${money(s.paid)}</b></div>${s.received.map(x => info(PAY[x.payment].label, money(x.amount))).join('')}`);
-  html += card(stitle(isToday() ? '各女僕今天業績' : '各女僕當天業績', s.maids.length) + (s.maids.length ? joinRows(s.maids, r => `<div class="row" id="maid-row-${esc(r.maidID)}" style="min-height:52px"><i class="dot" style="background:#${r.colorHex}"></i><div class="grow stack" style="gap:2px"><span class="row g8"><b>${esc(r.name)}</b>${creditPill(maidCoserOf(r.maidID))}</span><span class="cap soft">${SHOP_KINDS.map(([k, l]) => `${l} ${r.q[k] || 0}`).join('・')}</span></div><b class="num">${money(r.amount)}</b></div>`) : empty('user-round', '這天還沒有加購')));
+  html += card(stitle(isToday() ? '各女僕今天業績' : '各女僕當天業績', s.maids.length) + (s.maids.length ? joinRows(s.maids, r => `<button class="row" id="maid-row-${esc(r.maidID)}" style="width:100%;min-height:52px;text-align:left"${act('statsOpenDay', r.maidID)}><i class="dot" style="background:#${r.colorHex}"></i><div class="grow stack" style="gap:2px"><span class="row g8"><b>${esc(r.name)}</b>${creditPill(maidCoserOf(r.maidID))}</span><span class="cap soft">${SHOP_KINDS.map(([k, l]) => `${l} ${r.q[k] || 0}`).join('・')}</span></div><b class="num">${money(r.amount)}</b>${icon('chevron-right', 16, 3)}</button>`) : empty('user-round', '這天還沒有加購')));
   // 2026-12-05：原「收款方式」卡併入上方總覽（已收款底下三列）；原「待處理／待收款項」卡隨賒帳廢除移除
   // 2026-12-14 Yume 指示：最近座位結帳顯示全部完整紀錄，不再只列前 5 筆
   html += card(stitle('最近座位結帳', s.list.length) + scListHTML(s.list, '這天還沒有座位結帳'));
@@ -3301,6 +3301,8 @@ function viewShopMaidStats() {
       html += card(`${stitle(`${stats.name}・${monthLabel(mk)} 總覽`)}${info('業績總額', money(mAddonGross))}${info('座位提成', money(mSeatShare))}${info('加購提成', money(stats.share - mSeatShare))}${info('提成總額', money(stats.share))}${settled ? info('結算狀態', '已結算') + info('結算時間', esc(String(settled.at).slice(0, 16).replace('T', ' '))) + info('結算操作帳號', esc(settled.by)) + (settled.payrollStatus ? info('發薪狀態', esc(settled.payrollStatus)) : '') : ''}`);
       if (!settled) html += btn('立即結算', 'statsSettleAsk', st.maidID, { ic: 'lock', cls: 'maid-settle' });
       html += card(stitle('逐日業績', stats.days.length) + (stats.days.length ? joinRows(stats.days, d => `<button class="row g8" style="width:100%;min-height:50px" id="stats-day-${d.day}"${act('statsDay', d.day)}><span class="day-date"><b>${esc(dayDateText(d.day))}</b><span class="cap soft">${esc(dayWeekText(d.day))}</span></span><b class="num day-gross">${money(statsDayAddonGross(d))}</b><span class="day-share"><b>提成 ${money(d.share)}</b><span class="cap soft">座位 ${money(statsDaySeatShare(d))}</span><span class="cap soft">加購 ${money(statsDayAddonShare(d))}</span></span>${icon(st.day === d.day ? 'chevron-up' : 'chevron-down', 16, 3)}</button>${st.day === d.day ? statsDayBreakdown(d) : ''}`) : empty('calendar', '這個月還沒有業績')));
+      /* 深跳定位：focusDay 的那列存在時，把既有 scrollAnchorID 指過去（render 畫完會捲入畫面並清掉）；資料還在載入（沒有該列）時不消耗，等下一輪 render */
+      if (st.focusDay && stats.days.some(d => d.day === st.focusDay)) { scrollAnchorID = 'stats-day-' + st.focusDay; st.focusDay = null; }
     }
     html += btn('回排名', 'statsBack', null, { ic: 'chevron-left' });
     return { title: stats?.name || '女僕業績', cls: 'narrowcol', html: html + testNotice() };
@@ -6956,7 +6958,10 @@ const A = {
   cstatsMonth(d) { const st = (U.cstats ||= { mode: 'month', month: today().slice(0, 7), coserID: null }); const [y, m] = st.month.split('-').map(Number); const dt = new Date(y, m - 1 + Number(d), 1); st.month = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`; st.coserID = null; },
   cstatsOpen(coserID) { const st = (U.cstats ||= { mode: 'month', month: today().slice(0, 7), coserID: null }); st.coserID = coserID; },
   cstatsBack() { const st = (U.cstats ||= { mode: 'month', month: today().slice(0, 7), coserID: null }); st.coserID = null; },
-  statsOpen(maidID) { const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false }); st.maidID = maidID; st.day = null; },
+  statsOpen(maidID) { const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false }); st.maidID = maidID; st.day = null; st.focusDay = null; },
+  /* 營業額頁點女僕名字直達她的逐日業績今日列（2026-12-14 Yume 指示）：帶入營業額頁正在看的那天（selDay，預設即今日），
+     明細頁展開該日列（st.day）並以 focusDay 讓 render 把該列捲進畫面（scrollAnchorID 一次性，同座位深跳機制） */
+  statsOpenDay(maidID) { const d = selDay(); U.stats = { month: d.slice(0, 7), maidID, day: d, payroll: false, fromRoster: null, focusDay: d }; U.section = 'maidStats'; U.stack = []; scrollTop(); },
   statsBack() { const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false }); st.maidID = null; st.day = null; if (st.fromRoster) { const back = st.fromRoster; st.fromRoster = null; U.section = 'maids'; U.stack = []; U.rosterMaid = back; scrollTop(); } },
   // 女僕名冊個人頁（2026-12-05 追加定案：點女僕看基本資料＋個人業績；編輯表單改從個人頁開）
   openRosterMaid(id) { U.rosterMaid = id; },
