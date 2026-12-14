@@ -14,6 +14,9 @@ const addDays = (k, n) => { const d = dayDate(k); d.setDate(d.getDate() + n); re
 const diffDays = (a, b) => { const p = a.split('-').map(Number), q = b.split('-').map(Number); return Math.round((Date.UTC(q[0], q[1] - 1, q[2]) - Date.UTC(p[0], p[1] - 1, p[2])) / 864e5); };
 const WEEK = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
 const dayText = k => { const d = dayDate(k); return `${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）`; };
+// 逐日業績列版面（2026-12-14 Yume 修法規格）：日期拆「M月d日」與「（週X）」兩行完整詞，讓日期欄固定寬、不逐字折行
+const dayDateText = k => { const d = dayDate(k); return `${d.getMonth() + 1}月${d.getDate()}日`; };
+const dayWeekText = k => `（${WEEK[dayDate(k).getDay()]}）`;
 const timeText = ms => { const d = new Date(ms); return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const clockText = ms => { const d = new Date(ms); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
 const clock = h => `${pad(h)}:00`;
@@ -3228,7 +3231,7 @@ const PTR_CSS = 'body{overscroll-behavior-y:none}.ptr-ind{position:fixed;left:50
 // 注入的 style 在 head 最後、同特異度後者勝，蓋掉 ledger-styles.css 的 .seat.lv-left 灰色定義。其他狀態不動。
 // 已結帳逾時轉紅（2026-12-14 Yume 指示，同批）：.seat.lv-left-over 一併注入——到期自動轉紅＋閃爍
 // （seatBlink 與 --danger 系列變數本來就在 ledger-styles.css，注入規則只引用）；保留虛線框與「已結帳」字樣。
-{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}.lv-left{--sf:var(--blue-pale);--sb:color-mix(in srgb,var(--blue-deep) 60%,transparent)}.seat-legend i.lv-left{border-style:dashed}.seat.lv-left-over{background:var(--danger-pale);border:2.5px dashed var(--danger);color:#9E2F2F;animation:seatBlink 1s steps(1) infinite}@media (prefers-reduced-motion:reduce){.seat.lv-left-over{animation:none}}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}.lv-left{--sf:var(--blue-pale);--sb:color-mix(in srgb,var(--blue-deep) 60%,transparent)}.seat-legend i.lv-left{border-style:dashed}.seat.lv-left-over{background:var(--danger-pale);border:2.5px dashed var(--danger);color:#9E2F2F;animation:seatBlink 1s steps(1) infinite}@media (prefers-reduced-motion:reduce){.seat.lv-left-over{animation:none}}.day-date{display:flex;flex-direction:column;gap:1px;flex:none;text-align:left;white-space:nowrap}.day-gross{flex:none;white-space:nowrap}.day-share{display:flex;flex-direction:column;gap:1px;flex:none;margin-left:auto;text-align:right;white-space:nowrap}.day-share b{font-size:14px}'; document.head.appendChild(st); }
 let ptrPull = null, ptrBusy = false;
 const PTR_MAX = 76, PTR_NEED = 58;
 function ptrEl() {
@@ -3297,7 +3300,7 @@ function viewShopMaidStats() {
       const mAddonGross = stats.days.reduce((n, d) => n + statsDayAddonGross(d), 0);
       html += card(`${stitle(`${stats.name}・${monthLabel(mk)} 總覽`)}${info('業績總額', money(mAddonGross))}${info('座位提成', money(mSeatShare))}${info('加購提成', money(stats.share - mSeatShare))}${info('提成總額', money(stats.share))}${settled ? info('結算狀態', '已結算') + info('結算時間', esc(String(settled.at).slice(0, 16).replace('T', ' '))) + info('結算操作帳號', esc(settled.by)) + (settled.payrollStatus ? info('發薪狀態', esc(settled.payrollStatus)) : '') : ''}`);
       if (!settled) html += btn('立即結算', 'statsSettleAsk', st.maidID, { ic: 'lock', cls: 'maid-settle' });
-      html += card(stitle('逐日業績', stats.days.length) + (stats.days.length ? joinRows(stats.days, d => `<button class="row" style="width:100%;min-height:50px" id="stats-day-${d.day}"${act('statsDay', d.day)}><b class="grow" style="text-align:left">${esc(dayText(d.day))}</b><b class="num">${money(statsDayAddonGross(d))}</b><span class="cap soft">提成 ${money(d.share)}（座位 ${money(statsDaySeatShare(d))}・加購 ${money(statsDayAddonShare(d))}）</span>${icon(st.day === d.day ? 'chevron-up' : 'chevron-down', 16, 3)}</button>${st.day === d.day ? statsDayBreakdown(d) : ''}`) : empty('calendar', '這個月還沒有業績')));
+      html += card(stitle('逐日業績', stats.days.length) + (stats.days.length ? joinRows(stats.days, d => `<button class="row g8" style="width:100%;min-height:50px" id="stats-day-${d.day}"${act('statsDay', d.day)}><span class="day-date"><b>${esc(dayDateText(d.day))}</b><span class="cap soft">${esc(dayWeekText(d.day))}</span></span><b class="num day-gross">${money(statsDayAddonGross(d))}</b><span class="day-share"><b>提成 ${money(d.share)}</b><span class="cap soft">座位 ${money(statsDaySeatShare(d))}</span><span class="cap soft">加購 ${money(statsDayAddonShare(d))}</span></span>${icon(st.day === d.day ? 'chevron-up' : 'chevron-down', 16, 3)}</button>${st.day === d.day ? statsDayBreakdown(d) : ''}`) : empty('calendar', '這個月還沒有業績')));
     }
     html += btn('回排名', 'statsBack', null, { ic: 'chevron-left' });
     return { title: stats?.name || '女僕業績', cls: 'narrowcol', html: html + testNotice() };
