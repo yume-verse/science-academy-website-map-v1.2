@@ -260,6 +260,10 @@ FIXED = {
     'assets/img/map-club.webp': 'clubmap', 'assets/img/map-club-night.webp': 'clubmap',
     'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3': 'song1', 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3': 'song2',
     'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3': 'song3', 'assets/audio/theme-instrumental.mp3': 'theme',
+    'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3': 'song1p', 'assets/audio/lightmusic-02-haneru-kokoro-de-piano.mp3': 'song2p',
+    'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3': 'song3p',
+    'assets/audio/lightmusic-01-bell-ga-hirari-natte-violin.mp3': 'song1v', 'assets/audio/lightmusic-02-haneru-kokoro-de-violin.mp3': 'song2v',
+    'assets/audio/lightmusic-03-tobira-ga-hiraitara-violin.mp3': 'song3v',
     'assets/img/xiaoxi.webp': 'room-lounge',      # 交誼廳「人物介紹」用的立繪
 }
 # 不打包的檔案：favicon 內嵌在 <link>；og.jpg 保持實體檔
