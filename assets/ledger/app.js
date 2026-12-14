@@ -316,6 +316,14 @@ function shopToNotion() {
 /** Notion 4 個資料庫 → 店鋪・女僕（接資料庫用；照 NotionMapping.shopBoard） */
 function shopFromNotion(T) {
   const kindOf = label => (SHOP_KINDS.find(x => x[1] === label) || RETIRED_SHOP_KINDS.find(x => x[1] === label) || LEGACY_SHOP_KINDS.find(x => x[1] === label) || GUEST_ADDON_KINDS.find(x => x[1] === label) || [null])[0] || (label === '拍立得' ? 'polaroid' : null);
+  // 餐費列辨識（2026-12-14，/delivery 自動入帳）：後端入帳列品項欄留空（過渡版寫菜名），kindOf 認不出，
+  // 靠明細標題「線上點餐・<菜名>（杉盒 <代碼>）・<備註>」辨識；菜名取「（杉盒」之前那段，
+  // 顯示照既有「名・品項」版式組「餐費・<菜名>」（maidName=餐費、name=菜名）。取不到菜名就整段標題當名稱，不要丟列（金額要進帳單）。
+  const mealLineOf = title => {
+    if (typeof title !== 'string' || !title.startsWith('線上點餐・')) return null;
+    const dish = title.slice('線上點餐・'.length).split('（杉盒')[0].split('・')[0].trim();
+    return dish ? { maidName: '餐費', name: dish } : { maidName: '', name: title };
+  };
   const PRICE_COL = { performance: '表演價格', polaroid: '拍立得價格', deluxePhotoSet: '豪華照片組價格' };
   const maids = [], items = [];
   for (const r of T('女僕名冊')) {
@@ -337,8 +345,14 @@ function shopFromNotion(T) {
   }
   const lines = new Map();
   for (const r of T('座位加購明細')) {
-    const rec = (r['座位紀錄'] || [])[0], kind = kindOf(r['品項']); if (!rec || !kind) continue;
-    const a = { id: r['明細ID'] || r._id, itemID: `${r['女僕ID']}-${kind}`, kind, maidID: r['女僕ID'], maidName: r['女僕名字'] || '', name: r['品項'], unitPrice: r['單價'] ?? 0, quantity: r['數量'] ?? 0, addedAt: parseTime(r['加購時間']) ?? 0 };
+    const rec = (r['座位紀錄'] || [])[0]; if (!rec) continue;
+    let kind = kindOf(r['品項']), name = r['品項'], maidName = r['女僕名字'] || '';
+    if (!kind) {
+      // 品項認不出的列：只有餐費列（明細標題「線上點餐・…」）放行，其餘照舊略過
+      const meal = mealLineOf(r['明細']); if (!meal) continue;
+      kind = 'meal'; name = meal.name; maidName = meal.maidName;
+    }
+    const a = { id: r['明細ID'] || r._id, itemID: `${r['女僕ID']}-${kind}`, kind, maidID: r['女僕ID'], maidName, name, unitPrice: r['單價'] ?? 0, quantity: r['數量'] ?? 0, addedAt: parseTime(r['加購時間']) ?? 0 };
     if (!lines.has(rec)) lines.set(rec, []); lines.get(rec).push(a);
   }
   // 續座紀錄「30 分鐘 NT$100（14:55）、60 分鐘 NT$200（15:25）」：時間只有時分，接在入座那天（跨午夜就加一天）
@@ -1244,7 +1258,8 @@ const LEGACY_SHOP_KINDS = [['performance', '表演'], ['deluxePhotoSet', '豪華
 /** 2026-12-05 獨照／合照改版前的拍立得品項：只供舊紀錄解析（kindLabel／kindOf），不進名冊合成（合成照固定價會誤建） */
 const RETIRED_SHOP_KINDS = [['polaroid', '拍立得（一般）'], ['digitalPhoto', '拍立得（數位）']];
 // 客人 App 基礎互動寫進來的加購品項（2026-11-25）：只用在解析／寫回 Notion 對照，不進店舖加購選單與女僕價格表單（名冊沒有這個價格欄）
-const GUEST_ADDON_KINDS = [['mealRitual', '畫盤']];
+// meal＝餐費（2026-12-14，/delivery 自動入帳）：後端入帳列品項欄留空、菜名在明細標題，靠 shopFromNotion 的 mealLineOf 辨識；這裡只供 kindLabel／kindOf 對照，不進目錄、不進名冊合成
+const GUEST_ADDON_KINDS = [['mealRitual', '畫盤'], ['meal', '餐費']];
 const SHOP_TEST_PRICE = { ...SHOP_KIND_PRICE };
 // 2026-11-06：女僕連到 Coser 帳號才能排班。
 const SHOP_MAIDS = []; // 本機假資料已清除（2026-12-07）：本機模式女僕名冊從空開始；真名冊走 LIVE 從後端（女僕名冊）來。
@@ -1371,6 +1386,8 @@ function shopSummary(day) {
   const PERSONAL_ADDON_NAMES = [];
   let seatFees = 0, basicAddOns = 0, personalAddOns = 0, items = 0;
   const countAddOn = a => {
+    // 餐費（/delivery 入帳）不是任何女僕的業績：只進當日加購總額與件數，不列女僕業績列
+    if (a.kind === 'meal') { items += a.quantity; basicAddOns += a.unitPrice * a.quantity; return; }
     const m = b.maids.find(x => x.id === a.maidID);
     const r = rows.get(a.maidID) || { maidID: a.maidID, name: m?.name || a.maidName, colorHex: m?.colorHex || '9A918A', q: {}, amount: 0 };
     r.q[a.kind] = (r.q[a.kind] || 0) + a.quantity; r.amount += a.unitPrice * a.quantity; rows.set(a.maidID, r);
