@@ -3192,6 +3192,59 @@ function payrollRows(mk) {
   if (LIVE) { const d = statsLiveFresh(`payroll|${mk}`); if (d && !d.error) return d.rows; statsLiveLoad('payroll', mk, `/link/shop/payroll?month=${mk}`); return null; }
   return seatBoard().maids.filter(m => m.active !== false).map(m => { const s = statsSettlementOf(m.id, mk); const live = s ? null : localMaidMonthStats(m.id, mk); return { maidID: m.id, name: m.name, gross: s ? s.gross : live.gross, share: s ? s.share : live.share, settled: s ? { at: s.at, by: s.by } : null, payrollStatus: s ? s.payrollStatus : null, bank: null, bankMissing: true, note: `${mk} 業績提成` }; }).filter(r => r.share > 0 || r.gross > 0 || r.settled).sort((a, b) => b.share - a.share);
 }
+// ================= 下拉刷新（2026-12-14 Yume 指示：營業額頁下拉即強制重抓；與記帳端鏡像版同包同步） =================
+// 範圍：營業額頁（home，店鋪／女僕管理）與女僕業績頁（maidStats：排名／明細／發薪清單）。
+// 放開後一次把該頁資料全部換新：主快照 liveRefresh(true)（強制後端重抓）、業績快取 statsLiveCache
+// 整包失效（排名／明細／發薪，連 statsLiveFresh 的 300 秒時效一起繞過）、當日分類彙總 dayExtrasCache 失效。
+// 快取本身的時效邏輯（300 秒／錯誤 30 秒）不動，這裡是額外的強制失效路徑；重抓完成放開指示自動收起。
+// 樣式不進 ledger-styles.css（Vercel 側），由 JS 注入一份同規格的 style（與鏡像版 .ptr-ind 同一份規則）。
+const PTR_CSS = 'body{overscroll-behavior-y:none}.ptr-ind{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translate(-50%,-76px);z-index:1200;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;box-shadow:0 6px 20px rgba(90,40,60,.16);font-size:13px;font-weight:800;color:var(--ink-soft);opacity:0;pointer-events:none;transition:transform .18s ease,opacity .18s ease}.ptr-ind.on{opacity:1}.ptr-ind .ptr-spin{width:16px;height:16px;flex:none;border-radius:50%;border:2px solid var(--pink-pale);border-top-color:var(--pink-deep)}.ptr-ind.busy .ptr-spin{animation:ptr-rot .7s linear infinite}@keyframes ptr-rot{to{transform:rotate(360deg)}}';
+let ptrPull = null, ptrBusy = false;
+const PTR_MAX = 76, PTR_NEED = 58;
+function ptrEl() {
+  let el = document.getElementById('ptr-ind');
+  if (!el) {
+    if (!document.getElementById('ptr-style')) { const st = document.createElement('style'); st.id = 'ptr-style'; st.textContent = PTR_CSS; document.head.appendChild(st); }
+    el = document.createElement('div'); el.id = 'ptr-ind'; el.className = 'ptr-ind'; el.innerHTML = '<span class="ptr-spin"></span><span class="ptr-txt">下拉刷新</span>'; document.body.appendChild(el);
+  }
+  return el;
+}
+function ptrShow(px, busy) {
+  const el = ptrEl();
+  el.classList.add('on'); el.classList.toggle('busy', !!busy);
+  el.style.transition = busy ? '' : 'none';
+  el.style.transform = `translate(-50%, ${-76 + (busy ? PTR_MAX : px)}px)`;
+  el.querySelector('.ptr-txt').textContent = busy ? '更新中…' : (px >= PTR_NEED ? '放開刷新' : '下拉刷新');
+}
+function ptrHide() { const el = document.getElementById('ptr-ind'); if (!el) return; el.style.transition = ''; el.style.transform = 'translate(-50%, -76px)'; el.classList.remove('on', 'busy'); }
+const ptrArmed = () => !HOST_MODE && !!U.user && !U.sheet && !U.confirm && !U.stack.length && (U.section === 'maidStats' || (U.section === 'home' && (role() === 'shopManager' || role() === 'maidManager')));
+async function revenueForceRefresh() {
+  for (const k of Object.keys(statsLiveCache)) delete statsLiveCache[k];
+  for (const k of Object.keys(dayExtrasCache)) delete dayExtrasCache[k];
+  if (LIVE) await liveRefresh(true);
+  render();
+}
+document.addEventListener('touchstart', e => {
+  ptrPull = (!ptrBusy && ptrArmed() && window.scrollY <= 0 && e.touches.length === 1) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, px: 0 } : null;
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!ptrPull || ptrBusy) return;
+  const dy = e.touches[0].clientY - ptrPull.y, dx = e.touches[0].clientX - ptrPull.x;
+  if (window.scrollY > 0 || dy <= 0 || (dy < 24 && Math.abs(dx) > dy)) { ptrPull.px = 0; ptrHide(); if (Math.abs(dx) > dy) ptrPull = null; return; }
+  ptrPull.px = Math.min(dy * 0.55, PTR_MAX);
+  ptrShow(ptrPull.px, false);
+  if (dy > 6 && e.cancelable) e.preventDefault();
+}, { passive: false });
+const ptrFinish = fire => {
+  if (!ptrPull) return;
+  const go = fire && ptrPull.px >= PTR_NEED && !ptrBusy;
+  ptrPull = null;
+  if (!go) { ptrHide(); return; }
+  ptrBusy = true; ptrShow(0, true);
+  revenueForceRefresh().finally(() => { ptrBusy = false; ptrHide(); });
+};
+document.addEventListener('touchend', () => ptrFinish(true));
+document.addEventListener('touchcancel', () => ptrFinish(false));
 function viewShopMaidStats() {
   const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false });
   const mk = st.month;
