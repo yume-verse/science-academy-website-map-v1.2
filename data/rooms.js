@@ -480,20 +480,32 @@ window.SITE_ROOMS = {
       info: [{ zh: '輕音部的部室。放學後，鼓聲、琴聲和笑聲會從窗戶漏出去。', en: 'The Light Music Club room. After school, drums, piano and laughter drift out of the windows.', ja: '軽音部の部室です。放課後、ドラムとピアノと笑い声が窓から漏れてきます。' }],
       spots: [
         { id: 'piano', r: [52, 342, 180, 140], label: { zh: '鋼琴：輕音部的歌', en: 'Piano: club songs', ja: 'ピアノ：軽音部のうた' }, primary: true,
+          panel: { type: 'player', title: { zh: '輕音部的歌（鋼琴版）', en: 'Songs of the Light Music Club (Piano versions)', ja: '軽音部のうた（ピアノ版）' },
+            intro: { zh: '輕音部收著的歌，鋼琴版。點一首，就把它換成現在的背景音樂。', en: 'Songs kept by the Light Music Club, in piano versions. Pick one to make it the background music.', ja: '軽音部が持っている曲のピアノ版。選ぶと、その曲がBGMになります。' },
+            tracks: [
+              { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3', title: { zh: '鈴聲輕響（鋼琴版）', en: 'Bell ga Hirari Natte (Piano version)', ja: 'ベルがひらり鳴って（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-02-haneru-kokoro-de-piano.mp3', title: { zh: '雀躍的心（鋼琴版）', en: 'Haneru Kokoro de (Piano version)', ja: '跳ねる心で（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3', title: { zh: '當門扉開啟時（鋼琴版）', en: 'Tobira ga Hiraitara (Piano version)', ja: '扉が開いたら（ピアノ版）' } },
+              { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
+            ] } },
+        { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
           panel: { type: 'player', title: { zh: '輕音部的歌', en: 'Songs of the Light Music Club', ja: '軽音部のうた' },
-            intro: { zh: '輕音部收著的歌。點一首，就把它換成現在的背景音樂。', en: 'Songs kept by the Light Music Club. Pick one to make it the background music.', ja: '軽音部が持っている曲。選ぶと、その曲がBGMになります。' },
+            intro: { zh: '鼓是輕音部的心跳。這裡收的是帶人聲的版本。點一首，就把它換成現在的背景音樂。', en: 'The drums are the Light Music Club’s heartbeat. These are the versions with vocals. Pick one to make it the background music.', ja: 'ドラムは軽音部の心臓の音。ここにはボーカル入りの版を収めています。選ぶと、その曲がBGMになります。' },
             tracks: [
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3', title: { zh: '鈴聲輕響', en: 'Bell ga Hirari Natte', ja: 'ベルがひらり鳴って' } },
               { src: 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3', title: { zh: '雀躍的心', en: 'Haneru Kokoro de', ja: '跳ねる心で' } },
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
-        { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
-          panel: { type: 'doc', title: { zh: '爵士鼓', en: 'Drum kit', ja: 'ドラムセット' },
-            body: [{ zh: '鼓是輕音部的心跳。練習的時候整棟樓都聽得見——隔壁的研究社說，這樣正好，不會睡著。', en: 'The drums are the Light Music Club’s heartbeat. When they practise, the whole building can hear — the research club next door says that’s just right, it keeps them awake.', ja: 'ドラムは軽音部の心臓の音。練習のときは棟じゅうに響きます——隣の研究会いわく、それくらいがちょうどいい、眠くならなくて済むから、だそうです。' }] } },
-        { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他', en: 'Electric guitars', ja: 'エレキギター' },
-          panel: { type: 'doc', title: { zh: '吉他', en: 'Guitars', ja: 'ギター' },
-            body: [{ zh: '兩把電吉他和牆邊的木吉他。聽說誰先學會新歌，誰就可以站在圓毯中間。', en: 'Two electric guitars and an acoustic by the wall. They say whoever learns the new song first gets to stand in the middle of the round rug.', ja: 'エレキギターが2本と、壁際のアコースティックギター。新曲をいちばん先に覚えた人が、丸い絨毯の真ん中に立てるのだそうです。' }] } }
+        { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他：輕音部的歌', en: 'Electric guitars: club songs', ja: 'エレキギター：軽音部のうた' },
+          panel: { type: 'player', title: { zh: '輕音部的歌（純音樂版）', en: 'Songs of the Light Music Club (Instrumental versions)', ja: '軽音部のうた（インストゥルメンタル版）' },
+            intro: { zh: '兩把電吉他和牆邊的木吉他。這裡收的是純音樂版。點一首，就把它換成現在的背景音樂。', en: 'Two electric guitars and an acoustic by the wall. These are the instrumental versions. Pick one to make it the background music.', ja: 'エレキギターが2本と、壁際のアコースティックギター。ここにはインストゥルメンタル版を収めています。選ぶと、その曲がBGMになります。' },
+            tracks: [
+              { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte-violin.mp3', title: { zh: '鈴聲輕響（純音樂）', en: 'Bell ga Hirari Natte (Instrumental)', ja: 'ベルがひらり鳴って（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-02-haneru-kokoro-de-violin.mp3', title: { zh: '雀躍的心（純音樂）', en: 'Haneru Kokoro de (Instrumental)', ja: '跳ねる心で（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-violin.mp3', title: { zh: '當門扉開啟時（純音樂）', en: 'Tobira ga Hiraitara (Instrumental)', ja: '扉が開いたら（インストゥルメンタル）' } },
+              { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
+            ] } }
       ]
     }
   }
