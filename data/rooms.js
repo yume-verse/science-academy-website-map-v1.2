@@ -346,7 +346,7 @@ window.SITE_ROOMS = {
       info: [{ zh: '學院會有很多女僕表演、音樂演出，還有學院風的活動，歡迎來玩。', en: 'The academy has plenty of maid performances, music shows and academy-style events. Come and join us.', ja: '学院では、メイドのパフォーマンスや音楽の演奏、学院らしいイベントがたくさんあります。ぜひ遊びに来てください。' }],
       panels: {
         shopinfo: { type: 'doc', title: { zh: '店舖資訊', en: 'Shop info', ja: '店舗情報' },
-          list: [{ zh: '地址：待公布', en: 'Address: to be announced', ja: '住所：公開をお待ちください' }, { zh: '營業時間：每日 13:00–22:00', en: 'Hours: 13:00–22:00, every day', ja: '営業時間：毎日 13:00–22:00' }, { zh: '公休日：無，週一至週日皆營業', en: 'Closed: none — open seven days a week', ja: '定休日：なし（月曜から日曜まで毎日営業）' }] }
+          list: [{ zh: '地址：台中市北區博館路88號6樓之3（科博館對面）', en: 'Address: 6F-3, No. 88 Boguan Rd., North Dist., Taichung (opposite the National Museum of Natural Science)', ja: '住所：台中市北区博館路88号6楼之3（国立自然科学博物館の向かい）' }, { zh: '營業時間：每日 13:00–22:00', en: 'Hours: 13:00–22:00, every day', ja: '営業時間：毎日 13:00–22:00' }, { zh: '公休日：無，週一至週日皆營業', en: 'Closed: none — open seven days a week', ja: '定休日：なし（月曜から日曜まで毎日営業）' }] }
       },
       spots: [
         { id: 'window', r: [130, 60, 420, 300], label: { zh: '窗戶：室外花園', en: 'Windows: the garden', ja: '窓：庭園' },
