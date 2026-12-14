@@ -481,7 +481,7 @@ window.SITE_ROOMS = {
       info: [{ zh: '輕音部的部室。放學後，鼓聲、琴聲和笑聲會從窗戶漏出去。', en: 'The Light Music Club room. After school, drums, piano and laughter drift out of the windows.', ja: '軽音部の部室です。放課後、ドラムとピアノと笑い声が窓から漏れてきます。' }],
       spots: [
         { id: 'piano', r: [52, 342, 180, 140], label: { zh: '鋼琴：輕音部的歌', en: 'Piano: club songs', ja: 'ピアノ：軽音部のうた' }, primary: true,
-          panel: { type: 'player', title: { zh: '輕音部的歌（鋼琴版）', en: 'Songs of the Light Music Club (Piano versions)', ja: '軽音部のうた（ピアノ版）' },
+          panel: { type: 'player', loop: true, title: { zh: '輕音部的歌（鋼琴版）', en: 'Songs of the Light Music Club (Piano versions)', ja: '軽音部のうた（ピアノ版）' },
             intro: { zh: '輕音部收著的歌，鋼琴版。點一首，就把它換成現在的背景音樂。', en: 'Songs kept by the Light Music Club, in piano versions. Pick one to make it the background music.', ja: '軽音部が持っている曲のピアノ版。選ぶと、その曲がBGMになります。' },
             tracks: [
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3', title: { zh: '鈴聲輕響（鋼琴版）', en: 'Bell ga Hirari Natte (Piano version)', ja: 'ベルがひらり鳴って（ピアノ版）' } },
@@ -490,7 +490,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
             ] } },
         { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
-          panel: { type: 'player', title: { zh: '輕音部的歌', en: 'Songs of the Light Music Club', ja: '軽音部のうた' },
+          panel: { type: 'player', loop: true, title: { zh: '輕音部的歌', en: 'Songs of the Light Music Club', ja: '軽音部のうた' },
             intro: { zh: '鼓是輕音部的心跳。這裡收的是帶人聲的版本。點一首，就把它換成現在的背景音樂。', en: 'The drums are the Light Music Club’s heartbeat. These are the versions with vocals. Pick one to make it the background music.', ja: 'ドラムは軽音部の心臓の音。ここにはボーカル入りの版を収めています。選ぶと、その曲がBGMになります。' },
             tracks: [
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3', title: { zh: '鈴聲輕響', en: 'Bell ga Hirari Natte', ja: 'ベルがひらり鳴って' } },
@@ -501,7 +501,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
         { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他：輕音部的歌', en: 'Electric guitars: club songs', ja: 'エレキギター：軽音部のうた' },
-          panel: { type: 'player', title: { zh: '輕音部的歌（純音樂版）', en: 'Songs of the Light Music Club (Instrumental versions)', ja: '軽音部のうた（インストゥルメンタル版）' },
+          panel: { type: 'player', loop: true, title: { zh: '輕音部的歌（純音樂版）', en: 'Songs of the Light Music Club (Instrumental versions)', ja: '軽音部のうた（インストゥルメンタル版）' },
             intro: { zh: '兩把電吉他和牆邊的木吉他。這裡收的是純音樂版。點一首，就把它換成現在的背景音樂。', en: 'Two electric guitars and an acoustic by the wall. These are the instrumental versions. Pick one to make it the background music.', ja: 'エレキギターが2本と、壁際のアコースティックギター。ここにはインストゥルメンタル版を収めています。選ぶと、その曲がBGMになります。' },
             tracks: [
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte-violin.mp3', title: { zh: '鈴聲輕響（純音樂）', en: 'Bell ga Hirari Natte (Instrumental)', ja: 'ベルがひらり鳴って（インストゥルメンタル）' } },
