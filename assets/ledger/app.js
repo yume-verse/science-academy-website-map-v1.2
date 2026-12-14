@@ -1529,6 +1529,30 @@ function seatLeave(id, user) {
   const rec = seatLeaving(id); if (rec) { markDeparted(rec.id); rec.departedAt = Date.now(); } // 標 departedAt 讓 LIVE 寫回「離店時間」跨裝置一致（2026-12-06，缺口 G7）；markDeparted 保留作寫回前即時排除
   if (seatBoard().leaving) delete seatBoard().leaving[id];
 }
+/** 黑板一鍵清座（2026-12-14 Yume 指示）：按座位圖上方黑板，把「已結帳＋時間已到」的座位一次離店清除。
+ *  LIVE 走後端 POST /link/shop/seats-clear-expired——條件由伺服器逐張複核（已結帳、離店時間未寫、
+ *  到期時間已過），寫入只有「離店時間」一欄；授權只開這一項（店鋪／女僕管理／女僕個人帳號可用）。
+ *  本機模式照同一口徑掃這台的待離店紀錄（endsAt 已過才清，走既有 seatLeave、權限照其守衛）。
+ *  清到幾張都有回饋：有清到報張數、沒有可清的也明講，不靜默。 */
+async function seatClearExpiredSeats() {
+  if (LIVE) {
+    try {
+      const r = await liveFetch('/link/shop/seats-clear-expired', {});
+      show('success', r.cleared > 0 ? `已清除 ${r.cleared} 張座位` : '目前沒有可清除的座位');
+      await liveRefresh(true);
+    } catch (e) { show('failure', e.message || '清座失敗，請再試一次'); }
+    render();
+    return;
+  }
+  let n = 0;
+  const now = nowMs();
+  for (const id of Object.keys(seatBoard().leaving || {})) {
+    const rec = seatLeaving(id);
+    if (rec && (rec.endsAt ?? Infinity) <= now) { try { seatLeave(id, U.user); n++; } catch (e) { /* 權限照 seatLeave 守衛：擋下的不算清到 */ } }
+  }
+  show('success', n > 0 ? `已清除 ${n} 張座位` : '目前沒有可清除的座位');
+  render();
+}
 // ===== 女僕店排班、信用分（照 MaidSchedule.swift，2026-11-06 第一階段） =====
 // 營業時間 13:00–22:00：2026-12-05 改三班制（早班 13:00–16:00、中班 16:00–19:00、晚班 19:00–22:00）；每班最多 2 人。有女僕排班的日子是營業日，沒有的是公休日。
 // 有簽約當女僕的 Coser 帳號（女僕名冊有連到、在店裡）才能排班。店鋪管理、女僕管理兩個帳號都能處理班表。
@@ -2929,7 +2953,7 @@ function viewSeats() {
   // 直式 3×4（2026-12-05 定案）：第 n 列是 A{n}、B{n}、C{n}（座位 ID 對應不變，只是轉置顯示）；欄名列在最上面
   const colHeads = review ? '' : `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = review ? `<div class="seat-row">${seatTile('A1', now)}</div>` : Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => seatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
-  const blackboard = `<div class="seat-blackboard" id="seat-blackboard"><b>黑板</b><span class="cap">教室前方</span></div>`;
+  const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
   const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
   // 門口投放區（2026-12-04）：平常低調，拖東西靠近時亮起來（.hot 由拖放程式切換）
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
@@ -2986,7 +3010,7 @@ function viewMaidSeats() {
   const pending = `<button class="seat-pending-bar" id="maid-seat-todo-bar"${act('jump', 'mHome')}><span class="row g8">${icon('clipboard-list', 18)}<b>待辦事項 ${todoCount === null ? '…' : `${todoCount} 件`}</b></span>${icon('chevron-right', 18)}</button>`;
   const colHeads = `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => maidSeatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
-  const blackboard = `<div class="seat-blackboard" id="seat-blackboard"><b>黑板</b><span class="cap">教室前方</span></div>`;
+  const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
   const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
   const html = pending + card(`${blackboard}<div class="row"><span class="grow">${stitle('座位圖', all)}</span><span class="cap bold soft" id="seat-summary">使用中 ${used}${leavingN ? `・待離店 ${leavingN}` : ''}・空位 ${all - used - leavingN}</span>${btn('掃碼兌換道具', 'openItemRedeemScan', null, { kind: 'secondary', ic: 'qr-code', cls: 'seat-item-redeem-open' })}</div><div class="seat-map">${colHeads}${rows}</div>${door}${legend}`);
@@ -7143,6 +7167,8 @@ const A = {
   // 側欄錨點入口（2026-12-14 Yume 定案）：待辦事項／快捷打卡／帳務明細不是獨立頁，是座位頁裡的區塊；
   // 去座位頁（已經在座位頁就原地）後，render 完捲到對應區塊
   seatJump(anchor) { if (U.section !== 'seats' || U.stack.length) goSection('seats'); scrollAnchorID = anchor; },
+  // 黑板一鍵清座（2026-12-14 Yume 指示）：黑板本體就是入口，行為在 seatClearExpiredSeats（LIVE 走後端複核）
+  seatClearExpired() { seatClearExpiredSeats(); },
   pushSection(s) { push({ type: 'section', section: s }); },
   pushCostume(id) { push({ type: 'costume', id }); },
   pushLoan(id) { push({ type: 'loan', id }); },
