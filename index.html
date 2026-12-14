@@ -833,11 +833,24 @@ function buildHots(){
   sizePlates();
 }
  
+var CLUB_VOCALS=[
+ 'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3',
+ 'assets/audio/lightmusic-02-haneru-kokoro-de.mp3',
+ 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3',
+ 'assets/audio/lightmusic-04-kirakira-monogatari.mp3',
+ 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3'];
+function clubDailyBgm(){
+  var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  var g=function(t){var f=p.find(function(x){return x.type===t});return f?Number(f.value):1};
+  var days=Math.floor(Date.UTC(g('year'),g('month')-1,g('day'))/86400000);
+  return CLUB_VOCALS[((days%5)+5)%5];
+}
+ 
 function setMap(name){
   if(name==='club'&&!(C&&C.clubmap))name='main';
   if(name!==currentMap){
     const S=window.SiteAssets;
-    S.BGM=name==='club'?'assets/audio/lightmusic-01-bell-ga-hirari-natte.mp3':BGM_SRC;
+    S.BGM=name==='club'?clubDailyBgm():BGM_SRC;
     if(S.bgmSet)S.bgmSet(S.BGM,true);
   }
   currentMap=name;const M=mapDef();W=M.width;H=M.height;mapPanX=null;
