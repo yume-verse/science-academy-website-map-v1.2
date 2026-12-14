@@ -3098,6 +3098,16 @@ const statsSaveSettlements = v => localStorage.setItem('yv-maid-settlements', JS
 const statsSettlementOf = (maidID, mk) => statsSettlements()[`${maidID}|${mk}`] || null;
 // LIVE：排名／明細／發薪清單走後端端點（需部署才生效），快取後 render
 const statsLiveCache = {};
+// 明細／發薪快取也要有時效（2026-12-14 修復）：原本只有排名帶 loadedAt、且只有名冊頁會檢查過期，
+// 明細與發薪清單第一次讀到後整場工作階段都不再更新——早上先點開某位女僕的明細，她整天就只看到
+// 那一刻的數字（實例：coco 的明細在今天業績進帳前被點開，之後一直停在舊資料，排名卻是新的）。
+// 比照排名既有口徑：一般 300 秒、錯誤 30 秒後視為過期；讀取端一律經 statsLiveFresh。
+const statsLiveFresh = ck => {
+  const d = statsLiveCache[ck];
+  if (!d) return undefined;
+  if (!d.loadedAt || Date.now() - d.loadedAt >= (d.error ? 30000 : 300000)) { delete statsLiveCache[ck]; return undefined; }
+  return d;
+};
 const rankRequests = new Map();
 async function statsLiveLoad(kind, key, path) {
   const ck = `${kind}|${key}`;
@@ -3109,7 +3119,7 @@ async function statsLiveLoad(kind, key, path) {
     const d = await liveFetch(path);
     if (login !== U.user) return;
     if (kind === 'rank' && (d?.month !== key || !Array.isArray(d?.maids))) throw new Error('業績月份不符');
-    statsLiveCache[ck] = kind === 'rank' ? { ...d, loadedAt: Date.now() } : d;
+    statsLiveCache[ck] = { ...d, loadedAt: Date.now() };
     render();
     return d;
   } catch (e) {
@@ -3122,18 +3132,18 @@ async function statsLiveLoad(kind, key, path) {
   }
 }
 function statsData(maidID, mk) {
-  if (LIVE) { const d = statsLiveCache[`detail|${maidID}|${mk}`]; if (d && !d.error) { const s = d.settled ? { share: d.settled.share, at: d.settled.at, by: d.settled.by, payrollStatus: d.settled.payrollStatus } : null; return { stats: d, settled: s }; } statsLiveLoad('detail', `${maidID}|${mk}`, `/link/shop/maid-stats/detail?maidID=${encodeURIComponent(maidID)}&month=${mk}`); return { stats: null, settled: null, loading: !d }; }
+  if (LIVE) { const d = statsLiveFresh(`detail|${maidID}|${mk}`); if (d && !d.error) { const s = d.settled ? { share: d.settled.share, at: d.settled.at, by: d.settled.by, payrollStatus: d.settled.payrollStatus } : null; return { stats: d, settled: s }; } statsLiveLoad('detail', `${maidID}|${mk}`, `/link/shop/maid-stats/detail?maidID=${encodeURIComponent(maidID)}&month=${mk}`); return { stats: null, settled: null, loading: !d }; }
   const s = statsSettlementOf(maidID, mk);
   if (s) return { stats: s.snapshot, settled: s };
   return { stats: localMaidMonthStats(maidID, mk), settled: null };
 }
 function statsRankRows(mk) {
-  if (LIVE) { const d = statsLiveCache[`rank|${mk}`]; if (d && !d.error) return d.maids.map(r => ({ maidID: r.maidID, name: r.name, color: r.color, gross: r.gross, share: r.share, settled: r.settled })); statsLiveLoad('rank', mk, `/link/shop/maid-stats?month=${mk}`); return null; }
+  if (LIVE) { const d = statsLiveFresh(`rank|${mk}`); if (d && !d.error) return d.maids.map(r => ({ maidID: r.maidID, name: r.name, color: r.color, gross: r.gross, share: r.share, settled: r.settled })); statsLiveLoad('rank', mk, `/link/shop/maid-stats?month=${mk}`); return null; }
   return seatBoard().maids.filter(m => m.active !== false).map(m => { const s = statsSettlementOf(m.id, mk); const live = s ? null : localMaidMonthStats(m.id, mk); return { maidID: m.id, name: m.name, color: m.colorHex, gross: s ? s.gross : live.gross, share: s ? s.share : live.share, settled: s }; }).sort((a, b) => b.gross - a.gross);
 }
 const PAYROLL_FLOW = ['待交接', '已交接', '已放行', '已匯出'];
 function payrollRows(mk) {
-  if (LIVE) { const d = statsLiveCache[`payroll|${mk}`]; if (d && !d.error) return d.rows; statsLiveLoad('payroll', mk, `/link/shop/payroll?month=${mk}`); return null; }
+  if (LIVE) { const d = statsLiveFresh(`payroll|${mk}`); if (d && !d.error) return d.rows; statsLiveLoad('payroll', mk, `/link/shop/payroll?month=${mk}`); return null; }
   return seatBoard().maids.filter(m => m.active !== false).map(m => { const s = statsSettlementOf(m.id, mk); const live = s ? null : localMaidMonthStats(m.id, mk); return { maidID: m.id, name: m.name, gross: s ? s.gross : live.gross, share: s ? s.share : live.share, settled: s ? { at: s.at, by: s.by } : null, payrollStatus: s ? s.payrollStatus : null, bank: null, bankMissing: true, note: `${mk} 業績提成` }; }).filter(r => r.share > 0 || r.gross > 0 || r.settled).sort((a, b) => b.share - a.share);
 }
 function viewShopMaidStats() {
