@@ -3293,7 +3293,8 @@ function viewShopMaidStats() {
   }
   if (st.maidID) {
     const { stats, settled, loading } = statsData(st.maidID, mk);
-    let html = monthBar;
+    /* 「回排名」置頂（2026-12-14 Yume 追加指示）：一進明細頁就看得到；編輯資料入口（名冊直達後由個人頁改掛這裡，保持可達不當落點） */
+    let html = `<div class="row g8" style="margin-bottom:10px">${btn('回排名', 'statsBack', null, { kind: 'secondary', ic: 'chevron-left' })}<span class="grow"></span>${btn('編輯資料', 'openMaidForm', st.maidID, { kind: 'secondary', ic: 'pencil', cls: 'maid-profile-edit' })}</div>` + monthBar;
     if (loading || !stats) html += card(empty('history', '讀取中…'));
     else {
       const mSeatShare = stats.days.reduce((n, d) => n + statsDaySeatShare(d), 0);
@@ -3304,7 +3305,6 @@ function viewShopMaidStats() {
       /* 深跳定位：focusDay 的那列存在時，把既有 scrollAnchorID 指過去（render 畫完會捲入畫面並清掉）；資料還在載入（沒有該列）時不消耗，等下一輪 render */
       if (st.focusDay && stats.days.some(d => d.day === st.focusDay)) { scrollAnchorID = 'stats-day-' + st.focusDay; st.focusDay = null; }
     }
-    html += btn('回排名', 'statsBack', null, { ic: 'chevron-left' });
     return { title: stats?.name || '女僕業績', cls: 'narrowcol', html: html + testNotice() };
   }
   const rows = statsRankRows(mk);
@@ -3423,7 +3423,7 @@ function viewMaidRoster() {
   }
   const { maids, note } = rosterBySales(seatBoard().maids);
   let html = `<div class="cap soft">${esc(note)}</div>`; // 2026-12-05：不在 App 裡新增女僕（名冊由後台直接維護）
-  html += card(joinRows(maids, m => { return `<button class="row" id="maid-${esc(m.id)}" style="width:100%;min-height:60px;opacity:${m.active === false ? .6 : 1}"${act('openRosterMaid', m.id)}><span class="swatch" style="background:#${m.colorHex}"></span><div class="grow stack" style="gap:3px;text-align:left"><span class="row g8"><b>${esc(m.name)}</b>${m.active === false ? '<span class="pill-off">停用</span>' : ''}${m.rank ? pill(m.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(m.coserID)}</span><span class="cap soft">${m.studentNo ? `學號 ${esc(m.studentNo)}・` : ''}${m.coserID ? `登入帳號：${esc(maidLoginAccount(m))}` : '還沒連女僕帳號（不能排班）'}</span></div>${icon('chevron-right', 18, 3)}</button>`; }), 'p12');  return { title: '女僕名冊', cls: 'narrowcol', html: html + testNotice() };
+  html += card(joinRows(maids, m => { return `<button class="row" id="maid-${esc(m.id)}" style="width:100%;min-height:60px;opacity:${m.active === false ? .6 : 1}"${act('rosterMaidStats', m.id)}><span class="swatch" style="background:#${m.colorHex}"></span><div class="grow stack" style="gap:3px;text-align:left"><span class="row g8"><b>${esc(m.name)}</b>${m.active === false ? '<span class="pill-off">停用</span>' : ''}${m.rank ? pill(m.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(m.coserID)}</span><span class="cap soft">${m.studentNo ? `學號 ${esc(m.studentNo)}・` : ''}${m.coserID ? `登入帳號：${esc(maidLoginAccount(m))}` : '還沒連女僕帳號（不能排班）'}</span></div>${icon('chevron-right', 18, 3)}</button>`; }), 'p12');  return { title: '女僕名冊', cls: 'narrowcol', html: html + testNotice() };
 }
 
 // ================= 女僕店排班、信用分（2026-11-06） =================
