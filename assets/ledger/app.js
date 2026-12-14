@@ -2954,7 +2954,7 @@ function viewSeats() {
   const colHeads = review ? '' : `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = review ? `<div class="seat-row">${seatTile('A1', now)}</div>` : Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => seatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
   const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
-  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
+  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
   // 門口投放區（2026-12-04）：平常低調，拖東西靠近時亮起來（.hot 由拖放程式切換）
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
   const html = card(`${blackboard}<div class="row"><span class="grow">${stitle(review ? '審查桌' : '座位圖', all)}</span><span class="cap bold soft" id="seat-summary">使用中 ${used}${leavingN ? `・待離店 ${leavingN}` : ''}・空位 ${all - used - leavingN}</span>${review ? '' : btn('掃碼兌換道具', 'openItemRedeemScan', null, { kind: 'secondary', ic: 'qr-code', cls: 'seat-item-redeem-open' })}</div><div class="seat-map">${colHeads}${rows}</div>${door}${legend}`);
@@ -3011,7 +3011,7 @@ function viewMaidSeats() {
   const colHeads = `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => maidSeatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
   const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
-  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
+  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
   const html = pending + card(`${blackboard}<div class="row"><span class="grow">${stitle('座位圖', all)}</span><span class="cap bold soft" id="seat-summary">使用中 ${used}${leavingN ? `・待離店 ${leavingN}` : ''}・空位 ${all - used - leavingN}</span>${btn('掃碼兌換道具', 'openItemRedeemScan', null, { kind: 'secondary', ic: 'qr-code', cls: 'seat-item-redeem-open' })}</div><div class="seat-map">${colHeads}${rows}</div>${door}${legend}`);
   return { title: '座位圖', cls: 'narrowcol', html: offlineBanner() + html };
@@ -3226,7 +3226,7 @@ const PTR_CSS = 'body{overscroll-behavior-y:none}.ptr-ind{position:fixed;left:50
 // 已結帳座位磚改藍色（2026-12-14 Yume 指示，與記帳端鏡像版同包同步）：原本淺灰虛線太像空位，
 // 改藍底＋藍虛線框＋深藍字。樣式不進 ledger-styles.css（Vercel 側），由 JS 注入覆寫（同下拉刷新先例）；
 // 注入的 style 在 head 最後、同特異度後者勝，蓋掉 ledger-styles.css 的 .seat.lv-left 灰色定義。其他狀態不動。
-{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}'; document.head.appendChild(st); }
+{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}.lv-left{--sf:var(--blue-pale);--sb:color-mix(in srgb,var(--blue-deep) 60%,transparent)}.seat-legend i.lv-left{border-style:dashed}'; document.head.appendChild(st); }
 let ptrPull = null, ptrBusy = false;
 const PTR_MAX = 76, PTR_NEED = 58;
 function ptrEl() {
