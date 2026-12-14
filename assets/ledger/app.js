@@ -5485,6 +5485,8 @@ function forgetQuickAccount(id) { lsSet(QUICK_ACCOUNTS_KEY, JSON.stringify(quick
 // LIVE 快速登入清單（多筆）：接後端時帳密只存這台瀏覽器，不送後端、不寫 Notion；點一列直接登入，每列可移除
 const LIVE_QUICK_KEY = 'yv-live-quick';
 const liveQuickList = () => { const v = lsJSON(LIVE_QUICK_KEY); return Array.isArray(v) ? v.filter(x => x && x.account && x.password) : []; };
+// 現場版鎖定店家視角：快速登入清單只留店鋪管理帳號代號（shop／yume.shop），其餘進站時清掉。
+const ONSITE_SHOP_IDS = ['shop', 'yume.shop'];
 function saveLiveQuick(account, password) { lsSet(LIVE_QUICK_KEY, JSON.stringify([{ account, password }, ...liveQuickList().filter(x => x.account !== account)].slice(0, 12))); }
 function forgetLiveQuick(account) { lsSet(LIVE_QUICK_KEY, JSON.stringify(liveQuickList().filter(x => x.account !== account))); }
 // 固定正式來源。隔離先前不同後端尚未送出的紀錄。
@@ -6079,13 +6081,16 @@ async function liveLogin(account, password, fromQuick = false) {
     await liveStart(await liveFetch('/auth/login', { account, password }));
     saveLiveQuick(account, password); // 登入成功就存進這台的快速登入清單（多筆，同帳號更新密碼）
   } catch (e) {
-    U.login.error = e.status === 401 || e.status === 400
+    if (e?.message !== 'shop_only') U.login.error = e.status === 401 || e.status === 400
       ? (fromQuick ? '這筆已存帳號登入失敗，密碼可能已經改過。請把這筆移除，再用新密碼登入一次，就會重新存起來。' : '帳號或密碼不對。')
       : liveMessage(e);
   } finally { U.login.busy = false; render(); }
 }
 /** 登入（或重設密碼）成功後：存登入狀態、補送、抓最新資料 */
 async function liveStart(r) {
+  // 現場版鎖定店家視角（2026-12-14 Yume 定案）：/ledger/ 只准店鋪管理帳號，
+  // 其他角色（女僕／Coser／公司／女僕管理）一律不給進，登入回應先驗 role 再落地。
+  if (r?.user?.role !== 'shopManager') { U.login.error = '現場版僅供店鋪管理帳號登入。'; throw new Error('shop_only'); }
   // 若直接切帳，須在換掉舊登入之前用原帳號解除本機推播。
   if (U.user && (U.user.id !== r.user.id || r.mustChange === true || !r.user.maidAccount)) pushDeactivate();
   LIVE.token = r.token;
@@ -6118,7 +6123,10 @@ function liveBoot() {
     if (op.rejectedAt && !liveRejected(op)) LIVE.rejected.push({ ...op, unfiled: true, message: op.message || '未受理，請核對' });
   }
   const sess = lsJSON(LIVE_KEY.session);
-  if (sess?.token && sess.user) {
+  // 現場版鎖定店家視角：非店鋪管理角色的既存工作階段與快速登入清單不還原，直接清掉。
+  if (sess?.user && sess.user.role !== 'shopManager') lsSet(LIVE_KEY.session, null);
+  lsSet(LIVE_QUICK_KEY, JSON.stringify(liveQuickList().filter(q => ONSITE_SHOP_IDS.includes(q.account))));
+  if (sess?.token && sess.user && sess.user.role === 'shopManager') {
     LIVE.token = sess.token;
     if (sess.mustChange) LIVE.mustChange = true;
     if (!liveRestore(sess.user.id)) liveApply({});
