@@ -3177,6 +3177,12 @@ function statsData(maidID, mk) {
   if (s) return { stats: s.snapshot, settled: s };
   return { stats: localMaidMonthStats(maidID, mk), settled: null };
 }
+// 逐日業績呈現口徑（2026-12-14 Yume 定案）：業績總額只計女僕自己的加購業績、不列座位費；
+// 提成拆兩行——座位提成（入場費照班別時間比例分到她頭上的 share）＋加購提成（其餘 share），合計＝提成總額。
+// 後端彙總與排名／名冊排序用的營業額（含座位費）口徑不動，這裡只用 detail 的 groups 分項重組呈現。
+const statsDaySeatShare = d => (d.groups || []).filter(g => g.key === 'seatFee').reduce((n, g) => n + g.share, 0);
+const statsDayAddonGross = d => (d.groups || []).filter(g => g.key !== 'seatFee').reduce((n, g) => n + g.gross, 0);
+const statsDayAddonShare = d => d.share - statsDaySeatShare(d);
 function statsRankRows(mk) {
   if (LIVE) { const d = statsLiveFresh(`rank|${mk}`); if (d && !d.error) return d.maids.map(r => ({ maidID: r.maidID, name: r.name, color: r.color, gross: r.gross, share: r.share, settled: r.settled })); statsLiveLoad('rank', mk, `/link/shop/maid-stats?month=${mk}`); return null; }
   return seatBoard().maids.filter(m => m.active !== false).map(m => { const s = statsSettlementOf(m.id, mk); const live = s ? null : localMaidMonthStats(m.id, mk); return { maidID: m.id, name: m.name, color: m.colorHex, gross: s ? s.gross : live.gross, share: s ? s.share : live.share, settled: s }; }).sort((a, b) => b.gross - a.gross);
@@ -3204,9 +3210,11 @@ function viewShopMaidStats() {
     let html = monthBar;
     if (loading || !stats) html += card(empty('history', '讀取中…'));
     else {
-      html += card(`${stitle(`${stats.name}・${monthLabel(mk)} 總覽`)}${info('業績總額', money(stats.gross))}${info('給女僕的提成', money(stats.share))}${settled ? info('結算狀態', '已結算') + info('結算時間', esc(String(settled.at).slice(0, 16).replace('T', ' '))) + info('結算操作帳號', esc(settled.by)) + (settled.payrollStatus ? info('發薪狀態', esc(settled.payrollStatus)) : '') : ''}`);
+      const mSeatShare = stats.days.reduce((n, d) => n + statsDaySeatShare(d), 0);
+      const mAddonGross = stats.days.reduce((n, d) => n + statsDayAddonGross(d), 0);
+      html += card(`${stitle(`${stats.name}・${monthLabel(mk)} 總覽`)}${info('業績總額', money(mAddonGross))}${info('座位提成', money(mSeatShare))}${info('加購提成', money(stats.share - mSeatShare))}${info('提成總額', money(stats.share))}${settled ? info('結算狀態', '已結算') + info('結算時間', esc(String(settled.at).slice(0, 16).replace('T', ' '))) + info('結算操作帳號', esc(settled.by)) + (settled.payrollStatus ? info('發薪狀態', esc(settled.payrollStatus)) : '') : ''}`);
       if (!settled) html += btn('立即結算', 'statsSettleAsk', st.maidID, { ic: 'lock', cls: 'maid-settle' });
-      html += card(stitle('逐日業績', stats.days.length) + (stats.days.length ? joinRows(stats.days, d => `<button class="row" style="width:100%;min-height:50px" id="stats-day-${d.day}"${act('statsDay', d.day)}><b class="grow" style="text-align:left">${esc(dayText(d.day))}</b><b class="num">${money(d.gross)}</b><span class="cap soft">提成 ${money(d.share)}</span>${icon(st.day === d.day ? 'chevron-up' : 'chevron-down', 16, 3)}</button>${st.day === d.day ? statsDayBreakdown(d) : ''}`) : empty('calendar', '這個月還沒有業績')));
+      html += card(stitle('逐日業績', stats.days.length) + (stats.days.length ? joinRows(stats.days, d => `<button class="row" style="width:100%;min-height:50px" id="stats-day-${d.day}"${act('statsDay', d.day)}><b class="grow" style="text-align:left">${esc(dayText(d.day))}</b><b class="num">${money(statsDayAddonGross(d))}</b><span class="cap soft">提成 ${money(d.share)}（座位 ${money(statsDaySeatShare(d))}・加購 ${money(statsDayAddonShare(d))}）</span>${icon(st.day === d.day ? 'chevron-up' : 'chevron-down', 16, 3)}</button>${st.day === d.day ? statsDayBreakdown(d) : ''}`) : empty('calendar', '這個月還沒有業績')));
     }
     html += btn('回排名', 'statsBack', null, { ic: 'chevron-left' });
     return { title: stats?.name || '女僕業績', cls: 'narrowcol', html: html + testNotice() };
