@@ -2937,7 +2937,7 @@ function seatTile(id, now) {
   if (!ss) {
     // 已結帳、還沒離店（2026-12-04；2026-12-05 流程定案）：結帳 ≠ 離店 — 座位不釋放，計時照跑到原到期時間，磚上顯示已結帳＋剩餘時間；時間到顯示可清座，店員手動清（拖到門口或點磚），不自動釋放
     const lv = seatLeaving(id);
-    if (lv) { const remain = (lv.endsAt ?? now) - now, expired = remain <= 0; return `<button class="seat lv-left seat-drag" id="seat-${id}"${act('tapSeat', id)} aria-label="座位 ${id}，已結帳，${expired ? '時間到，可以清座' : `使用中，剩 ${seatClock(remain)}`}"><span class="row g4">${icon('circle-check', 18)}<b>${id}</b></span><span class="st">已結帳</span><span class="tm num">${expired ? '時間到・可清座' : `剩 ${seatClock(remain)}`}</span></button>`; }
+    if (lv) { const remain = (lv.endsAt ?? now) - now, expired = remain <= 0; return `<button class="seat lv-left${expired ? ' lv-left-over' : ''} seat-drag" id="seat-${id}"${act('tapSeat', id)} aria-label="座位 ${id}，已結帳，${expired ? '時間到，可以清座' : `使用中，剩 ${seatClock(remain)}`}"><span class="row g4">${icon('circle-check', 18)}<b>${id}</b></span><span class="st">已結帳</span><span class="tm num">${expired ? '時間到・可清座' : `剩 ${seatClock(remain)}`}</span></button>`; }
     return `<button class="seat" id="seat-${id}"${act('tapSeat', id)} aria-label="座位 ${id}，空位"><span class="row g4">${icon('armchair', 18)}<b>${id}</b></span><span class="st soft">空位</span></button>`;
   }
   const r = seatRemain(ss, now), lv = seatLevel(r);
@@ -2954,7 +2954,7 @@ function viewSeats() {
   const colHeads = review ? '' : `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = review ? `<div class="seat-row">${seatTile('A1', now)}</div>` : Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => seatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
   const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
-  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
+  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}<span style="flex-basis:100%">已結帳座位到期後亦轉紅色</span></div>`;
   // 門口投放區（2026-12-04）：平常低調，拖東西靠近時亮起來（.hot 由拖放程式切換）
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
   const html = card(`${blackboard}<div class="row"><span class="grow">${stitle(review ? '審查桌' : '座位圖', all)}</span><span class="cap bold soft" id="seat-summary">使用中 ${used}${leavingN ? `・待離店 ${leavingN}` : ''}・空位 ${all - used - leavingN}</span>${review ? '' : btn('掃碼兌換道具', 'openItemRedeemScan', null, { kind: 'secondary', ic: 'qr-code', cls: 'seat-item-redeem-open' })}</div><div class="seat-map">${colHeads}${rows}</div>${door}${legend}`);
@@ -2985,7 +2985,7 @@ function maidSeatTile(id, now) {
   const ss = seatSession(id);
   if (!ss) {
     const lv = seatLeaving(id);
-    if (lv) { const remain = (lv.endsAt ?? now) - now, expired = remain <= 0; return `<button class="seat lv-left seat-drag" id="seat-${id}"${act('tapMaidSeat', id)} aria-label="座位 ${id}，已結帳，使用中"><span class="row g4">${icon('circle-check', 18)}<b>${id}</b></span><span class="st">已結帳</span><span class="tm num">${expired ? '時間到・可清座' : `剩 ${seatClock(remain)}`}</span></button>`; }
+    if (lv) { const remain = (lv.endsAt ?? now) - now, expired = remain <= 0; return `<button class="seat lv-left${expired ? ' lv-left-over' : ''} seat-drag" id="seat-${id}"${act('tapMaidSeat', id)} aria-label="座位 ${id}，已結帳，使用中"><span class="row g4">${icon('circle-check', 18)}<b>${id}</b></span><span class="st">已結帳</span><span class="tm num">${expired ? '時間到・可清座' : `剩 ${seatClock(remain)}`}</span></button>`; }
     return `<button class="seat" id="seat-${id}"${act('tapMaidSeat', id)} aria-label="座位 ${id}，空位"><span class="row g4">${icon('armchair', 18)}<b>${id}</b></span><span class="st soft">空位</span></button>`;
   }
   const r = seatRemain(ss, now), lv = seatLevel(r), time = seatClock(r);
@@ -3011,7 +3011,7 @@ function viewMaidSeats() {
   const colHeads = `<div class="seat-row portrait">${SEAT_ROWS.map(c => `<span class="seat-colhead">${c}</span>`).join('')}</div>`;
   const rows = Array.from({ length: SEATS_PER_ROW }, (_, i) => `<div class="seat-row portrait">${SEAT_ROWS.map(c => maidSeatTile(`${c}${i + 1}`, now)).join('')}</div>`).join('');
   const blackboard = `<div class="seat-blackboard" id="seat-blackboard"${act('seatClearExpired')} role="button" style="cursor:pointer" title="點一下清除已結帳且時間已到的座位" aria-label="黑板，教室前方。點一下清除已結帳且時間已到的座位"><b>黑板</b><span class="cap">教室前方</span></div>`;
-  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}</div>`;
+  const legend = `<div class="seat-legend">${[['empty', '空位'], ['plenty', '30 分鐘以上'], ['half', '30 分鐘內'], ['low', '5 分鐘內／超時'], ['left', '已結帳']].map(([k, t]) => `<span><i class="lv-${k}"></i>${t}</span>`).join('')}<span style="flex-basis:100%">已結帳座位到期後亦轉紅色</span></div>`;
   const door = `<div class="seat-door" id="seat-door">${icon('log-out', 20)}<div class="grow" style="text-align:left"><b>門口</b><div class="cap">結帳後把座位拖到這裡離店</div></div></div>`;
   const html = pending + card(`${blackboard}<div class="row"><span class="grow">${stitle('座位圖', all)}</span><span class="cap bold soft" id="seat-summary">使用中 ${used}${leavingN ? `・待離店 ${leavingN}` : ''}・空位 ${all - used - leavingN}</span>${btn('掃碼兌換道具', 'openItemRedeemScan', null, { kind: 'secondary', ic: 'qr-code', cls: 'seat-item-redeem-open' })}</div><div class="seat-map">${colHeads}${rows}</div>${door}${legend}`);
   return { title: '座位圖', cls: 'narrowcol', html: offlineBanner() + html };
@@ -3226,7 +3226,9 @@ const PTR_CSS = 'body{overscroll-behavior-y:none}.ptr-ind{position:fixed;left:50
 // 已結帳座位磚改藍色（2026-12-14 Yume 指示，與記帳端鏡像版同包同步）：原本淺灰虛線太像空位，
 // 改藍底＋藍虛線框＋深藍字。樣式不進 ledger-styles.css（Vercel 側），由 JS 注入覆寫（同下拉刷新先例）；
 // 注入的 style 在 head 最後、同特異度後者勝，蓋掉 ledger-styles.css 的 .seat.lv-left 灰色定義。其他狀態不動。
-{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}.lv-left{--sf:var(--blue-pale);--sb:color-mix(in srgb,var(--blue-deep) 60%,transparent)}.seat-legend i.lv-left{border-style:dashed}'; document.head.appendChild(st); }
+// 已結帳逾時轉紅（2026-12-14 Yume 指示，同批）：.seat.lv-left-over 一併注入——到期自動轉紅＋閃爍
+// （seatBlink 與 --danger 系列變數本來就在 ledger-styles.css，注入規則只引用）；保留虛線框與「已結帳」字樣。
+{ const st = document.createElement('style'); st.id = 'lv-left-blue-style'; st.textContent = '.seat.lv-left{background:var(--blue-pale);border:1.5px dashed color-mix(in srgb,var(--blue-deep) 60%,transparent);color:var(--blue-deep)}.lv-left{--sf:var(--blue-pale);--sb:color-mix(in srgb,var(--blue-deep) 60%,transparent)}.seat-legend i.lv-left{border-style:dashed}.seat.lv-left-over{background:var(--danger-pale);border:2.5px dashed var(--danger);color:#9E2F2F;animation:seatBlink 1s steps(1) infinite}@media (prefers-reduced-motion:reduce){.seat.lv-left-over{animation:none}}'; document.head.appendChild(st); }
 let ptrPull = null, ptrBusy = false;
 const PTR_MAX = 76, PTR_NEED = 58;
 function ptrEl() {
