@@ -1342,7 +1342,7 @@ function seatTestSetRemaining(id, seconds, user, now = nowMs()) {
   ss.endsAt = now + seconds * 1000; return ss;
 }
 // ===== 女僕管理帳號：營業額、收銀對帳、女僕名冊（照 ShopSeats.swift，2026-11-05） =====
-// 比照 Coser 管理帳號：只看帳和對帳、維護女僕名冊，不操作座位。營業額＝座位結帳的加購，依結帳時間那天算。
+// 比照 Coser 管理帳號：只看帳和對帳、維護女僕名冊，不操作座位。營業額 2026-12-14 起照訂單成立日認列（開座／續座／加購當下，不等結帳）；收款事實維持結帳口徑。
 // 錢箱：店裡整天一個；應有現金＝起始現金＋當天現金收款＋當天用現金收回的賒帳。女僕抽成先不算。
 const checkMaidManager = u => { if (u?.role !== 'maidManager') fail('只有女僕管理帳號可以做這件事。'); };
 const scDay = r => dayKey(new Date(r.closedAt));
@@ -1354,14 +1354,11 @@ const shopOutstanding = () => seatBoard().history.filter(scOutstanding).sort((a,
 function shopSummary(day) {
   const list = shopCheckoutsOn(day), b = seatBoard(), rows = new Map();
   for (const m of b.maids) rows.set(m.id, null);
-  for (const a of list.flatMap(r => r.addOns)) {
-    const m = b.maids.find(x => x.id === a.maidID);
-    const r = rows.get(a.maidID) || { maidID: a.maidID, name: m?.name || a.maidName, colorHex: m?.colorHex || '9A918A', q: {}, amount: 0 };
-    r.q[a.kind] = (r.q[a.kind] || 0) + a.quantity; r.amount += a.unitPrice * a.quantity; rows.set(a.maidID, r);
-  }
-  const total = list.reduce((n, r) => n + r.total, 0), receivable = list.filter(r => r.payment === 'credit').reduce((n, r) => n + r.total, 0);
-  const payments = SEAT_PAY.map(k => { const hit = list.filter(r => r.payment === k); return hit.length ? { payment: k, count: hit.length, amount: hit.reduce((n, r) => n + r.total, 0) } : null; }).filter(Boolean);
-  const seatFees = list.reduce((n, r) => n + (r.seatFee ?? 0), 0);
+  // 2026-12-14 Yume 定案：營業額改「訂單成立當下」認列，不用等結帳（不可能賒帳）——與原生 Swift summary(day:) 同口徑。
+  // 座位費照開座日（開桌費）＋每次續座的成立日分別歸日；加購照加購時間歸日（缺加購時間的舊紀錄退回結帳日／入座日，
+  // 與後端 soldItemsByDay 同口徑）。資料照目前入座（sessions）＋結帳紀錄（history）的現況組裝：同一筆座位只會出現在
+  // 其中一邊，結帳前後金額不變、不重複計算；被刪掉的紀錄不在清單裡、自然不計。
+  // 收款事實維持結帳口徑不動：paid／receivable／received／payments／list（結帳清單）本身。
   // 加購分類（與後端 link.ts incomeCategoryOf 同一份規則）：
   // 2026-12-10 修復（審查 X-04）：後端 2026-12-07 定案把畫盤（舊名送餐儀式）改歸基礎加購、女僕抽 50%，個人互動只剩專屬互動
   // （走客人錢包，不在座位加購裡）。這裡原本還把畫盤、送餐儀式算在「個人互動」，跟後端和既定規則（基礎加購 50%）對不上。
@@ -1369,11 +1366,30 @@ function shopSummary(day) {
   // 線上服務（付費訊息＋線上拍立得）與書信、道具核銷都不在座位加購裡，由 dayExtrasOf(day) 彙總後在畫面併入。
   // 座位加購「拍立得（數位）」是現場品項、不是線上拍立得（線上拍立得是獨立品項、尚未上架），算基礎加購。
   const PERSONAL_ADDON_NAMES = [];
-  const allAddOns = list.flatMap(r => r.addOns);
-  const personalAddOns = allAddOns.filter(a => PERSONAL_ADDON_NAMES.includes(a.name)).reduce((n, a) => n + a.unitPrice * a.quantity, 0);
+  let seatFees = 0, basicAddOns = 0, personalAddOns = 0, items = 0;
+  const countAddOn = a => {
+    const m = b.maids.find(x => x.id === a.maidID);
+    const r = rows.get(a.maidID) || { maidID: a.maidID, name: m?.name || a.maidName, colorHex: m?.colorHex || '9A918A', q: {}, amount: 0 };
+    r.q[a.kind] = (r.q[a.kind] || 0) + a.quantity; r.amount += a.unitPrice * a.quantity; rows.set(a.maidID, r);
+    items += a.quantity;
+    if (PERSONAL_ADDON_NAMES.includes(a.name)) personalAddOns += a.unitPrice * a.quantity; else basicAddOns += a.unitPrice * a.quantity;
+  };
+  const countSeat = (startedAt, openFee, extensions, addOns, fallbackDay) => {
+    if (dayKey(new Date(startedAt)) === day) seatFees += openFee || 0;
+    for (const e of extensions || []) if (dayKey(new Date(e.at)) === day) seatFees += e.price || 0;
+    for (const a of addOns || []) {
+      const d = a.addedAt > 0 ? dayKey(new Date(a.addedAt)) : fallbackDay;
+      if (d === day) countAddOn(a);
+    }
+  };
+  for (const ss of Object.values(b.sessions)) countSeat(ss.startedAt, ss.openFee, ss.extensions, ss.addOns, dayKey(new Date(ss.startedAt)));
+  for (const r of b.history) countSeat(r.startedAt, r.openFee, r.extensions, r.addOns, scDay(r));
+  const total = seatFees + basicAddOns + personalAddOns;
+  const receivable = list.filter(r => r.payment === 'credit').reduce((n, r) => n + r.total, 0);
+  const payments = SEAT_PAY.map(k => { const hit = list.filter(r => r.payment === k); return hit.length ? { payment: k, count: hit.length, amount: hit.reduce((n, r) => n + r.total, 0) } : null; }).filter(Boolean);
   // 已收款照方式拆（固定四列）：結帳方式是四種的照方式算全額；賒帳後來收到的照實際收到方式算（歸結帳日）；自助買單（儲值餘額等）不進四列
   const received = ['cash', 'transfer', 'linePay', 'jkoPay'].map(k => { const hit = list.filter(r => r.payment === k || (r.payment === 'credit' && r.settledPayment === k)); return { payment: k, count: hit.length, amount: hit.reduce((n, r) => n + r.total, 0) }; });
-  return { day, list, total, seatFees, addOnTotal: total - seatFees, basicAddOns: total - seatFees - personalAddOns, personalAddOns, received, paid: total - receivable, receivable, items: list.reduce((n, r) => n + scItems(r), 0), maids: [...rows.values()].filter(Boolean).sort((a, b) => b.amount - a.amount), payments };
+  return { day, list, total, seatFees, addOnTotal: basicAddOns + personalAddOns, basicAddOns, personalAddOns, received, paid: list.reduce((n, r) => n + r.total, 0) - receivable, receivable, items, maids: [...rows.values()].filter(Boolean).sort((a, b) => b.amount - a.amount), payments };
 }
 const shopCashBox = day => (seatBoard().cashBoxes ||= {})[day] || { day, opening: null, actual: null };
 // 營業分類（與後端 link.ts 的 INCOME_CATEGORY_OF 同一份規則）：信紙・告白信紙→道具核銷；付費訊息・線上拍立得→線上服務；專屬互動→個人互動；其餘→現場
@@ -2027,13 +2043,21 @@ function tabbar() {
 }
 function sidebar() {
   const secs = sectionsFor().filter(s => s !== 'claims' || claimsEntryVisible()); const groups = unique(secs.map(s => SEC_GROUP[s])); const u = U.user;
+  // 錨點入口（2026-12-14 Yume 定案）：店鋪管理／女僕管理的座位頁下方嵌著待辦事項／快捷打卡／帳務明細三個區塊，
+  // 側欄放同名入口跳過去捲到區塊（待辦事項在店鋪區最下、快捷打卡在女僕班表下、帳務明細在帳號區最下），不是獨立頁。
+  // 本機模式的座位頁沒有這些區塊（打卡／待辦要接後端），不放入口
+  const seatJumps = LIVE && (role() === 'shopManager' || role() === 'maidManager');
+  const jumpItem = (anchor, ic, label, b = 0) => `<button class="side-item"${act('seatJump', anchor)}><span style="color:var(--pink)">${icon(ic, 22)}</span>${label}${b ? `<span class="bdg">${b}</span>` : ''}</button>`;
   let h = `<aside class="sidebar"><div class="brand">Yumeverse<small>${LIVE ? '夢次元記帳' : '夢次元記帳・網頁版'}</small></div>`;
   for (const g of groups) {
     h += `<div class="side-group">${g}</div>`;
     for (const s of secs.filter(x => SEC_GROUP[x] === g)) {
       const b = s === 'checkout' ? cartCount() : maidBadge(s);
       h += `<button class="side-item${U.section === s ? ' on' : ''}"${act('tab', s)}><span style="color:var(--pink)">${icon(SEC_ICON[s], 22)}</span>${esc(secTitle(s))}${b ? `<span class="bdg">${b}</span>` : ''}</button>`;
+      if (seatJumps && s === 'schedule') h += jumpItem('seat-block-checkin', 'calendar-clock', '快捷打卡');
     }
+    if (seatJumps && g === '店鋪') { const d = SHOP_TODOS.data; h += jumpItem('seat-block-todos', 'clipboard-list', '待辦事項', d ? d.groups.reduce((n, x) => n + x.services.length, 0) : 0); }
+    if (seatJumps && g === '帳號') h += jumpItem('seat-block-ledger', 'file-text', '帳務明細');
   }
   const mm = maidOf(u), initial = mm ? mm.name[0] : (isCoserUser() ? (coser(u.coserID)?.initial ?? 'C') : ROLE[u.role].initial);
   h += `<div class="side-foot"><span class="avatar" style="width:38px;height:38px;border-radius:12px;background:var(--pink);color:#fff;font-size:17px">${esc(initial)}</span><div class="grow"><div class="heavy sub ellip">${esc(u.displayName)}</div><div class="cap soft">${maidIdentityLabel(u) ?? (ROLE[u.role].label + '帳號')}</div></div></div></aside>`;
@@ -2914,7 +2938,9 @@ function viewSeats() {
   const t1html = t1Used && ['shopManager', 'maidManager', 'company'].includes(role()) ? card(`<div class="row"><span class="grow">${stitle('測試座')}</span><span class="cap bold soft">不占對外座位</span></div><div class="seat-row">${seatTile('T1', now)}</div>`) : '';
   if (LIVE && (role() === 'shopManager' || role() === 'maidManager')) {
     if (!SHOP_TODOS.data && !SHOP_TODOS.loading && nowMs() - SHOP_TODOS.lastTry > 4000) loadShopTodos();
-    return { title: '座位圖', cls: 'narrowcol', html: offlineBanner() + html + (review ? '' : t1html + shopQuickCheckInHTML()) + shopTodosPanelHTML() };
+    // 2026-12-14 Yume 定案（雙路徑同一份內容）：快捷打卡／待辦事項／帳務明細三個區塊本體都嵌在座位頁下方，
+    // 側欄的同名入口只是跳到座位頁捲到對應區塊（錨點 id），不是獨立頁面、不是另一份內容
+    return { title: '座位圖', cls: 'narrowcol', html: offlineBanner() + html + (review ? '' : t1html + `<div id="seat-block-checkin">${shopQuickCheckInHTML()}</div>`) + `<div id="seat-block-todos">${shopTodosPanelHTML()}</div><div id="seat-block-ledger">${seatLedgerDetailHTML()}</div>` };
   }
   return { title: '座位圖', cls: 'narrowcol', html: offlineBanner() + html + t1html };
 }
@@ -3040,6 +3066,14 @@ const scItemsText = r => [...(r.seatFee ? [`座位費 ${money(r.seatFee)}${r.ext
 // 完整欄位（2026-12-14）：入座／結帳時間、收款方式、賒帳客人、會員編號、經手帳號、載具（有值才列）
 const scMetaText = r => [`入座 ${clockText(r.startedAt)}`, `結帳 ${clockText(r.closedAt)}`, scPayText(r), ...(r.debtor ? [r.debtor] : []), ...(r.memberID ? [`會員 ${r.memberID}`] : []), ...(r.closedBy ? [`經手 ${r.closedBy}`] : []), ...(r.carrier ? [`載具 ${r.carrier}`] : [])].join('・');
 const scRow = r => `<div class="row" id="seat-record-${esc(r.id)}" style="align-items:flex-start;padding:6px 0"><span class="sc-seat">${esc(r.seatID)}</span><div class="grow stack" style="gap:2px;min-width:0"><b class="sub">${esc(scItemsText(r))}</b><span class="cap" style="color:${scOutstanding(r) ? 'var(--orange-deep)' : 'var(--ink-soft)'}">${esc(scMetaText(r))}</span></div><b class="num">${money(r.total)}</b></div>`;
+/** 座位結帳清單的列組裝（營業額頁「最近座位結帳」與座位頁「帳務明細」區塊共用同一份，不要分家） */
+const scListHTML = (list, emptyText) => list.length ? list.map(scRow).join(HR) : empty('armchair', emptyText);
+/** 座位頁下方「帳務明細」區塊（2026-12-14 Yume 定案）：帳務明細＝今天的最近座位結帳（消費）紀錄，全部完整紀錄；
+ * 側欄「帳務明細」點了是捲到這個區塊（雙路徑同一份內容） */
+function seatLedgerDetailHTML() {
+  const list = shopCheckoutsOn(today());
+  return card(stitle('帳務明細', list.length) + scListHTML(list, '今天還沒有座位結帳'));
+}
 function viewMaidHome() {
   const day = selDay(), s = shopSummary(day), ex = dayExtrasOf(day);
   // 道具核銷＝書信＋客人道具核銷（核銷時才計入）；線上服務＝付費訊息（線上拍立得尚未上架，上架後同列；座位加購「拍立得（數位）」是現場品項、算基礎加購）
@@ -3049,7 +3083,7 @@ function viewMaidHome() {
   html += card(stitle(isToday() ? '各女僕今天業績' : '各女僕當天業績', s.maids.length) + (s.maids.length ? joinRows(s.maids, r => `<div class="row" id="maid-row-${esc(r.maidID)}" style="min-height:52px"><i class="dot" style="background:#${r.colorHex}"></i><div class="grow stack" style="gap:2px"><span class="row g8"><b>${esc(r.name)}</b>${creditPill(maidCoserOf(r.maidID))}</span><span class="cap soft">${SHOP_KINDS.map(([k, l]) => `${l} ${r.q[k] || 0}`).join('・')}</span></div><b class="num">${money(r.amount)}</b></div>`) : empty('user-round', '這天還沒有加購')));
   // 2026-12-05：原「收款方式」卡併入上方總覽（已收款底下三列）；原「待處理／待收款項」卡隨賒帳廢除移除
   // 2026-12-14 Yume 指示：最近座位結帳顯示全部完整紀錄，不再只列前 5 筆
-  html += card(stitle('最近座位結帳', s.list.length) + (s.list.length ? s.list.map(scRow).join(HR) : empty('armchair', '這天還沒有座位結帳')));
+  html += card(stitle('最近座位結帳', s.list.length) + scListHTML(s.list, '這天還沒有座位結帳'));
   return { title: '營業額', cls: 'narrowcol', html: html + testNotice() };
 }
 function viewShopReconcile() {
@@ -5426,6 +5460,7 @@ function bootHost() {
 function goSection(s) { stopQrTopupScan(); if (s !== 'redeem') stopRedeemScan(); U.section = s; U.stack = []; U.rosterMaid = null; U.sideCollapsed = s === 'checkout'; scrollTop(); }
 function push(entry) { stopQrTopupScan(); U.stack.push(entry); scrollTop(); }
 let wantScrollTop = false;
+let scrollAnchorID = null; // 側欄錨點跳轉（2026-12-14）：點側欄的待辦事項／快捷打卡／帳務明細 → 到座位頁後捲到該區塊，render 完才捲
 function scrollTop() { wantScrollTop = true; }
 function signIn(acc) {
   lsSet(LAST_ACCOUNT_KEY, acc.id); // 快速登入：記住上次帳號
@@ -7044,6 +7079,9 @@ const A = {
     if (before && before.startsWith('filter:')) U.costumeFilter = before.slice(7);
     if (isWide() || tabsFor().includes(s)) goSection(s); else push({ type: 'section', section: s });
   },
+  // 側欄錨點入口（2026-12-14 Yume 定案）：待辦事項／快捷打卡／帳務明細不是獨立頁，是座位頁裡的區塊；
+  // 去座位頁（已經在座位頁就原地）後，render 完捲到對應區塊
+  seatJump(anchor) { if (U.section !== 'seats' || U.stack.length) goSection('seats'); scrollAnchorID = anchor; },
   pushSection(s) { push({ type: 'section', section: s }); },
   pushCostume(id) { push({ type: 'costume', id }); },
   pushLoan(id) { push({ type: 'loan', id }); },
@@ -7923,6 +7961,7 @@ function render() {
   document.body.classList.toggle('lock', !!(U.sheet || U.confirm));
   if (wantScrollTop) { wantScrollTop = false; window.scrollTo(0, 0); }
   if (focusAfter) { const el = document.getElementById(focusAfter); focusAfter = null; if (el) el.focus(); }
+  if (scrollAnchorID) { const el = document.getElementById(scrollAnchorID); scrollAnchorID = null; if (el) el.scrollIntoView({ block: 'start' }); }
 }
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
