@@ -324,6 +324,9 @@ body[data-state=building] #bar{z-index:36}
 .pn-h{display:flex;align-items:center;gap:12px;padding:14px 16px 12px 22px;border-bottom:2px solid #22295a1f}
 .pn-h h2{flex:1;margin:0;font:700 clamp(19px,2.4vw,24px)/1.3 var(--serif);letter-spacing:.06em}
 .pn-x{flex:none;width:42px;height:42px;border:2px solid #22295a;border-radius:10px;background:#fff;font-size:22px;line-height:1;box-shadow:0 3px 0 #22295a}
+.pn-loop{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border:2px dashed #B98A1F;border-radius:999px;background:#fff;color:#22295a;font:700 13.5px var(--serif);cursor:pointer}
+.pn-loop .pl-ic{color:#B98A1F}
+.pn-loop.on{background:#FBF3DC;border-style:solid;border-color:#D2A64A}
 .pn-b{padding:18px 22px 22px;overflow:auto;line-height:1.75}
 .pn-b p{margin:0 0 .8em}
 #room .pn-b ul{display:block;margin:0 0 .8em;padding:0 0 0 1.2em;list-style:disc}
@@ -1622,7 +1625,7 @@ RV.show=function(id,from,tab){
       break}
     case 'player':{
       title=T(panel.title);
-      body=`${panel.intro?`<p>${esc(T(panel.intro))}</p>`:''}<div class="pl">${panel.loop?`<button class="pl-t pl-loop" data-loop="1"><span class="pl-ic">↻</span><span class="pl-n">${esc(T({zh:'歌單循環播放',en:'Loop this playlist',ja:'プレイリストをループ再生'}))}</span><span class="pl-st"></span></button>`:''}${panel.tracks.map((t,i)=>`<button class="pl-t" data-tr="${i}"><span class="pl-ic">♪</span><span class="pl-n">${esc(T(t.title))}</span><span class="pl-st"></span></button>`).join('')}</div>`;
+      body=`${panel.intro?`<p>${esc(T(panel.intro))}</p>`:''}<div class="pl">${panel.tracks.map((t,i)=>`<button class="pl-t" data-tr="${i}"><span class="pl-ic">♪</span><span class="pl-n">${esc(T(t.title))}</span><span class="pl-st"></span></button>`).join('')}</div>`;
       break}
     case 'chess':{
       title=T(panel.title);
@@ -1671,7 +1674,7 @@ RV.show=function(id,from,tab){
     }
   }
   body+=acts(panel.actions);
-  pn.innerHTML=`<div class="pn-h"><h2 id="pnT">${esc(title)}</h2><button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
+  pn.innerHTML=`<div class="pn-h"><h2 id="pnT">${esc(title)}</h2>${panel.type==='player'&&panel.loop?`<button class="pn-loop" data-loop="1" type="button"><span class="pl-ic">↻</span><span class="pl-st">${esc(T({zh:'循環播放',en:'Loop',ja:'ループ再生'}))}</span></button>`:''}<button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
   hydrate(pn);
   const pop=$('#rvPop');
   const reveal=()=>{pop.hidden=false;gsap.fromTo(pn,{opacity:0,y:16,scale:.97},{opacity:1,y:0,scale:1,duration:RM?.01:.28,ease:'power2.out'});$('#pnX').focus({preventScroll:true})};
@@ -1859,7 +1862,7 @@ window.SitePlayer = {
         const on = !!(this._loop && this._loop.tracks === panel.tracks);
         lb.classList.toggle('on', on);
         const st = lb.querySelector('.pl-st');
-        if (st) st.textContent = on ? T({ zh: '循環中', en: 'Looping', ja: 'ループ中' }) : '';
+        if (st) st.textContent = on ? T({ zh: '循環中', en: 'Looping', ja: 'ループ中' }) : T({ zh: '循環播放', en: 'Loop', ja: 'ループ再生' });
       }
     };
     pn.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => {
