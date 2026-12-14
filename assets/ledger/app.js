@@ -3090,8 +3090,16 @@ document.addEventListener('click', e => { if (Date.now() - seatDragMovedAt < 350
 // ================= 女僕管理帳號：營業額、收銀對帳、女僕名冊（2026-11-05） =================
 const scPayText = r => r.payment === 'credit' ? (r.settledPayment ? `賒帳（已收：${PAY[r.settledPayment].label}）` : '賒帳（未收）') : scPaymentLabel(r);
 const scItemsText = r => [...(r.seatFee ? [`座位費 ${money(r.seatFee)}${r.extensions?.length ? `（開桌 ${money(r.openFee ?? 0)}＋續座 ${money(r.extensions.reduce((n, e) => n + e.price, 0))}）` : ''}`] : []), ...r.addOns.map(a => `${a.maidName}・${a.name}${a.quantity > 1 ? ` ×${a.quantity}` : ''} ${money(a.unitPrice * a.quantity)}`)].join('、') || '沒有加購';
-// 完整欄位（2026-12-14）：入座／結帳時間、收款方式、賒帳客人、會員編號、經手帳號、載具（有值才列）
-const scMetaText = r => [`入座 ${clockText(r.startedAt)}`, `結帳 ${clockText(r.closedAt)}`, scPayText(r), ...(r.debtor ? [r.debtor] : []), ...(r.memberID ? [`會員 ${r.memberID}`] : []), ...(r.closedBy ? [`經手 ${r.closedBy}`] : []), ...(r.carrier ? [`載具 ${r.carrier}`] : [])].join('・');
+// 完整欄位（2026-12-14）：入座／結帳時間、收款方式、賒帳客人、客人段落、載具（有值才列）
+// 客人段落（2026-12-14 Yume 裁示，三面共用組裝）：取代舊「會員 {編號}」與「經手 {帳號}」兩段。
+// 賒帳客人是收款聯絡名、獨立顯示照舊保留（有綁會員時）；客人段落已是「來賓 {同名}」時不重複列第二次
+// 有綁會員→「會員 {稱呼}」（以會員編號查稱呼；查不到或稱呼空白才退回顯示編號）；沒綁會員但有賒帳客人→「來賓 {賒帳客人}」；都沒有→「陌生來賓」
+const scGuestText = r => {
+  if (r.memberID) { const m = shopMemberByID(r.memberID); return `會員 ${m && m.name ? m.name : r.memberID}`; }
+  if (r.debtor) return `來賓 ${r.debtor}`;
+  return '陌生來賓';
+};
+const scMetaText = r => [`入座 ${clockText(r.startedAt)}`, `結帳 ${clockText(r.closedAt)}`, scPayText(r), ...(r.debtor && r.memberID ? [r.debtor] : []), scGuestText(r), ...(r.carrier ? [`載具 ${r.carrier}`] : [])].join('・');
 const scRow = r => `<div class="row" id="seat-record-${esc(r.id)}" style="align-items:flex-start;padding:6px 0"><span class="sc-seat">${esc(r.seatID)}</span><div class="grow stack" style="gap:2px;min-width:0"><b class="sub">${esc(scItemsText(r))}</b><span class="cap" style="color:${scOutstanding(r) ? 'var(--orange-deep)' : 'var(--ink-soft)'}">${esc(scMetaText(r))}</span></div><b class="num">${money(r.total)}</b></div>`;
 /** 座位結帳清單的列組裝（營業額頁「最近座位結帳」與座位頁「帳務明細」區塊共用同一份，不要分家） */
 const scListHTML = (list, emptyText) => list.length ? list.map(scRow).join(HR) : empty('armchair', emptyText);
