@@ -500,7 +500,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3', title: { zh: '當門扉開啟時', en: 'Tobira ga Hiraitara', ja: '扉が開いたら' } },
               { src: 'assets/audio/lightmusic-04-kirakira-monogatari.mp3', title: { zh: '閃亮亮的故事', en: 'Kirakira Monogatari', ja: 'きらきら物語' } },
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3', title: { zh: '輕輕響起的小聲音', en: 'Hirari to Hibiku Chiisana Oto', ja: 'ひらりと響く小さな音' } },
-              { src: 'assets/audio/yume-no-hane.mp3', title: { zh: '夢の羽翼', en: 'Yume no Hane', ja: '夢の羽根' } },
+              { src: 'assets/audio/yume-no-hane.mp3', title: { zh: '夢的羽翼', en: 'Yume no Hane', ja: '夢の羽根' } },
               { src: 'assets/audio/watashi-dake-no-boukentan.mp3', title: { zh: '只屬於我的冒險譚', en: 'Watashi Dake no Boukentan', ja: '私だけの冒険譚' } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
@@ -513,7 +513,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-violin.mp3', title: { zh: '當門扉開啟時（純音樂）', en: 'Tobira ga Hiraitara (Instrumental)', ja: '扉が開いたら（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-04-kirakira-monogatari-violin.mp3', title: { zh: '閃亮亮的故事（純音樂）', en: 'Kirakira Monogatari (Instrumental)', ja: 'きらきら物語（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto-violin.mp3', title: { zh: '輕輕響起的小聲音（純音樂）', en: 'Hirari to Hibiku Chiisana Oto (Instrumental)', ja: 'ひらりと響く小さな音（インストゥルメンタル）' } },
-              { src: 'assets/audio/yume-no-hane-violin.mp3', title: { zh: '夢の羽翼（純音樂）', en: 'Yume no Hane (Instrumental)', ja: '夢の羽根（インストゥルメンタル）' } },
+              { src: 'assets/audio/yume-no-hane-violin.mp3', title: { zh: '夢的羽翼（純音樂）', en: 'Yume no Hane (Instrumental)', ja: '夢の羽根（インストゥルメンタル）' } },
               { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
             ] } }
       ]
