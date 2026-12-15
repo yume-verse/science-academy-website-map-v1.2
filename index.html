@@ -573,8 +573,6 @@ body[data-state=intro] #bgmBtn{bottom:112px}
 @media (min-width:560px) and (max-width:820px){body[data-state=building] #bgmBtn{bottom:18px}.rv-foot{right:76px}}  
 @media (max-width:400px){.swipe{white-space:normal;text-align:center;width:max-content;max-width:calc(100vw - 20px);line-height:1.35}}  
 
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-@media (prefers-reduced-motion:reduce){.chr img{animation:chrIdle 3.8s ease-in-out infinite!important}}
 </style>
 </head>
 <body>
@@ -679,7 +677,7 @@ window.SITE_INLINE={"assets/img/crest-emblem.webp":"data:image/webp;base64,UklGR
 {
 const $=s=>document.querySelector(s);
 const NS='http://www.w3.org/2000/svg';
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RM=false; 
 const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches; 
 const PAN=matchMedia('(max-width:640px)');                         
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
