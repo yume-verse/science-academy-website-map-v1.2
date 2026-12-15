@@ -262,10 +262,14 @@ FIXED = {
     'assets/audio/lightmusic-03-tobira-ga-hiraitara.mp3': 'song3', 'assets/audio/theme-instrumental.mp3': 'theme',
     'assets/audio/lightmusic-04-kirakira-monogatari.mp3': 'song4',
     'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3': 'song5',
+    'assets/audio/yume-no-hane.mp3': 'song6',
+    'assets/audio/watashi-dake-no-boukentan.mp3': 'song7',
     'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3': 'song1p', 'assets/audio/lightmusic-02-haneru-kokoro-de-piano.mp3': 'song2p',
     'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3': 'song3p',
     'assets/audio/lightmusic-01-bell-ga-hirari-natte-violin.mp3': 'song1v', 'assets/audio/lightmusic-02-haneru-kokoro-de-violin.mp3': 'song2v',
     'assets/audio/lightmusic-03-tobira-ga-hiraitara-violin.mp3': 'song3v',
+    'assets/audio/lightmusic-04-kirakira-monogatari-violin.mp3': 'song4v', 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto-violin.mp3': 'song5v',
+    'assets/audio/yume-no-hane-violin.mp3': 'song6v',
     'assets/img/xiaoxi.webp': 'room-lounge',      # 交誼廳「人物介紹」用的立繪
 }
 # 不打包的檔案：favicon 內嵌在 <link>；og.jpg 保持實體檔
