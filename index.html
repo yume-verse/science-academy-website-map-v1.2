@@ -289,6 +289,11 @@ body[data-state=building] #bar{z-index:36}
 .chr img{display:block;width:100%;height:100%;object-fit:contain;transform-origin:50% 100%;filter:drop-shadow(0 10px 6px #1c235033);animation:chrIdle 3.8s ease-in-out infinite}
 .chr[data-ci="1"] img{animation-delay:-1.3s}
 @keyframes chrIdle{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-.6%) scaleY(1.006)}}
+ 
+.chr.rp-static > img{animation:none!important;transform:none;object-fit:contain}
+.chr.rp-static > .rp-view{display:none;position:absolute;left:0;top:0;margin:0;pointer-events:none;filter:drop-shadow(0 10px 6px #1c235033)}
+#rvCv:not(.rp-zoom) .chr.rp-ready > img{visibility:hidden}
+#rvCv:not(.rp-zoom) .chr.rp-ready > .rp-view{display:block}
 .chr-hit{position:absolute;padding:0;border:0;border-radius:40%;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .chr-hit:focus-visible{outline:3px solid #F4B3C8}
 .bub{position:absolute;z-index:3;width:max-content;max-width:min(280px,70vw)}
@@ -1459,6 +1464,179 @@ function rvSpots(rd){
   if(rd&&rd.ig)rd.ig.frames.forEach((r,i)=>{const p=rd.ig.posts[i];if(!p)return;list.push({id:'ig'+i,r,tile:true,tint:p.tint,img:p.img,label:p.cap,panel:{type:'ig',index:i}})});
   return list;
 }
+
+const RoomPortrait = (() => {
+  const paths = /^assets\/img\/maid_(book|curtsy|letter|run|wave|wink)\.webp$/;
+  const states = new WeakMap();
+  const areaEnabled = true; 
+
+  
+  function area(src, sw, sh, dst, dw, dh) {
+    const span = sw * sh;
+    for (let y = 0, k = 0; y < dh; y++) {
+      const top = y * sh, bottom = top + sh, sy0 = Math.floor(top / dh);
+      for (let x = 0; x < dw; x++, k += 4) {
+        const left = x * sw, right = left + sw, sx0 = Math.floor(left / dw);
+        let a = 0, r = 0, g = 0, b = 0;
+        for (let j = sy0; j * dh < bottom; j++) {
+          const dy = Math.min(bottom, (j + 1) * dh) - Math.max(top, j * dh);
+          for (let i = sx0, p = 4 * (j * sw + sx0); i * dw < right; i++, p += 4) {
+            if (!src[p + 3]) continue;
+            const dx = Math.min(right, (i + 1) * dw) - Math.max(left, i * dw);
+            const w = src[p + 3] * dx * dy;
+            a += w; r += w * src[p]; g += w * src[p + 1]; b += w * src[p + 2];
+          }
+        }
+        dst[k + 3] = a / span;
+        if (a) {dst[k] = r / a; dst[k + 1] = g / a; dst[k + 2] = b / a;}
+      }
+    }
+  }
+
+  function measure(img) {
+    const host = img.parentElement, sw = img.naturalWidth, sh = img.naturalHeight;
+    const dpr = window.devicePixelRatio || 1;
+    const style = getComputedStyle(host);
+    const scale = Math.min(parseFloat(style.width) / sw, parseFloat(style.height) / sh) * dpr;
+    const w = Math.round(sw * scale), h = Math.round(sh * scale);
+    const key = [w, h, dpr].join('/');
+    return {host, sw, sh, dpr, scale, w, h, key};
+  }
+
+  
+  function align(img, s) {
+    const view = s.view, host = img.parentElement;
+    if (!view || !img.isConnected || s.cv.classList.contains('rp-zoom') ||
+        !host.classList.contains('rp-ready')) return;
+    const r = host.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    if (!r.width || !r.height || dpr !== s.dpr) return;
+    const x = Math.round((r.left + r.width / 2) * dpr - view.width / 2) / dpr - r.left;
+    const y = Math.round((r.top + r.height / 2) * dpr - view.height / 2) / dpr - r.top;
+    view.style.transform = 'translate(' + x + 'px,' + y + 'px)';
+  }
+
+  function discard(img, s) {
+    img.parentElement.classList.remove('rp-ready');
+    if (s.view) { s.view.remove(); s.view = null; }
+    s.key = '';
+  }
+
+  function draw(img, s) {
+    if (!img.isConnected) return;
+    const {host, sw, sh, dpr, scale, w, h, key} = measure(img);
+    if (s.key === key && s.view) { host.classList.add('rp-ready'); align(img, s); return; }
+    discard(img, s);
+    if (!areaEnabled || !img.complete || !sw || !sh || !(w > 0 && h > 0) ||
+        scale > 0.78 || w * h > 850000 || sw * sh > 2500000) return;
+    let temp;
+    try {
+      temp = document.createElement('canvas');
+      temp.width = sw; temp.height = sh;
+      const raw = temp.getContext('2d', {willReadFrequently:true});
+      if (!raw) return;
+      raw.drawImage(img, 0, 0);
+      const pixels = raw.getImageData(0, 0, sw, sh);
+      if (raw.isContextLost?.()) return;
+      const view = document.createElement('canvas');
+      view.className = 'rp-view';
+      view.setAttribute('aria-hidden', 'true');
+      view.width = w; view.height = h;
+      view.style.width = w / dpr + 'px'; view.style.height = h / dpr + 'px';
+      const ctx = view.getContext('2d');
+      if (!ctx) return;
+      const result = ctx.createImageData(w, h);
+      area(pixels.data, sw, sh, result.data, w, h);
+      ctx.putImageData(result, 0, 0);
+      if (ctx.isContextLost?.()) return;
+      view.addEventListener('contextlost', () => {
+        if (s.view === view) discard(img, s);
+      }, {once:true});
+      host.appendChild(view);
+      s.view = view; s.key = key; s.dpr = dpr;
+      host.classList.add('rp-ready');
+      align(img, s);
+    } catch (_) {
+      
+      discard(img, s);
+    } finally {
+      if (temp) temp.width = temp.height = 0;
+    }
+  }
+
+  function schedule(img, s) {
+    clearTimeout(s.timer);
+    if (!img.isConnected || !img.complete || !img.naturalWidth) return;
+    if (s.view) {
+      if (measure(img).key === s.key) {
+        img.parentElement.classList.add('rp-ready');
+        align(img, s);
+        return;
+      }
+      img.parentElement.classList.remove('rp-ready');
+    }
+    s.timer = setTimeout(() => draw(img, s), s.view ? 90 : 16);
+  }
+
+  
+  const watched = new WeakSet();
+  function settle(cv) {
+    for (const host of cv.querySelectorAll('.chr[data-ci]')) {
+      const img = host.querySelector('img'), s = states.get(img);
+      if (s) align(img, s);
+    }
+  }
+  function watch(cv) {
+    if (watched.has(cv)) return;
+    watched.add(cv);
+    const vp = cv.parentElement;
+    if (!vp || vp.id !== 'rvVp') return;
+    let timer;
+    const later = ms => { clearTimeout(timer); timer = setTimeout(() => settle(cv), ms); };
+    
+    setTimeout(() => settle(cv), 1120);
+    vp.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') later(960); }, {passive:true});
+    vp.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') later(60); }, {passive:true});
+    vp.addEventListener('pointercancel', () => later(60), {passive:true});
+    vp.addEventListener('scroll', () => later(120), {passive:true});
+  }
+
+  function layout(cv, chars) {
+    if (!cv || !chars) return;
+    for (const host of cv.querySelectorAll('.chr[data-ci]')) {
+      const c = chars[Number(host.dataset.ci)];
+      if (!c || !paths.test(c.src)) continue;
+      const img = host.querySelector('img');
+      if (!img) continue;
+      let s = states.get(img);
+      if (!s) {
+        s = {cv, view:null, key:'', timer:0};
+        states.set(img, s);
+        host.classList.add('rp-static');
+        watch(cv);
+        img.addEventListener('load', () => { s.key = ''; schedule(img, s); });
+        img.addEventListener('error', () => { clearTimeout(s.timer); discard(img, s); });
+      }
+      schedule(img, s);
+    }
+  }
+
+  function watchDensity() {
+    if (!window.matchMedia) return;
+    const mq = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+    mq.addEventListener?.('change', () => {
+      watchDensity();
+      const cv = document.getElementById('rvCv');
+      if (!cv) return;
+      for (const host of cv.querySelectorAll('.chr[data-ci]')) {
+        const img = host.querySelector('img'), s = states.get(img);
+        if (s) schedule(img, s);
+      }
+    }, {once:true});
+  }
+  watchDensity();
+  return {layout, settle};
+})();
+
 function renderRV(b,rid){
   if(window.FireSfx)FireSfx.stop();
   const rd=roomData(rid)||{building:b.id};RV.room=rid;RV.b=b;RV.open=null;RV.z=false;RV.busy=false;clearTimeout(RV.gt);clearTimeout(RV.bt);
@@ -1562,6 +1740,7 @@ RV.layout=function(first){
   }
   const ft=document.querySelector('.rv-foot');   
   if(ft){ft.classList.remove('stack');const k=ft.children;if(k.length>2&&k[k.length-1].offsetTop>k[0].offsetTop+k[0].offsetHeight/2)ft.classList.add('stack')}
+  RoomPortrait.layout(cv, (roomData(RV.room)||{}).chars);
   if(first)RV.swipe(RV.pan&&!FINE);else RV.fitBub();
   RV.fitLb();
 };
@@ -1599,6 +1778,7 @@ RV.zoomTo=function(spot,cb){
   const cv=$('#rvCv'),vp=$('#rvVp'),rd=roomData(RV.room)||{},s0=RV.sc||{width:1600,height:900};
   const base=rd.base||[s0.width,s0.height];
   if(RM||!cv||!spot){cb();return}
+  cv.classList.add('rp-zoom');
   RV.busy=true;const tk=RV.tk=(RV.tk||0)+1;
   const go=()=>{if(tk!==RV.tk)return;
     const crB=cv.getBoundingClientRect(),curX=+gsap.getProperty(cv,'x')||0,curY=+gsap.getProperty(cv,'y')||0;
@@ -1613,7 +1793,7 @@ RV.zoomTo=function(spot,cb){
   };
   if(RV.z)gsap.to(cv,{scale:1,x:FINE?0:(RV.tx||0),y:FINE?0:(RV.ty||0),duration:.3,ease:'power2.inOut',onComplete:go});else go();
 };
-RV.zoomOut=function(force){const cv=$('#rvCv');if(!cv||(!RV.z&&!force))return;RV.z=false;gsap.killTweensOf(cv,'scale,x,y');gsap.to(cv,{scale:1,x:FINE?0:(RV.tx||0),y:FINE?0:(RV.ty||0),duration:RM?.01:.55,ease:'power2.inOut',onComplete:RV.fitLb})};
+RV.zoomOut=function(force){const cv=$('#rvCv');if(!cv||(!RV.z&&!force))return;const zoomTicket=RV.tk;RV.z=false;gsap.killTweensOf(cv,'scale,x,y');gsap.to(cv,{scale:1,x:FINE?0:(RV.tx||0),y:FINE?0:(RV.ty||0),duration:RM?.01:.55,ease:'power2.inOut',onComplete(){if(zoomTicket===RV.tk&&!RV.z){cv.classList.remove('rp-zoom');RoomPortrait.settle(cv)}RV.fitLb()}})};
 RV.close=function(){
   if(window.FireSfx)FireSfx.stop();
   const pop=$('#rvPop');if(!pop)return;
