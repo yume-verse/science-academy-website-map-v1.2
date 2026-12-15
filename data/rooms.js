@@ -487,6 +487,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3', title: { zh: '鈴聲輕響（鋼琴版）', en: 'Bell ga Hirari Natte (Piano version)', ja: 'ベルがひらり鳴って（ピアノ版）' } },
               { src: 'assets/audio/lightmusic-02-haneru-kokoro-de-piano.mp3', title: { zh: '雀躍的心（鋼琴版）', en: 'Haneru Kokoro de (Piano version)', ja: '跳ねる心で（ピアノ版）' } },
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3', title: { zh: '當門扉開啟時（鋼琴版）', en: 'Tobira ga Hiraitara (Piano version)', ja: '扉が開いたら（ピアノ版）' } },
+              { src: 'assets/audio/kirakira-monogatari-piano.mp3', title: { zh: '閃亮亮的故事（鋼琴版）', en: 'Kirakira Monogatari (Piano version)', ja: 'きらきら物語（ピアノ版）' } },
+              { src: 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3', title: { zh: '輕輕響起的小聲音（鋼琴版）', en: 'Hirari to Hibiku Chiisana Oto (Piano version)', ja: 'ひらりと響く小さな音（ピアノ版）' } },
               { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
             ] } },
         { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
