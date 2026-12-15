@@ -353,6 +353,7 @@ body[data-state=building] #bar{z-index:36}
 .pn-loop{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border:2px dashed #B98A1F;border-radius:999px;background:#fff;color:#22295a;font:700 13.5px var(--serif);cursor:pointer}
 .pn-loop .pl-ic{color:#B98A1F}
 .pn-loop.on{background:#FBF3DC;border-style:solid;border-color:#D2A64A}
+.pn-loop+.pn-loop{margin-left:8px}
 .pn-b{padding:18px 22px 22px;overflow:auto;line-height:1.75}
 .pn-b p{margin:0 0 .8em}
 #room .pn-b ul{display:block;margin:0 0 .8em;padding:0 0 0 1.2em;list-style:disc}
@@ -1715,7 +1716,7 @@ RV.show=function(id,from,tab){
     }
   }
   body+=acts(panel.actions);
-  pn.innerHTML=`<div class="pn-h"><h2 id="pnT">${esc(title)}</h2>${panel.type==='player'&&panel.loop?`<button class="pn-loop" data-loop="1" type="button"><span class="pl-ic">↻</span><span class="pl-st">${esc(T({zh:'循環播放',en:'Loop',ja:'ループ再生'}))}</span></button>`:''}<button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
+  pn.innerHTML=`<div class="pn-h"><h2 id="pnT">${esc(title)}</h2>${panel.type==='player'&&panel.loop?`<button class="pn-loop" data-loopmode="single" type="button"><span class="pl-ic">↻</span><span class="pl-st">${esc(T({zh:'單曲循環',en:'Loop one',ja:'1曲ループ'}))}</span></button><button class="pn-loop" data-loopmode="all" type="button"><span class="pl-ic">⇄</span><span class="pl-st">${esc(T({zh:'全部循環',en:'Loop all',ja:'全曲ループ'}))}</span></button>`:''}<button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
   hydrate(pn);
   const pop=$('#rvPop');
   const reveal=()=>{pop.hidden=false;gsap.fromTo(pn,{opacity:0,y:16,scale:.97},{opacity:1,y:0,scale:1,duration:RM?.01:.28,ease:'power2.out'});$('#pnX').focus({preventScroll:true})};
@@ -1866,6 +1867,7 @@ else document.body.innerHTML='<p style="padding:40px;font-size:18px">找不到�
  
 window.SitePlayer = {
   _loop: null,
+  _mode: 'single',
   _hooked: false,
   _hook() {
     if (this._hooked) return;
@@ -1874,9 +1876,15 @@ window.SitePlayer = {
     if (!a) return;
     a.addEventListener('playing', () => {
       const L = this._loop, S = window.SiteAssets;
-      if (!L) return;
-      if (S && S.bgmPath && S.bgmPath() === L.tracks[L.idx].src) { a.loop = false; }
-      else { this._loop = null; a.loop = true; }
+      const cur = (S && S.bgmPath) ? S.bgmPath() : null;
+      if (this._mode === 'all' && L) {
+        if (cur === L.tracks[L.idx].src) { a.loop = false; return; }
+        const ci = L.tracks.findIndex(t => t.src === cur);
+        if (ci >= 0) { L.idx = ci; a.loop = false; return; }
+        this._loop = null; this._mode = 'single'; a.loop = true; return;
+      }
+      if (this._mode === 'single') { a.loop = true; return; }
+      if (!this._mode) { a.loop = false; }
     });
     a.addEventListener('ended', () => {
       const L = this._loop, S = window.SiteAssets;
@@ -1898,41 +1906,54 @@ window.SitePlayer = {
         const st = b.querySelector('.pl-st');
         if (st) st.textContent = on ? T({ zh: '播放中', en: 'Playing', ja: '再生中' }) : '';
       });
-      const lb = pn.querySelector('[data-loop]');
-      if (lb) {
-        const on = !!(this._loop && this._loop.tracks === panel.tracks);
+      pn.querySelectorAll('[data-loopmode]').forEach(lb => {
+        const m = lb.dataset.loopmode;
+        const on = m === 'single' ? this._mode === 'single'
+          : (this._mode === 'all' && !!this._loop && this._loop.tracks === panel.tracks);
         lb.classList.toggle('on', on);
-        const st = lb.querySelector('.pl-st');
-        if (st) st.textContent = on ? T({ zh: '循環中', en: 'Looping', ja: 'ループ中' }) : T({ zh: '循環播放', en: 'Loop', ja: 'ループ再生' });
-      }
+      });
     };
     pn.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => {
       const t = panel.tracks[+b.dataset.tr];
-      this._loop = null;
       const a = document.getElementById('bgm');
-      if (a) a.loop = true;
-      if (S && S.bgmSet) S.bgmSet(t.src);
-      setTimeout(upd, 350); setTimeout(upd, 1200);
-    }));
-    const lb = pn.querySelector('[data-loop]');
-    if (lb) lb.addEventListener('click', () => {
-      const a = document.getElementById('bgm');
-      if (this._loop && this._loop.tracks === panel.tracks) {
+      if (this._mode === 'all') {
+        if (this._loop && this._loop.tracks === panel.tracks) this._loop.idx = +b.dataset.tr;
+        else this._loop = { tracks: panel.tracks, idx: +b.dataset.tr };
+        if (a) a.loop = false;
+      } else if (this._mode === 'single') {
         this._loop = null;
         if (a) a.loop = true;
       } else {
-        const cur = (S && S.bgmPath) ? S.bgmPath() : null;
-        const ci = panel.tracks.findIndex(t => t.src === cur);
-        if (ci >= 0) {
-          this._loop = { tracks: panel.tracks, idx: ci };
-          if (a) a.loop = false;
+        this._loop = null;
+        if (a) a.loop = false;
+      }
+      if (S && S.bgmSet) S.bgmSet(t.src);
+      setTimeout(upd, 350); setTimeout(upd, 1200);
+    }));
+    pn.querySelectorAll('[data-loopmode]').forEach(lb => lb.addEventListener('click', () => {
+      const a = document.getElementById('bgm');
+      const m = lb.dataset.loopmode;
+      if (m === 'single') {
+        if (this._mode === 'single') { this._mode = null; if (a) a.loop = false; }
+        else { this._mode = 'single'; this._loop = null; if (a) a.loop = true; }
+      } else {
+        if (this._mode === 'all' && this._loop && this._loop.tracks === panel.tracks) {
+          this._mode = null; this._loop = null; if (a) a.loop = false;
         } else {
-          this._loop = { tracks: panel.tracks, idx: 0 };
-          if (S && S.bgmSet) S.bgmSet(panel.tracks[0].src);
+          this._mode = 'all';
+          const cur = (S && S.bgmPath) ? S.bgmPath() : null;
+          const ci = panel.tracks.findIndex(t => t.src === cur);
+          if (ci >= 0) {
+            this._loop = { tracks: panel.tracks, idx: ci };
+            if (a) a.loop = false;
+          } else {
+            this._loop = { tracks: panel.tracks, idx: 0 };
+            if (S && S.bgmSet) S.bgmSet(panel.tracks[0].src);
+          }
         }
       }
       setTimeout(upd, 350); setTimeout(upd, 1200);
-    });
+    }));
     upd();
   }
 };
