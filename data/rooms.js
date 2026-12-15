@@ -432,7 +432,7 @@ window.SITE_ROOMS = {
         { name: { zh: 'あやね（ayane）', en: 'Ayane', ja: 'あやね（ayane）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'れいな（reina）', en: 'Reina', ja: 'れいな（reina）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'あやみ（ayami）', en: 'Ayami', ja: 'あやみ（ayami）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
-        { name: { zh: 'いずみ（izumi）', en: 'Izumi', ja: 'いずみ（izumi）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
+        { img: 'assets/img/maid_izumi.jpg', ig: 'sci.maid.izumi', name: { zh: 'いずみ（izumi）', en: 'Izumi', ja: 'いずみ（izumi）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'りお（rio）', en: 'Rio', ja: 'りお（rio）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'はか（haka）', en: 'Haka', ja: 'はか（haka）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'みねっと（minetto）', en: 'Minetto', ja: 'みねっと（minetto）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
