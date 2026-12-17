@@ -65,12 +65,13 @@
   </header>
 
   <div class="notes">
-    <b>玩法</b>：人名可以<b>拖到別的班次</b>（手機：先點一下人名、再點目標班次），點人名上的 <b>×</b> 或把人名拖到下方紅色區就能刪除；有空缺時按 <b>＋加入</b>，會列出那個時段有登記有空的人讓妳選。改動會自動存在這台裝置的瀏覽器裡。<br>
+    <b>玩法</b>：人名可以<b>拖到別的班次</b>（手機：先點一下人名、再點目標班次），點人名上的 <b>×</b> 或把人名拖到下方紅色區就能刪除；有空缺時按 <b>＋加入</b>，會列出那個時段有登記有空的人讓妳選。改動會自動存在這台裝置的瀏覽器裡；改完按上方「複製排班結果」，貼回 LINE 就能傳給小希。<br>
     <b>原則</b>：平日每班上限 2 人、週末 3 人；面試高分者優先跟ここ同班。被拖到「沒有登記」的班次，人名會變粉紅色提醒。<br>
     <b>特別日</b>：12/19 白天教育訓練、19:00 晚開；12/31 19:00 打烊（無晚班）；店休 12/25・26・27・29。
   </div>
 
   <div class="toolbar">
+    <button id="copyBtn">📋 複製排班結果（貼回 LINE）</button>
     <button id="resetBtn">↺ 重設回小希的草稿版</button>
   </div>
 
@@ -284,6 +285,40 @@ const trash = document.getElementById("trash");
 trash.addEventListener("dragover", e => { e.preventDefault(); trash.classList.add("over"); });
 trash.addEventListener("dragleave", ()=> trash.classList.remove("over"));
 trash.addEventListener("drop", e => { e.preventDefault(); if(drag) removeName(drag.di, drag.si, drag.name); drag = null; trash.classList.remove("show","over"); });
+
+function summaryText(){
+  const lines = ["希恩絲學院排班草稿 12/19–12/31（coco 調整版）"];
+  DAYS.forEach((day, di)=>{
+    if(day.closed){ lines.push(day.d + "（" + day.w + "）店休"); return; }
+    lines.push(day.d + "（" + day.w + "）" + (day.tag ? " " + day.tag : ""));
+    (day.shifts||[]).forEach((sh, si)=>{
+      if(sh.fixed){ lines.push("  " + sh.p + " " + sh.t + "：" + sh.fixed); return; }
+      const arr = state[key(di,si)] || [];
+      const names = arr.map(n => n + (isWarn(day, sh, n) ? "（未登記）" : "")).join("、") || "（空缺）";
+      lines.push("  " + sh.p + " " + sh.t + "：" + names);
+    });
+  });
+  const counts = {};
+  Object.values(state).forEach(arr => arr.forEach(n => { counts[n] = (counts[n]||0)+1; }));
+  lines.push("每人班數：" + Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).map(n => n + " " + counts[n]).join("、"));
+  return lines.join("\n");
+}
+document.getElementById("copyBtn").addEventListener("click", async ()=>{
+  const text = summaryText();
+  try {
+    await navigator.clipboard.writeText(text);
+    alert("已複製排班結果，貼回 LINE 傳給小希就好 ♡");
+  } catch(e) {
+    const ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch(_e) {}
+    ta.remove();
+    if(ok) alert("已複製排班結果，貼回 LINE 傳給小希就好 ♡");
+    else prompt("複製下面這段，貼回 LINE：", text);
+  }
+});
 document.getElementById("resetBtn").addEventListener("click", ()=>{
   if(confirm("要重設回小希的草稿版嗎？妳在這台裝置上改過的都會不見。")){ state = defaults(); picked = null; save(); render(); }
 });
