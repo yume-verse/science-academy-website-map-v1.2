@@ -6,28 +6,53 @@
 <title>希恩絲學院 試營運排班草稿 12/19–12/31</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f6f1e7; color: #1c2b3a; padding: 20px 14px 40px; }
+  body { font-family: "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f6f1e7; color: #1c2b3a; padding: 20px 14px 46px; }
   .wrap { max-width: 760px; margin: 0 auto; }
   header { background: #061E3A; color: #f3e9d2; border-radius: 14px; padding: 22px 20px 18px; margin-bottom: 14px; border-bottom: 4px solid #c9a86a; }
   header h1 { font-size: 21px; letter-spacing: 2px; margin-bottom: 6px; }
   header .sub { font-size: 13px; color: #cbbd93; letter-spacing: 1px; }
   .draft { display: inline-block; background: #c9a86a; color: #061E3A; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: 2px; }
-  .notes { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.75; margin-bottom: 16px; }
+  .notes { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.8; margin-bottom: 12px; }
   .notes b { color: #8a6d2f; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 16px; }
+  .toolbar button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #c9a86a; background: #fff; color: #6d5620; font-size: 14px; cursor: pointer; }
+  .toolbar button:active { background: #f3e9d2; }
   .day { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px 10px; margin-bottom: 12px; }
   .day.closed { background: #efe9db; color: #8b8378; }
-  .day h2 { font-size: 16.5px; margin-bottom: 10px; letter-spacing: 1px; }
+  .day h2 { font-size: 16.5px; margin-bottom: 8px; letter-spacing: 1px; }
   .day h2 .tag { font-size: 12px; color: #b08a3e; font-weight: 600; margin-left: 6px; }
-  .shift { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px dashed #e7ddc6; }
-  .shift:first-of-type { border-top: none; }
-  .shift .when { flex: 0 0 118px; font-size: 13px; color: #6b7684; }
+  .shift { display: flex; align-items: flex-start; gap: 10px; padding: 8px 6px; border-top: 1px dashed #e7ddc6; border-radius: 8px; min-height: 46px; }
+  .shift.dragover { background: #fdf6df; outline: 2px dashed #c9a86a; }
+  .shift .when { flex: 0 0 108px; font-size: 13px; color: #6b7684; padding-top: 5px; }
   .shift .when b { color: #061E3A; font-size: 14px; margin-right: 4px; }
-  .names { font-size: 15px; line-height: 1.9; }
-  .chip { display: inline-block; background: #eef2f7; border: 1px solid #d4dde8; border-radius: 999px; padding: 1px 11px; margin: 0 3px 3px 0; font-size: 14px; }
+  .shift .cap { font-size: 11px; color: #a3936e; }
+  .names { flex: 1; display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: #eef2f7; border: 1px solid #d4dde8; border-radius: 999px; padding: 3px 6px 3px 12px; font-size: 14.5px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
   .chip.lead { background: #061E3A; color: #f3e9d2; border-color: #061E3A; }
   .chip.star { background: #fdf3d7; border-color: #e3cd8d; }
-  .none { color: #a39a86; font-size: 14px; }
-  .tally { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.9; }
+  .chip.warn { background: #fdecec; border-color: #e5a3a3; }
+  .chip.picked { outline: 3px solid #c9a86a; }
+  .chip .x { border: none; background: rgba(0,0,0,.08); color: inherit; width: 19px; height: 19px; border-radius: 50%; font-size: 12px; line-height: 1; cursor: pointer; padding: 0; }
+  .chip .warnmark { font-size: 11px; color: #b03a3a; font-weight: 700; }
+  .addbtn { border: 1.5px dashed #c4b489; background: #fffdf4; color: #8a6d2f; border-radius: 999px; padding: 3px 12px; font-size: 13.5px; cursor: pointer; }
+  .addbtn:disabled { opacity: .45; cursor: default; }
+  .full { font-size: 12px; color: #a39a86; }
+  .none { color: #a39a86; font-size: 14px; padding-top: 4px; }
+  #trash { position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; background: #b03a3a; color: #fff; padding: 12px 26px; border-radius: 999px; font-size: 15px; display: none; z-index: 50; box-shadow: 0 4px 16px rgba(0,0,0,.25); }
+  #trash.show { display: block; }
+  #trash.over { background: #7e2222; transform: translateX(-50%) scale(1.06); }
+  .picker { position: fixed; inset: 0; background: rgba(6,30,58,.45); display: none; z-index: 60; align-items: flex-end; justify-content: center; }
+  .picker.open { display: flex; }
+  .picker .sheet { background: #fff; width: 100%; max-width: 760px; max-height: 78vh; overflow-y: auto; border-radius: 16px 16px 0 0; padding: 18px 18px 26px; }
+  .picker h3 { font-size: 16px; margin-bottom: 4px; }
+  .picker .hint { font-size: 12.5px; color: #8b8378; margin-bottom: 12px; }
+  .picker .group { font-size: 12px; color: #8a6d2f; font-weight: 700; margin: 12px 0 6px; letter-spacing: 1px; }
+  .picker .opts { display: flex; flex-wrap: wrap; gap: 7px; }
+  .picker .opt { border: 1px solid #d4dde8; background: #eef2f7; border-radius: 999px; padding: 7px 16px; font-size: 15px; cursor: pointer; }
+  .picker .opt.lead { background: #061E3A; color: #f3e9d2; border-color: #061E3A; }
+  .picker .close { margin-top: 18px; width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #ccc; background: #f5f5f5; font-size: 14.5px; cursor: pointer; }
+  .picker .empty { color: #a39a86; font-size: 14px; }
+  .tally { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.95; }
   .tally h2 { font-size: 15.5px; margin-bottom: 6px; }
   footer { text-align: center; color: #9a917e; font-size: 12px; margin-top: 18px; letter-spacing: 1px; }
 </style>
@@ -35,95 +60,234 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>希恩絲學院・試營運排班<span class="draft">草稿</span></h1>
+    <h1>希恩絲學院・試營運排班<span class="draft">草稿・可編輯</span></h1>
     <div class="sub">2026 年 12 月 19 日 – 12 月 31 日</div>
   </header>
 
   <div class="notes">
-    <b>排班原則</b>：平日每班上限 2 人、週末 3 人（場地費分潤不稀釋）；以大家都能曝光為主，面試高分者優先跟ここ同班。<br>
+    <b>玩法</b>：人名可以<b>拖到別的班次</b>（手機：先點一下人名、再點目標班次），點人名上的 <b>×</b> 或把人名拖到下方紅色區就能刪除；有空缺時按 <b>＋加入</b>，會列出那個時段有登記有空的人讓妳選。改動會自動存在這台裝置的瀏覽器裡。<br>
+    <b>原則</b>：平日每班上限 2 人、週末 3 人；面試高分者優先跟ここ同班。被拖到「沒有登記」的班次，人名會變粉紅色提醒。<br>
     <b>特別日</b>：12/19 白天教育訓練、19:00 晚開；12/31 19:00 打烊（無晚班）；店休 12/25・26・27・29。
   </div>
 
-  <div class="day">
-    <h2>12/19（六）<span class="tag">教育訓練・19:00 晚開</span></h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="none">教育訓練</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="none">教育訓練</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">小凜</span><span class="chip">01</span></div></div>
+  <div class="toolbar">
+    <button id="resetBtn">↺ 重設回小希的草稿版</button>
   </div>
 
-  <div class="day">
-    <h2>12/20（日）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip star">立羽</span><span class="chip">小凜</span><span class="chip">小芷</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip star">立羽</span><span class="chip">小凜</span><span class="chip">小芷</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">塔塔</span><span class="chip">諾</span></div></div>
-  </div>
+  <div id="days"></div>
 
-  <div class="day">
-    <h2>12/21（一）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip star">佩佩</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip star">餘曦</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">愛香</span></div></div>
-  </div>
-
-  <div class="day">
-    <h2>12/22（二）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
-  </div>
-
-  <div class="day">
-    <h2>12/23（三）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip star">立羽</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小晏</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip star">月瀨</span></div></div>
-  </div>
-
-  <div class="day">
-    <h2>12/24（四）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip star">佩佩</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小右</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip star">月瀨</span></div></div>
-  </div>
-
-  <div class="day closed">
-    <h2>12/25（五）・12/26（六）・12/27（日）<span class="tag">店休</span></h2>
-  </div>
-
-  <div class="day">
-    <h2>12/28（一）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">阿咩</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">鴨梨梨</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip">小西</span></div></div>
-  </div>
-
-  <div class="day closed">
-    <h2>12/29（二）<span class="tag">店休</span></h2>
-  </div>
-
-  <div class="day">
-    <h2>12/30（三）</h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">小右</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小晏</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip">奈洛</span></div></div>
-  </div>
-
-  <div class="day">
-    <h2>12/31（四）<span class="tag">19:00 打烊</span></h2>
-    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">愛香</span></div></div>
-    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">凜楓</span></div></div>
-    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="none">打烊・無晚班</span></div></div>
-  </div>
-
-  <div class="tally">
-    <h2>每人班數（登記組）</h2>
-    3 班：立羽、小凜<br>
-    2 班：佩佩、月瀨、小右、小晏、愛香、小芷<br>
-    1 班：01、塔塔、餘曦、小西、阿咩、鴨梨梨、凜楓、奈洛、諾<br>
-    mio 這段期間只登記 12/22，該日ここ＋やき已滿，未排入（她 12/14、12/17 已有班）。
-  </div>
+  <div class="tally"><h2>每人班數（即時計算）</h2><div id="tallyBody"></div></div>
 
   <footer>希恩絲學院 Science Academy ・ 排班草稿（未定案）</footer>
 </div>
+
+<div id="trash">🗑 拖到這裡刪除</div>
+
+<div class="picker" id="picker">
+  <div class="sheet">
+    <h3 id="pickerTitle"></h3>
+    <div class="hint">只列出這個時段有登記、而且還沒排進這班的人。</div>
+    <div id="pickerBody"></div>
+    <button class="close" id="pickerClose">取消</button>
+  </div>
+</div>
+
+<script>
+const LEADS = ["ここ","やき"];
+const STARS = ["立羽","佩佩","餘曦","月瀨"];
+const DAYS = [
+  { d:"12/19", w:"六", cap:3, tag:"教育訓練・19:00 晚開", shifts:[
+    { p:"早", t:"13:00–16:00", fixed:"教育訓練" },
+    { p:"中", t:"16:00–19:00", fixed:"教育訓練" },
+    { p:"晚", t:"19:00–22:00", pool:["01","奈洛","小凜","小右"], init:["ここ","小凜","01"] } ]},
+  { d:"12/20", w:"日", cap:3, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["小凜","小芷","立羽"], init:["立羽","小凜","小芷"] },
+    { p:"中", t:"16:00–19:00", pool:["小凜","小芷","立羽"], init:["立羽","小凜","小芷"] },
+    { p:"晚", t:"19:00–22:00", pool:["塔塔","諾","立羽"], init:["ここ","塔塔","諾"] } ]},
+  { d:"12/21", w:"一", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["佩佩"], init:["ここ","佩佩"] },
+    { p:"中", t:"16:00–19:00", pool:["愛香","月瀨","諾","餘曦"], init:["ここ","餘曦"] },
+    { p:"晚", t:"19:00–22:00", pool:["小右","愛香","小晏","諾"], init:["ここ","愛香"] } ]},
+  { d:"12/22", w:"二", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["みお","餘曦"], init:["ここ","やき"] },
+    { p:"中", t:"16:00–19:00", pool:["みお","餘曦"], init:["ここ","やき"] },
+    { p:"晚", t:"19:00–22:00", pool:["塔塔","小西","月瀨","餘曦"], init:["ここ","やき"] } ]},
+  { d:"12/23", w:"三", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["凜楓","立羽","愛香","阿咩","餘曦","奈洛"], init:["やき","立羽"] },
+    { p:"中", t:"16:00–19:00", pool:["立羽","愛香","餘曦","小晏"], init:["やき","小晏"] },
+    { p:"晚", t:"19:00–22:00", pool:["愛香","塔塔","小西","小晏","月瀨"], init:["やき","月瀨"] } ]},
+  { d:"12/24", w:"四", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["佩佩","小右"], init:["やき","佩佩"] },
+    { p:"中", t:"16:00–19:00", pool:["佩佩","小右","凜楓","愛香","餘曦"], init:["やき","小右"] },
+    { p:"晚", t:"19:00–22:00", pool:["小右","愛香","月瀨","餘曦"], init:["やき","月瀨"] } ]},
+  { d:"12/25–27", w:"五・六・日", closed:true },
+  { d:"12/28", w:"一", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["凜楓","佩佩","月瀨","諾","阿咩","小右"], init:["やき","阿咩"] },
+    { p:"中", t:"16:00–19:00", pool:["月瀨","諾","愛香","鴨梨梨","小右"], init:["やき","鴨梨梨"] },
+    { p:"晚", t:"19:00–22:00", pool:["小西","愛香","鴨梨梨","小晏","諾","小右"], init:["やき","小西"] } ]},
+  { d:"12/29", w:"二", closed:true },
+  { d:"12/30", w:"三", cap:2, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["立羽","愛香","鴨梨梨","阿咩","小右"], init:["やき","小右"] },
+    { p:"中", t:"16:00–19:00", pool:["立羽","愛香","鴨梨梨","小晏","小右"], init:["やき","小晏"] },
+    { p:"晚", t:"19:00–22:00", pool:["奈洛","愛香","鴨梨梨","小晏","月瀨","小右"], init:["やき","奈洛"] } ]},
+  { d:"12/31", w:"四", cap:2, tag:"19:00 打烊", shifts:[
+    { p:"早", t:"13:00–16:00", pool:["佩佩","愛香","鴨梨梨","阿咩","月瀨","餘曦"], init:["やき","愛香"] },
+    { p:"中", t:"16:00–19:00", pool:["凜楓","愛香","鴨梨梨","月瀨","餘曦"], init:["やき","凜楓"] },
+    { p:"晚", t:"19:00–22:00", fixed:"打烊・無晚班" } ]}
+];
+const KEY = "sci-schedule-1219-v2";
+let state = load();
+let drag = null;   // {di, si, name}
+let picked = null; // click-to-move selection
+
+function key(di, si){ return di + "-" + si; }
+function defaults(){
+  const s = {};
+  DAYS.forEach((day, di)=> (day.shifts||[]).forEach((sh, si)=>{ if(sh.init) s[key(di,si)] = sh.init.slice(); }));
+  return s;
+}
+function load(){
+  try { const raw = localStorage.getItem(KEY); if(raw){ const s = JSON.parse(raw); if(s && typeof s === "object") return s; } } catch(e){}
+  return defaults();
+}
+function save(){ try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+
+function isWarn(day, sh, name){
+  if(LEADS.includes(name)) return false;
+  return !(sh.pool||[]).includes(name);
+}
+function chipEl(day, sh, di, si, name){
+  const c = document.createElement("span");
+  c.className = "chip" + (LEADS.includes(name) ? " lead" : "") + (STARS.includes(name) ? " star" : "") + (isWarn(day, sh, name) ? " warn" : "");
+  if(picked && picked.di===di && picked.si===si && picked.name===name) c.classList.add("picked");
+  c.draggable = true;
+  const label = document.createElement("span"); label.textContent = name; c.appendChild(label);
+  if(isWarn(day, sh, name)){ const w = document.createElement("span"); w.className = "warnmark"; w.textContent = "未登記"; c.appendChild(w); }
+  const x = document.createElement("button"); x.className = "x"; x.textContent = "×"; x.title = "刪除";
+  x.addEventListener("click", ev => { ev.stopPropagation(); removeName(di, si, name); });
+  c.appendChild(x);
+  c.addEventListener("dragstart", ev => {
+    drag = { di, si, name };
+    document.getElementById("trash").classList.add("show");
+    ev.dataTransfer.effectAllowed = "move";
+    try { ev.dataTransfer.setData("text/plain", name); } catch(e){}
+  });
+  c.addEventListener("dragend", ()=>{ drag = null; document.getElementById("trash").classList.remove("show","over"); document.querySelectorAll(".shift.dragover").forEach(el=>el.classList.remove("dragover")); });
+  c.addEventListener("click", ()=>{
+    if(picked && picked.di===di && picked.si===si && picked.name===name){ picked = null; }
+    else { picked = { di, si, name }; }
+    render();
+  });
+  return c;
+}
+function removeName(di, si, name){
+  const arr = state[key(di,si)] || [];
+  state[key(di,si)] = arr.filter(n => n !== name);
+  if(picked && picked.di===di && picked.si===si && picked.name===name) picked = null;
+  save(); render();
+}
+function moveName(fromDi, fromSi, toDi, toSi, name){
+  if(fromDi === toDi && fromSi === toSi) return true;
+  const day = DAYS[toDi], sh = day.shifts[toSi];
+  const target = state[key(toDi,toSi)] || [];
+  if(target.includes(name)) { alert(name + " 已經在這班了"); return false; }
+  if(target.length >= day.cap) { alert("這班已經滿 " + day.cap + " 人了"); return false; }
+  const src = state[key(fromDi,fromSi)] || [];
+  state[key(fromDi,fromSi)] = src.filter(n => n !== name);
+  target.push(name); state[key(toDi,toSi)] = target;
+  save(); return true;
+}
+function render(){
+  const wrap = document.getElementById("days"); wrap.innerHTML = "";
+  DAYS.forEach((day, di)=>{
+    const box = document.createElement("div"); box.className = "day" + (day.closed ? " closed" : "");
+    const h = document.createElement("h2");
+    h.textContent = day.d + "（" + day.w + "）";
+    if(day.closed){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "店休"; h.appendChild(t); }
+    else if(day.tag){ const t = document.createElement("span"); t.className = "tag"; t.textContent = day.tag; h.appendChild(t); }
+    box.appendChild(h);
+    (day.shifts||[]).forEach((sh, si)=>{
+      const row = document.createElement("div"); row.className = "shift";
+      const when = document.createElement("div"); when.className = "when";
+      when.innerHTML = "<b>" + sh.p + "</b>" + sh.t + (sh.fixed ? "" : "<br><span class='cap'>上限 " + day.cap + " 人</span>");
+      row.appendChild(when);
+      const names = document.createElement("div"); names.className = "names";
+      if(sh.fixed){ const n = document.createElement("span"); n.className = "none"; n.textContent = sh.fixed; names.appendChild(n); }
+      else {
+        const arr = state[key(di,si)] || [];
+        arr.forEach(name => names.appendChild(chipEl(day, sh, di, si, name)));
+        if(arr.length < day.cap){
+          const b = document.createElement("button"); b.className = "addbtn"; b.textContent = "＋加入";
+          b.addEventListener("click", ()=> openPicker(di, si));
+          names.appendChild(b);
+        } else { const f = document.createElement("span"); f.className = "full"; f.textContent = "已滿"; names.appendChild(f); }
+        row.addEventListener("dragover", ev => { ev.preventDefault(); row.classList.add("dragover"); });
+        row.addEventListener("dragleave", ()=> row.classList.remove("dragover"));
+        row.addEventListener("drop", ev => {
+          ev.preventDefault(); row.classList.remove("dragover");
+          if(drag && moveName(drag.di, drag.si, di, si, drag.name)) render();
+          drag = null; document.getElementById("trash").classList.remove("show","over");
+        });
+        row.addEventListener("click", ()=>{
+          if(picked && !(picked.di===di && picked.si===si)){
+            if(moveName(picked.di, picked.si, di, si, picked.name)){ picked = null; render(); }
+          }
+        });
+      }
+      row.appendChild(names); box.appendChild(row);
+    });
+    wrap.appendChild(box);
+  });
+  renderTally();
+}
+function renderTally(){
+  const counts = {};
+  Object.values(state).forEach(arr => arr.forEach(n => { if(!LEADS.includes(n)) counts[n] = (counts[n]||0)+1; }));
+  const groups = {};
+  Object.keys(counts).forEach(n => { (groups[counts[n]] = groups[counts[n]]||[]).push(n); });
+  const lines = Object.keys(groups).sort((a,b)=> b-a).map(k => k + " 班：" + groups[k].join("、"));
+  const zero = [];
+  const all = new Set(); DAYS.forEach(d => (d.shifts||[]).forEach(s => (s.pool||[]).forEach(n => all.add(n))));
+  all.forEach(n => { if(!counts[n]) zero.push(n); });
+  if(zero.length) lines.push("0 班：" + zero.join("、"));
+  document.getElementById("tallyBody").innerHTML = lines.join("<br>");
+}
+let pickerTarget = null;
+function openPicker(di, si){
+  pickerTarget = { di, si };
+  const day = DAYS[di], sh = day.shifts[si];
+  document.getElementById("pickerTitle").textContent = day.d + "（" + day.w + "）" + sh.p + "班 " + sh.t;
+  const body = document.getElementById("pickerBody"); body.innerHTML = "";
+  const arr = state[key(di,si)] || [];
+  const mk = (title, list, lead) => {
+    if(!list.length) return;
+    const g = document.createElement("div"); g.className = "group"; g.textContent = title; body.appendChild(g);
+    const opts = document.createElement("div"); opts.className = "opts";
+    list.forEach(n => {
+      const o = document.createElement("button"); o.className = "opt" + (lead ? " lead" : ""); o.textContent = n;
+      o.addEventListener("click", ()=>{
+        const a = state[key(di,si)] || []; a.push(n); state[key(di,si)] = a; save(); closePicker(); render();
+      });
+      opts.appendChild(o);
+    });
+    body.appendChild(opts);
+  };
+  mk("帶班", LEADS.filter(n => !arr.includes(n)), true);
+  mk("這個時段有登記的人", (sh.pool||[]).filter(n => !arr.includes(n)), false);
+  if(!body.children.length){ const e = document.createElement("div"); e.className = "empty"; e.textContent = "沒有其他可以加入的人了"; body.appendChild(e); }
+  document.getElementById("picker").classList.add("open");
+}
+function closePicker(){ document.getElementById("picker").classList.remove("open"); pickerTarget = null; }
+document.getElementById("pickerClose").addEventListener("click", closePicker);
+document.getElementById("picker").addEventListener("click", e => { if(e.target.id === "picker") closePicker(); });
+const trash = document.getElementById("trash");
+trash.addEventListener("dragover", e => { e.preventDefault(); trash.classList.add("over"); });
+trash.addEventListener("dragleave", ()=> trash.classList.remove("over"));
+trash.addEventListener("drop", e => { e.preventDefault(); if(drag) removeName(drag.di, drag.si, drag.name); drag = null; trash.classList.remove("show","over"); });
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  if(confirm("要重設回小希的草稿版嗎？妳在這台裝置上改過的都會不見。")){ state = defaults(); picked = null; save(); render(); }
+});
+render();
+</script>
 </body>
 </html>
