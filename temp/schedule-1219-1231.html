@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>希恩絲學院 試營運排班草稿 12/19–12/31</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f6f1e7; color: #1c2b3a; padding: 20px 14px 40px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  header { background: #061E3A; color: #f3e9d2; border-radius: 14px; padding: 22px 20px 18px; margin-bottom: 14px; border-bottom: 4px solid #c9a86a; }
+  header h1 { font-size: 21px; letter-spacing: 2px; margin-bottom: 6px; }
+  header .sub { font-size: 13px; color: #cbbd93; letter-spacing: 1px; }
+  .draft { display: inline-block; background: #c9a86a; color: #061E3A; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 2px 10px; margin-left: 8px; vertical-align: 2px; }
+  .notes { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.75; margin-bottom: 16px; }
+  .notes b { color: #8a6d2f; }
+  .day { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px 10px; margin-bottom: 12px; }
+  .day.closed { background: #efe9db; color: #8b8378; }
+  .day h2 { font-size: 16.5px; margin-bottom: 10px; letter-spacing: 1px; }
+  .day h2 .tag { font-size: 12px; color: #b08a3e; font-weight: 600; margin-left: 6px; }
+  .shift { display: flex; align-items: baseline; gap: 10px; padding: 6px 0; border-top: 1px dashed #e7ddc6; }
+  .shift:first-of-type { border-top: none; }
+  .shift .when { flex: 0 0 118px; font-size: 13px; color: #6b7684; }
+  .shift .when b { color: #061E3A; font-size: 14px; margin-right: 4px; }
+  .names { font-size: 15px; line-height: 1.9; }
+  .chip { display: inline-block; background: #eef2f7; border: 1px solid #d4dde8; border-radius: 999px; padding: 1px 11px; margin: 0 3px 3px 0; font-size: 14px; }
+  .chip.lead { background: #061E3A; color: #f3e9d2; border-color: #061E3A; }
+  .chip.star { background: #fdf3d7; border-color: #e3cd8d; }
+  .none { color: #a39a86; font-size: 14px; }
+  .tally { background: #fff; border: 1px solid #e3d9c3; border-radius: 12px; padding: 14px 16px; font-size: 13.5px; line-height: 1.9; }
+  .tally h2 { font-size: 15.5px; margin-bottom: 6px; }
+  footer { text-align: center; color: #9a917e; font-size: 12px; margin-top: 18px; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>希恩絲學院・試營運排班<span class="draft">草稿</span></h1>
+    <div class="sub">2026 年 12 月 19 日 – 12 月 31 日</div>
+  </header>
+
+  <div class="notes">
+    <b>排班原則</b>：平日每班上限 2 人、週末 3 人（場地費分潤不稀釋）；以大家都能曝光為主，面試高分者優先跟ここ同班。<br>
+    <b>特別日</b>：12/19 白天教育訓練、19:00 晚開；12/31 19:00 打烊（無晚班）；店休 12/25・26・27・29。
+  </div>
+
+  <div class="day">
+    <h2>12/19（六）<span class="tag">教育訓練・19:00 晚開</span></h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="none">教育訓練</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="none">教育訓練</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">小凜</span><span class="chip">01</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/20（日）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip star">立羽</span><span class="chip">小凜</span><span class="chip">小芷</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip star">立羽</span><span class="chip">小凜</span><span class="chip">小芷</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">塔塔</span><span class="chip">諾</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/21（一）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip star">佩佩</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip star">月瀨</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip star">餘曦</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/22（二）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip lead">ここ</span><span class="chip">やき</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/23（三）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip star">立羽</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小晏</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip">小西</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/24（四）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip star">佩佩</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小右</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip star">月瀨</span></div></div>
+  </div>
+
+  <div class="day closed">
+    <h2>12/25（五）・12/26（六）・12/27（日）<span class="tag">店休</span></h2>
+  </div>
+
+  <div class="day">
+    <h2>12/28（一）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">阿咩</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">鴨梨梨</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip">諾</span></div></div>
+  </div>
+
+  <div class="day closed">
+    <h2>12/29（二）<span class="tag">店休</span></h2>
+  </div>
+
+  <div class="day">
+    <h2>12/30（三）</h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">小右</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">小晏</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="chip">やき</span><span class="chip">奈洛</span></div></div>
+  </div>
+
+  <div class="day">
+    <h2>12/31（四）<span class="tag">19:00 打烊</span></h2>
+    <div class="shift"><div class="when"><b>早</b>13:00–16:00</div><div class="names"><span class="chip">やき</span><span class="chip">愛香</span></div></div>
+    <div class="shift"><div class="when"><b>中</b>16:00–19:00</div><div class="names"><span class="chip">やき</span><span class="chip">凜楓</span></div></div>
+    <div class="shift"><div class="when"><b>晚</b>19:00–22:00</div><div class="names"><span class="none">打烊・無晚班</span></div></div>
+  </div>
+
+  <div class="tally">
+    <h2>每人班數（登記組）</h2>
+    3 班：立羽、小凜<br>
+    2 班：佩佩、月瀨、諾、小右、小晏、愛香、小芷<br>
+    1 班：01、塔塔、餘曦、小西、阿咩、鴨梨梨、凜楓、奈洛<br>
+    mio 這段期間只登記 12/22，該日ここ＋やき已滿，未排入（她 12/14、12/17 已有班）。
+  </div>
+
+  <footer>希恩絲學院 Science Academy ・ 排班草稿（未定案）</footer>
+</div>
+</body>
+</html>
