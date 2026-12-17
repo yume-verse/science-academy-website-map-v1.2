@@ -295,8 +295,8 @@ const shopMembersToNotion = () => shopMembers().slice().sort((a, b) => (a.regist
 
 // ================= 畫面用的資料 → 正式資料庫的列（之後接 Notion 用；測試逐欄檢查） =================
 /** 店鋪・女僕 → Notion 4 個資料庫（照 NotionMapping.exportShop；2026-11-06 接資料庫時用來比對改了什麼） */
-function shopToNotion() {
-  const b = seatBoard(), out = {};
+function shopToNotion(b = seatBoard()) {
+  const out = {};
   const pay = k => k ? PAY[k].label : null;
   const ext = list => list.length ? list.map(e => `${e.minutes} 分鐘${e.price ? ` NT$${e.price}` : ''}（${clockText(e.at)}）`).join('、') : null;
   const kindLabel = k => (SHOP_KINDS.find(x => x[0] === k) || RETIRED_SHOP_KINDS.find(x => x[0] === k) || LEGACY_SHOP_KINDS.find(x => x[0] === k) || GUEST_ADDON_KINDS.find(x => x[0] === k) || [k, k])[1];
@@ -310,7 +310,7 @@ function shopToNotion() {
       '超時秒數': r.overtimeSeconds, '入座帳號': r.openedBy ?? null, '結帳帳號': r.closedBy, '登記已收帳號': r.settledBy || null, '會員編號': r.memberID || null, '載具': r.carrier || null })));
   const line = (a, recordID) => ({ '明細': `${a.maidName}・${a.name}`, '座位紀錄': [recordID], '女僕': [a.maidID], '明細ID': a.id, '女僕ID': a.maidID, '女僕名字': a.maidName,
     '品項': kindLabel(a.kind), '單價': a.unitPrice, '數量': a.quantity, '加購時間': isoTime(a.addedAt) });
-  out['座位加購明細'] = sessions.flatMap(ss => ss.addOns.map(a => line(a, ss.id))).concat(b.history.flatMap(r => r.addOns.map(a => line(a, r.id))));
+  out['座位加購明細'] = sessions.flatMap(ss => ss.addOns.filter(a => !seatShopDetail(a)).map(a => line(a, ss.id))).concat(b.history.flatMap(r => r.addOns.filter(a => !seatShopDetail(a)).map(a => line(a, r.id))));
   return out;
 }
 /** Notion 4 個資料庫 → 店鋪・女僕（接資料庫用；照 NotionMapping.shopBoard） */
@@ -346,6 +346,13 @@ function shopFromNotion(T) {
   const lines = new Map();
   for (const r of T('座位加購明細')) {
     const rec = (r['座位紀錄'] || [])[0]; if (!rec) continue;
+    const shop = seatShopDetail({ id: r['明細ID'] });
+    if (shop) {
+      const a = { id: r['明細ID'] || r._id, itemID: r['明細ID'] || r._id, kind: r['加購類別'] === 'interact' ? 'shopInteract' : 'shopItem', maidID: r['女僕ID'],
+        maidName: r['女僕名字'] || '', name: r['品項'], unitPrice: r['單價'] ?? 0, quantity: r['數量'] ?? 0, addedAt: parseTime(r['加購時間']) ?? 0, shopCancelable: r['可取消'] === true };
+      if (!lines.has(rec)) lines.set(rec, []); lines.get(rec).push(a);
+      continue;
+    }
     let kind = kindOf(r['品項']), name = r['品項'], maidName = r['女僕名字'] || '';
     if (!kind) {
       // 品項認不出的列：只有餐費列（明細標題「線上點餐・…」）放行，其餘照舊略過
@@ -1253,6 +1260,9 @@ function restoreSeatChekiCatalog(board) {
     }
   }
 }
+const MAX_CHEKI_QTY = 10;
+const seatPrintCheki = item => item?.kind === 'polaroidSolo' || item?.kind === 'polaroidDuo';
+const seatAddOnMax = item => seatPrintCheki(item) ? MAX_CHEKI_QTY : 99;
 // 舊品項：只供舊紀錄解析／寫回，不進店家目錄（2026-12-05 目錄改版後）
 const LEGACY_SHOP_KINDS = [['performance', '表演'], ['deluxePhotoSet', '豪華照片組']];
 /** 2026-12-05 獨照／合照改版前的拍立得品項：只供舊紀錄解析（kindLabel／kindOf），不進名冊合成（合成照固定價會誤建） */
@@ -1384,7 +1394,7 @@ function shopSummary(day) {
   // 線上服務（付費訊息＋線上拍立得）與書信、道具核銷都不在座位加購裡，由 dayExtrasOf(day) 彙總後在畫面併入。
   // 座位加購「拍立得（數位）」是現場品項、不是線上拍立得（線上拍立得是獨立品項、尚未上架），算基礎加購。
   const PERSONAL_ADDON_NAMES = [];
-  let seatFees = 0, basicAddOns = 0, personalAddOns = 0, items = 0;
+  let seatFees = 0, basicAddOns = 0, personalAddOns = 0, itemAddOns = 0, items = 0;
   const countAddOn = a => {
     // 餐費（/delivery 入帳）不是任何女僕的業績：只進當日加購總額與件數，不列女僕業績列
     if (a.kind === 'meal') { items += a.quantity; basicAddOns += a.unitPrice * a.quantity; return; }
@@ -1392,7 +1402,10 @@ function shopSummary(day) {
     const r = rows.get(a.maidID) || { maidID: a.maidID, name: m?.name || a.maidName, colorHex: m?.colorHex || '9A918A', q: {}, amount: 0 };
     r.q[a.kind] = (r.q[a.kind] || 0) + a.quantity; r.amount += a.unitPrice * a.quantity; rows.set(a.maidID, r);
     items += a.quantity;
-    if (PERSONAL_ADDON_NAMES.includes(a.name)) personalAddOns += a.unitPrice * a.quantity; else basicAddOns += a.unitPrice * a.quantity;
+    // 商店品項依 kind 分列（2026-12-17 商店合併，照審過版語意）：道具加購→itemAddOns、專屬互動→personalAddOns，都不進基礎加購
+    if (a.kind === 'shopItem') itemAddOns += a.unitPrice * a.quantity;
+    else if (a.kind === 'shopInteract') personalAddOns += a.unitPrice * a.quantity;
+    else if (PERSONAL_ADDON_NAMES.includes(a.name)) personalAddOns += a.unitPrice * a.quantity; else basicAddOns += a.unitPrice * a.quantity;
   };
   const countSeat = (startedAt, openFee, extensions, addOns, fallbackDay) => {
     if (dayKey(new Date(startedAt)) === day) seatFees += openFee || 0;
@@ -1404,12 +1417,12 @@ function shopSummary(day) {
   };
   for (const ss of Object.values(b.sessions)) countSeat(ss.startedAt, ss.openFee, ss.extensions, ss.addOns, dayKey(new Date(ss.startedAt)));
   for (const r of b.history) countSeat(r.startedAt, r.openFee, r.extensions, r.addOns, scDay(r));
-  const total = seatFees + basicAddOns + personalAddOns;
+  const total = seatFees + basicAddOns + personalAddOns + itemAddOns;
   const receivable = list.filter(r => r.payment === 'credit').reduce((n, r) => n + r.total, 0);
   const payments = SEAT_PAY.map(k => { const hit = list.filter(r => r.payment === k); return hit.length ? { payment: k, count: hit.length, amount: hit.reduce((n, r) => n + r.total, 0) } : null; }).filter(Boolean);
   // 已收款照方式拆（固定四列）：結帳方式是四種的照方式算全額；賒帳後來收到的照實際收到方式算（歸結帳日）；自助買單（儲值餘額等）不進四列
   const received = ['cash', 'transfer', 'linePay', 'jkoPay'].map(k => { const hit = list.filter(r => r.payment === k || (r.payment === 'credit' && r.settledPayment === k)); return { payment: k, count: hit.length, amount: hit.reduce((n, r) => n + r.total, 0) }; });
-  return { day, list, total, seatFees, addOnTotal: basicAddOns + personalAddOns, basicAddOns, personalAddOns, received, paid: list.reduce((n, r) => n + r.total, 0) - receivable, receivable, items, maids: [...rows.values()].filter(Boolean).sort((a, b) => b.amount - a.amount), payments };
+  return { day, list, total, seatFees, addOnTotal: basicAddOns + personalAddOns + itemAddOns, basicAddOns, personalAddOns, itemAddOns, received, paid: list.reduce((n, r) => n + r.total, 0) - receivable, receivable, items, maids: [...rows.values()].filter(Boolean).sort((a, b) => b.amount - a.amount), payments };
 }
 const shopCashBox = day => (seatBoard().cashBoxes ||= {})[day] || { day, opening: null, actual: null };
 // 營業分類（與後端 link.ts 的 INCOME_CATEGORY_OF 同一份規則）：信紙・告白信紙→道具核銷；付費訊息・線上拍立得→線上服務；專屬互動→個人互動；其餘→現場
@@ -1512,7 +1525,7 @@ function maidUpdate(id, name, colorHex, prices, active, user) {
   }
   return m;
 }
-function seatCheckout(id, payment, user, debtor = '', now = nowMs(), member = '', carrier = '') {
+function seatCheckout(id, payment, user, debtor = '', now = nowMs(), member = '', carrier = '', draft = false) {
   seatCheck(id, user);
   const ss = seatSession(id); if (!ss) fail('這個座位目前是空位。');
   if (addonNeedsRefresh(ss.id)) fail('這桌的取消登記還在核對中，請更新座位圖後再結帳。');
@@ -1524,6 +1537,7 @@ function seatCheckout(id, payment, user, debtor = '', now = nowMs(), member = ''
   if (total > 0) { if (!payment) fail('請選收款方式。'); if (!SEAT_PAY.includes(payment)) fail('找不到這個收款方式。'); if (payment === 'credit' && !name) fail('賒帳要填名字或聯絡方式。'); }
   // 結帳沿用入座編號：Notion「座位紀錄」一次入座一筆（2026-11-05）
   const rec = { id: ss.id, seatID: id, startedAt: ss.startedAt, endsAt: ss.endsAt, closedAt: now, openFee: ss.openFee ?? 0, extensions: ss.extensions, addOns: ss.addOns, seatFee: seatFee(ss), total, openedBy: ss.openedBy ?? null, payment: total > 0 ? payment : null, debtor: total > 0 && payment === 'credit' ? name : null, overtimeSeconds: Math.max(0, Math.round((now - ss.endsAt) / 1000)), closedBy: user.id, memberID, carrier: total > 0 && carrierCode ? carrierCode : null };
+  if (draft) return rec;
   seatBoard().history.push(rec); delete seatBoard().sessions[id];
   (seatBoard().leaving ||= {})[id] = rec; // 結帳後人還在店裡：座位圖先留著，拖到門口離店才清除（2026-12-04）
   // 女僕端（2026-11-12）：300 方案、有指名、有帶會員 → 女僕端跳出給分（方案、指名之後由客人 App 帶過來）
@@ -1733,7 +1747,7 @@ function sectionsFor() {
   switch (role()) {
     case 'company': return ['home', 'cosers', 'records', 'costumes', 'memberSpend', 'coserStats', 'claims', 'more']; // 2026-12-07：更多加 Coser 業績排名
     case 'maidManager': return ['home', 'schedule', 'maids', 'maidStats', 'redeem', 'guestBookings', 'more'];
-    case 'shopManager': return ['seats', 'shopMembers', 'schedule', 'redeem', 'guestBookings', 'qrTopup', 'reconcile', 'more']; // 2026-12-05 22:39：會員管理與收銀對帳再對調（換回來）；2026-12-10 加櫃檯 QR 儲值
+    case 'shopManager': return ['seats', ...(storageAllowed() ? ['shopStorage'] : []), 'shopMembers', 'schedule', 'redeem', 'guestBookings', 'qrTopup', 'reconcile', 'more']; // 2026-12-05 22:39：會員管理與收銀對帳再對調（換回來）；2026-12-10 加櫃檯 QR 儲值
     default: return isMaidUser() ? MAID_LAYOUT : ['home', 'checkout', 'inventory', 'bookings', 'mySales', 'reconcile', ...(memberCardOn() ? ['members'] : []), 'claims', 'more'];
   }
 }
@@ -1751,13 +1765,14 @@ function tabsFor() {
 // 2026-12-09（Yume 新授權）：女僕個人版面加「座位圖」頁（seats）——跟店家同一份座位資料，可開桌、看座位資訊，不含打卡與店家管理操作
 const MAID_LAYOUT = ['mHome', 'seats', 'mCommission', 'mServices', 'mSched', 'mGuests', 'mMsg', 'reconcile', 'mMe', 'redeem', 'more'];
 const moreSectionsFor = () => sectionsFor().filter(s => !tabsFor().includes(s) && s !== 'more' && (s !== 'claims' || claimsEntryVisible()));
-const SEC_ICON = { qrTopup: 'qr-code', claims: 'banknote', coserStats: 'chart-column', maidStats: 'chart-column', redeem: 'qr-code', guestBookings: 'calendar-clock', mHome: 'clipboard-list', mCommission: 'coins', mServices: 'sparkles', mSched: 'calendar', mGuests: 'circle-user-round', mMsg: 'mail', mMe: 'user-round', memberSpend: 'heart', shopMembers: 'heart', schedule: 'calendar', maids: 'circle-user-round', seats: 'armchair', cosers: 'id-card', home: 'house', costumes: 'shirt', records: 'clipboard-list', checkout: 'shopping-bag', mySales: 'chart-column', inventory: 'package', reconcile: 'badge-check', members: 'heart', bookings: 'calendar-clock', more: 'circle-ellipsis' };
-const SEC_GROUP = { qrTopup: '店鋪', claims: 'Coser', coserStats: 'Coser', maidStats: '女僕', redeem: '店鋪', guestBookings: '店鋪', mHome: '女僕', mCommission: '女僕', mServices: '女僕', mSched: '女僕', mGuests: '女僕', mMsg: '女僕', mMe: '女僕', memberSpend: 'Coser', shopMembers: '店鋪', schedule: '女僕', maids: '女僕', seats: '店鋪', cosers: 'Coser', home: '帳務', checkout: '帳務', reconcile: '帳務', mySales: '帳務', costumes: '服裝與場地', records: '服裝與場地', bookings: '預約', inventory: '商品與會員', members: '商品與會員', more: '帳號' };
+const SEC_ICON = { shopStorage: 'package', qrTopup: 'qr-code', claims: 'banknote', coserStats: 'chart-column', maidStats: 'chart-column', redeem: 'qr-code', guestBookings: 'calendar-clock', mHome: 'clipboard-list', mCommission: 'coins', mServices: 'sparkles', mSched: 'calendar', mGuests: 'circle-user-round', mMsg: 'mail', mMe: 'user-round', memberSpend: 'heart', shopMembers: 'heart', schedule: 'calendar', maids: 'circle-user-round', seats: 'armchair', cosers: 'id-card', home: 'house', costumes: 'shirt', records: 'clipboard-list', checkout: 'shopping-bag', mySales: 'chart-column', inventory: 'package', reconcile: 'badge-check', members: 'heart', bookings: 'calendar-clock', more: 'circle-ellipsis' };
+const SEC_GROUP = { shopStorage: '店鋪', qrTopup: '店鋪', claims: 'Coser', coserStats: 'Coser', maidStats: '女僕', redeem: '店鋪', guestBookings: '店鋪', mHome: '女僕', mCommission: '女僕', mServices: '女僕', mSched: '女僕', mGuests: '女僕', mMsg: '女僕', mMe: '女僕', memberSpend: 'Coser', shopMembers: '店鋪', schedule: '女僕', maids: '女僕', seats: '店鋪', cosers: 'Coser', home: '帳務', checkout: '帳務', reconcile: '帳務', mySales: '帳務', costumes: '服裝與場地', records: '服裝與場地', bookings: '預約', inventory: '商品與會員', members: '商品與會員', more: '帳號' };
 function secTitle(s) {
   const c = role() === 'coser';
   if (role() === 'maidManager' && s === 'home') return '營業額';
   if (s === 'maids') return '女僕名冊';
   if (s === 'schedule') return '女僕班表';
+  if (s === 'shopStorage') return '店內寄存';
   if (s === 'shopMembers') return '會員管理';
   if (s === 'qrTopup') return '儲值';
   if (s === 'memberSpend') return '會員消費';
@@ -2163,6 +2178,7 @@ function sectionView(s) {
     case 'maids': return viewMaidRoster();
     case 'schedule': return viewSchedule();
     case 'seats': return isMaidUser() ? viewMaidSeats() : viewSeats();
+    case 'shopStorage': return viewStorage();
     case 'shopMembers': return viewShopMembers();
     case 'qrTopup': return viewQrTopup();
     case 'redeem': return viewRedeem();
@@ -2725,7 +2741,7 @@ function doRedeemCode(code, maidId) {
   const r = U.redeem; if (!r || r.busy) return;
   r.busy = true; r.last = null;
   liveFetch('/link/shop/redeem', maidId ? { code, maidId } : { code })
-    .then(x => { r.last = x; r.code = ''; if (x.result === 'redeemed') { show('success', `已兌換 ${x.name}`); delete dayExtrasCache[today()]; liveDayExtras(today()); if (r.list) { r.list = null; liveRedeemList(); } } })
+    .then(x => { r.last = x; r.code = ''; if (x.result === 'redeemed') { show('success', x.message || `已兌換 ${x.name}`); delete dayExtrasCache[today()]; liveDayExtras(today()); if (r.list) { r.list = null; liveRedeemList(); } } })
     .catch(e => { r.last = { result: 'notFound', message: e.status === 404 ? '找不到這個兌換碼' : liveMessage(e) }; })
     .finally(() => { r.busy = false; render(); });
 }
@@ -2735,7 +2751,7 @@ function doRedeemItem(itemId, maidId) {
   r.redeemingID = itemId; render();
   liveFetch('/link/shop/redeem-item', maidId ? { itemId, maidId } : { itemId })
     .then(x => {
-      if (x.result === 'redeemed') { show('success', `已核銷 ${x.name || item?.name || '道具'}`); delete dayExtrasCache[today()]; liveDayExtras(today()); }
+      if (x.result === 'redeemed') { show('success', x.message || `已核銷 ${x.name || item?.name || '道具'}`); delete dayExtrasCache[today()]; liveDayExtras(today()); }
       else if (x.result === 'alreadyRedeemed') show('info', '這件道具已經核銷過了');
       else show('failure', '找不到這件待核銷道具');
       r.list = null; liveRedeemList();
@@ -3129,7 +3145,7 @@ function seatLedgerDetailHTML() {
 function viewMaidHome() {
   const day = selDay(), s = shopSummary(day), ex = dayExtrasOf(day);
   // 道具核銷＝書信＋客人道具核銷（核銷時才計入）；線上服務＝付費訊息（線上拍立得尚未上架，上架後同列；座位加購「拍立得（數位）」是現場品項、算基礎加購）
-  const redemptionTotal = ex.letters.amount + ex.itemRedemptions.amount, onlineTotal = ex.paidMessages.amount;
+  const redemptionTotal = s.itemAddOns + ex.letters.amount + ex.itemRedemptions.amount, onlineTotal = ex.paidMessages.amount;
   let html = dayPicker('', false);
   html += card(`<span class="sub heavy soft">${isToday() ? '今天營業額' : '當天營業額'}</span><b class="num" id="maid-home-total" style="font-size:40px;font-weight:900;color:var(--pink-deep)">${money(s.total)}</b><span class="sub bold soft">座位結帳 ${s.list.length} 筆・加購 ${s.items} 件</span>${info('座位費', money(s.seatFees))}${info('基礎加購', money(s.basicAddOns))}${info('個人互動', money(s.personalAddOns))}<span id="maid-home-online">${info('線上服務', money(onlineTotal))}</span><span id="maid-home-redemption">${info('道具核銷', money(redemptionTotal))}</span>${ex.itemRedemptions.unpricedCount ? `<span class="cap soft">道具核銷另有 ${ex.itemRedemptions.unpricedCount} 件沒有定價，只計件數、未計金額</span>` : ''}${HR}<div class="row" id="maid-home-paid"><b class="sub grow">已收款</b><b class="sub num">${money(s.paid)}</b></div>${s.received.map(x => info(PAY[x.payment].label, money(x.amount))).join('')}`);
   html += card(stitle(isToday() ? '各女僕今天業績' : '各女僕當天業績', s.maids.length) + (s.maids.length ? joinRows(s.maids, r => `<button class="row" id="maid-row-${esc(r.maidID)}" style="width:100%;min-height:52px;text-align:left"${act('statsOpenDay', r.maidID)}><i class="dot" style="background:#${r.colorHex}"></i><div class="grow stack" style="gap:2px"><span class="row g8"><b>${esc(r.name)}</b>${creditPill(maidCoserOf(r.maidID))}</span><span class="cap soft">${SHOP_KINDS.map(([k, l]) => `${l} ${r.q[k] || 0}`).join('・')}</span></div><b class="num">${money(r.amount)}</b>${icon('chevron-right', 16, 3)}</button>`) : empty('user-round', '這天還沒有加購')));
@@ -3773,7 +3789,7 @@ const isoMs = v => (v ? Date.parse(v) : null);
 const isMaidUser = () => LIVE ? U.user?.role === 'coser' && U.user.maidAccount === true : !!maidOf(U.user);
 const msVisit = id => LIVE ? (LMx()?.pending || []).map(liveVisit).find(v => v.id === id) || null : MS().visits.find(x => x.id === id) || null;
 const liveVisit = v => ({ id: v.seatRecordID, memberID: v.memberCode, maidID: myMaid()?.id, day: v.day, plan: '300', total: v.total, seatFee: v.seatFee, closedAt: isoMs(v.closedAt) });
-const liveLetter = l => ({ id: l.letterID, memberID: l.memberCode, maidID: myMaid()?.id, kind: l.kind, at: isoMs(l.at), status: l.status, repliedAt: isoMs(l.repliedAt), stamp: l.stamp });
+const liveLetter = l => ({ id: l.letterID, storageNumber: l.storageNumber, memberID: l.memberCode, name: l.name, maidID: myMaid()?.id, kind: l.kind, at: isoMs(l.at), status: l.status, repliedAt: isoMs(l.repliedAt), stamp: l.stamp });
 const liveMsg = x => ({ id: x.messageID, memberID: x.memberCode, maidID: myMaid()?.id, text: x.text, at: isoMs(x.at), read: x.read, reply: x.reply, repliedAt: isoMs(x.repliedAt), media: x.media || null, replyMedia: x.replyMedia || null });
 const msLetter = id => LIVE ? (LMx()?.letters || []).map(liveLetter).find(l => l.id === id) || null : MS().letters.find(x => x.id === id) || null;
 const msMsg = id => LIVE ? (LMx()?.messages || []).map(liveMsg).find(x => x.id === id) || null : MS().messages.find(x => x.id === id) || null;
@@ -3938,8 +3954,8 @@ function setInteractMenu(itemID, on, user) {
   const i = cur.indexOf(name); if (on && i < 0) cur.push(name); if (!on && i >= 0) cur.splice(i, 1);
   return !!on;
 }
-const myLetters = maidID => (LIVE ? (LMx()?.letters || []).map(liveLetter) : MS().letters).filter(l => l.maidID === maidID).sort((a, b) => (a.status === b.status ? b.at - a.at : a.status === '待回信' ? -1 : 1));
-const pendingLetters = maidID => (LIVE ? (LMx()?.letters || []).map(liveLetter) : MS().letters).filter(l => l.maidID === maidID && l.status === '待回信');
+const myLetters = maidID => (LIVE ? (LMx()?.letters || []).map(liveLetter) : MS().letters).filter(l => l.maidID === maidID).sort((a, b) => b.at - a.at);
+const pendingLetters = maidID => (LIVE ? (LMx()?.letters || []).map(liveLetter) : MS().letters).filter(l => l.maidID === maidID && ['待寫信', '待回信'].includes(l.status));
 const myMessages = maidID => (LIVE ? (LMx()?.messages || []).map(liveMsg) : MS().messages).filter(x => x.maidID === maidID).sort((a, b) => b.at - a.at);
 /** 回信印章：照這位來賓現在的好感（10 分一個章，0–9 是「初見章」） */
 const stampFor = score => Math.floor(Math.min(score, 100) / 10) * 10;
@@ -3995,7 +4011,7 @@ const monthOf = ms => dayKey(new Date(ms)).slice(0, 7);
  *  品項名含「拍立得」（「線上拍立得」除外）＝拍立得；畫盤（舊名送餐儀式）、施魔法、表演照品項名；其他品項不是基礎加購，回 null。
  *  只有品項代號、沒有品項名的舊紀錄，先用代號查回品項名。 */
 const addOnLabelOf = a => a.name || ([...SHOP_KINDS, ...RETIRED_SHOP_KINDS, ...LEGACY_SHOP_KINDS, ...GUEST_ADDON_KINDS].find(x => x[0] === a.kind) || [null, ''])[1];
-const baseAddonKindOf = a => { const n = String(addOnLabelOf(a) || ''); return n.includes('拍立得') && n !== '線上拍立得' ? '拍立得' : n === '送餐儀式' ? '畫盤' : ['畫盤', '施魔法', '表演'].includes(n) ? n : null; };
+const baseAddonKindOf = a => { if (seatShopDetail(a)) return null; const n = String(addOnLabelOf(a) || ''); return n.includes('拍立得') && n !== '線上拍立得' ? '拍立得' : n === '送餐儀式' ? '畫盤' : ['畫盤', '施魔法', '表演'].includes(n) ? n : null; };
 /** 本月分潤明細（本機測試版：照來店、書信、付費訊息、座位加購的基礎加購算；接後端時用後端算好的） */
 function maidIncome(maidID, mk = today().slice(0, 7)) {
   const lines = [];
@@ -4170,8 +4186,10 @@ function viewMsHome() {
     const lbl = `${esc(x.label)}${x.qty > 1 ? ` ×${x.qty}` : ''}`, sub = `${esc(x.name)}${contactBadge(x.memberCode)}${x.seat ? `・座位 ${esc(x.seat)}` : ''}・${esc(timeText(Date.parse(x.checkedOutAt) || now))} 結帳`;
     return `<button class="row" style="width:100%;min-height:48px" id="todo-unf-${esc(x.id)}"${addonDoneAction(x, 'maidUnfinishedDone', x.kind, x.id)}><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lbl}</b><span class="cap soft">${sub}</span></span><span class="cbtn">完成</span></button>`;
   }));
+  const replies = lets.filter(l => l.status === '待回信');
   html += todoCard('todo-letters-card', '書信', 'mail', [
-    ...(lets.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-letters"${act('jump', 'mMsg')}><span style="color:var(--pink-deep)">${icon('mail', 18)}</span><b class="grow" style="text-align:left">待回信 ${lets.length} 封（書信一定要回）</b>${icon('chevron-right', 16, 3)}</button>`] : []),
+    ...lets.filter(l => l.status === '待寫信').map(l => `<button class="row g8" style="width:100%;min-height:52px;text-align:left"${act('openMaidLetter', l.id)}><span style="color:var(--pink-deep)">${icon('mail', 20)}</span><span class="stack grow" style="gap:2px;min-width:0"><b>待寫信・${esc(l.name || guestName(l.memberID))}</b><span class="cap num soft">會員 ${esc(l.memberID)}</span></span>${icon('chevron-right', 16, 3)}</button>`),
+    ...(replies.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-letters"${act('jump', 'mMsg')}><span style="color:var(--pink-deep)">${icon('mail', 18)}</span><b class="grow" style="text-align:left">待回信 ${replies.length} 封（書信一定要回）</b>${icon('chevron-right', 16, 3)}</button>`] : []),
     ...(unread.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-messages"${act('maidMsgTabJump')}><span style="color:var(--ink-soft)">${icon('message-square-text', 18)}</span><b class="grow" style="text-align:left">付費訊息未讀 ${unread.length} 則（可以不回）</b>${icon('chevron-right', 16, 3)}</button>`] : [])
   ]);
   if (!maidLoading && !todos.seats.length && !todos.services.length && !todos.unfinished?.length && !lets.length && !unread.length) html += card(`<div class="row g8" id="todo-empty">${icon('circle-check', 18)}<span class="sub soft">目前沒有待辦</span></div>`);
@@ -4216,7 +4234,7 @@ function viewMsCommission() {
       + HR + row('comm-cheki', '基本拍立得', `${g('拍立得').qty} 張${pct(g('拍立得'))}`, g('拍立得').share)
       + special.map(x => HR + row(`comm-${esc(x.kind)}`, x.title, `${x.qty} 件${pct(x)}`, x.share)).join(''), 'p12');
   }
-  html += `<div class="cap soft">金額照後端／店內紀錄的分潤口徑（入場費 50%；拍立得、畫盤、施魔法、表演等基礎加購 50%；信紙、道具核銷、付費訊息、專屬互動 80%），點任一項看每一筆細項。</div>`;
+  html += `<div class="cap soft">金額照後端／店內紀錄的分潤口徑（入場費 50%；拍立得、畫盤、施魔法、表演等基礎加購 50%；信紙、道具核銷、付費訊息、專屬互動 80%），一般信紙付款就計入業績，寄存和領取不再計一次。點任一項看每一筆細項。</div>`;
   return { title: '抽成', html, cls: 'narrowcol' };
 }
 
@@ -4351,14 +4369,18 @@ function viewMsInteractSettings(asSection = false) {
 /** M06 訊息與書信 */
 function viewMsMessages() {
   const m = myMaid(), tab = U.maidMsgTab || 'letters', letters = myLetters(m.id), msgs = myMessages(m.id);
-  const unread = msgs.filter(x => !x.read).length, pend = letters.filter(l => l.status === '待回信');
-  let html = `<div class="seg" role="tablist"><button class="${tab === 'messages' ? 'on' : ''}" id="mm-tab-messages"${act('maidMsgTab', 'messages')}>訊息${unread ? `<span class="n">${unread}</span>` : ''}</button><button class="${tab === 'letters' ? 'on' : ''}" id="mm-tab-letters"${act('maidMsgTab', 'letters')}>書信${pend.length ? `<span class="n">${pend.length}</span>` : ''}</button></div>`;
+  const unread = msgs.filter(x => !x.read).length, pend = letters.filter(l => l.status === '待回信'), waiting = pend.length + letters.filter(l => l.status === '待寫信').length;
+  let html = `<div class="seg" role="tablist"><button class="${tab === 'messages' ? 'on' : ''}" id="mm-tab-messages"${act('maidMsgTab', 'messages')}>訊息${unread ? `<span class="n">${unread}</span>` : ''}</button><button class="${tab === 'letters' ? 'on' : ''}" id="mm-tab-letters"${act('maidMsgTab', 'letters')}>書信${waiting ? `<span class="n">${waiting}</span>` : ''}</button></div>`;
   if (tab === 'letters') {
     const row = l => `<button class="row" style="width:100%;min-height:60px;text-align:left" id="letter-${esc(l.id)}"${act('openMaidLetter', l.id)}><span style="color:var(--pink)">${icon('mail', 22)}</span><span class="grow stack" style="gap:2px"><b><span class="gname"${act('openGuestInfo', l.memberID)}>${esc(guestName(l.memberID))}</span></b><span class="row g8"><span class="pill" style="background:${l.kind === '告白信紙' ? 'var(--pink-pale)' : 'var(--green-pale)'};color:${l.kind === '告白信紙' ? 'var(--pink-deep)' : 'var(--green-deep)'}">${esc(l.kind)}</span></span></span><span class="stack" style="gap:3px;align-items:flex-end"><span class="cap soft">收到 ${esc(timeText(l.at).split(' ')[0])}</span>${l.status === '待回信' ? '<span class="pill" style="background:var(--danger-pale, #FDE4E4);color:var(--danger, #C62828)">必回</span>' : `<span class="pill" style="background:var(--gray-pale);color:var(--ink-soft)">已回・${esc(stampText(l.stamp))}</span>`}</span></button>`;
-    html += card(stitle('待回信', pend.length) + (pend.length ? pend.map(row).join(HR) : empty('mail', '沒有待回的信')));
+    for (const status of ['待寫信', '已寫好', '寄存中', '已交信']) {
+      const group = letters.filter(l => l.status === status);
+      if (group.length) html += card(stitle(status, group.length) + group.map(l => `<button class="row g8" style="width:100%;min-height:56px;text-align:left" id="letter-${esc(l.id)}"${act('openMaidLetter', l.id)}><span style="color:var(--pink-deep)">${icon('mail', 20)}</span><span class="grow stack" style="gap:2px"><b>${esc(l.name || guestName(l.memberID))}</b><span class="cap soft num">會員 ${esc(l.memberID)}</span></span><span class="cap soft">${esc(timeText(l.at).split(' ')[0])}</span>${icon('chevron-right', 16, 3)}</button>`).join(HR));
+    }
+    if (pend.length || !letters.length) html += card(stitle('待回信', pend.length) + (pend.length ? pend.map(row).join(HR) : empty('mail', '沒有待回的信')));
     const done = letters.filter(l => l.status === '已回信');
     if (done.length) html += card(stitle('已回信', done.length) + done.map(row).join(HR));
-    html += `<div class="cap soft">信紙、告白信紙必回：手寫回信並蓋上對應的印章。</div>`;
+    html += `<div class="cap soft">一般信紙寫完後請標記「已寫好」，下次上班把信帶來交給店員寄存。告白信紙照原流程手寫回信並蓋章。</div>`;
   } else {
     html += card(stitle('付費訊息', msgs.length) + (msgs.length ? msgs.map(x => `<button class="row" style="width:100%;min-height:60px;text-align:left;align-items:flex-start" id="msg-${esc(x.id)}"${act('openMaidMsg', x.id)}><span style="color:var(--pink)">${icon('message-square-text', 22)}</span><span class="grow stack" style="gap:3px"><span class="row g8"><b><span class="gname"${act('openGuestInfo', x.memberID)}>${esc(guestName(x.memberID))}</span></b>${x.read ? '' : '<i class="unread-dot"></i>'}${liveG(x.memberID)?.muted ? '<span class="pill" style="background:var(--gray-pale);color:var(--ink-soft)">靜音中</span>' : ''}</span><span class="sub">${esc(x.text)}</span>${x.reply ? `<span class="cap soft">你回：${esc(x.reply)}</span>` : ''}${x.replyMedia ? `<span class="cap soft">（附${x.replyMedia.kind === 'audio' ? '語音' : '照片'}）</span>` : ''}</span>${x.media?.kind === 'image' ? `<img src="${esc(x.media.url)}" alt="訊息附圖" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none">` : ''}<span class="cap soft">${esc(timeText(x.at))}</span></button>`).join(HR) : empty('message-square-text', '還沒有訊息')));
     html += `<div class="cap soft">付費訊息可以不回。</div>`;
@@ -4372,6 +4394,538 @@ function viewMsMessages() {
 // 而且鏡像回覆時沒有帶「這是拍立得交付」的欄位，所以用鏡像的女僕只能傳照片、核銷不了。
 // 現在交付是獨立的動作（後端 POST /link/maid/cheki-deliver）：女僕主動傳、一張拍立得一則訊息、交付成立就核銷這一張。
 // 入口兩個：待辦「互動」區的線上拍立得列、訊息頁下面的「線上拍立得」區。只有接後端才有（測試資料沒有線上拍立得）。
+// LINE 已付款的拍立得逐張處理。沒有後端授權的列不可回退到核銷或舊版交付。
+const isLineChekiTodo = s => !isPrintTodo(s) && s.kind === 'item' && (s.linePhoto || (s.label === ONLINE_CHEKI_LABEL && s.id?.includes('-ls:')));
+const photoShop = () => role() === 'shopManager' && U.user.id === 'yume.shop';
+const validChekiOrdinal = p => Number.isInteger(p?.total) && Number.isInteger(p.serial) &&
+  p.total <= MAX_CHEKI_QTY && p.serial >= 1 && p.serial <= p.total;
+function photoAllowed(s) {
+  if (!LIVE?.token || LIVE.mustChange || !validChekiOrdinal(s?.linePhoto) || !isLineChekiTodo(s)) return false;
+  if (photoShop()) return true;
+  return isMaidUser() && myMaid().id === s.assignedMaidID && LMx()?.maid?.maidID === s.assignedMaidID;
+}
+function photoTodo(id, revision) {
+  const rows = photoShop() ? SHOP_TODOS.data?.groups.flatMap(g => g.services) : LMx()?.todos?.services;
+  const s = rows?.find(x => x.id === id);
+  return photoAllowed(s) && s.linePhoto.revision === revision ? s : null;
+}
+const photoBusy = new Map();
+const photoOrdinal = p => `第 ${p.serial}／${p.total} 張`;
+const photoExpired = p => p.state === 'uploaded' && p.expiresAt != null && p.expiresAt <= Date.now();
+let photoEpoch = 0, photoPreview = null;
+function photoTodoHTML(s, label) {
+  const p = photoAllowed(s) ? s.linePhoto : null;
+  const busy = photoBusy.get(s.id);
+  const action = (a, text, ghost = false) => `<button class="cbtn${ghost ? ' ghost' : ''}"${act(a, s.id, p.revision)}>${text}</button>`;
+  let status = '', controls = '';
+  if (p) {
+    if (busy?.user === U.user) status = busy.text;
+    else if (p.state === 'review') status = `交付待查・${p.reason || '請店家確認'}`;
+    else if (p.state === 'sending') status = '正在送出，請稍候…';
+    else if (p.state === 'sent') status = '已送出';
+    else if (p.state === 'empty' || photoExpired(p)) {
+      if (photoExpired(p)) status = '照片已過期，請重新上傳。';
+      controls = action('photoPick', '上傳照片');
+    } else if (p.state === 'uploaded') {
+      status = '已成功上傳！';
+      controls = action('photoView', '檢視照片', true) + action('photoSend', '確認送出');
+    }
+  }
+  const who = [s.name, s.assignedMaidName && `指名 ${s.assignedMaidName}`, timeText(Date.parse(s.at) || nowMs())].filter(Boolean).join('・');
+  return `<div id="todo-svc-${esc(s.id)}" class="stack g8" style="min-width:0;text-align:left;overflow-wrap:anywhere">
+    <div class="row g8"><span style="color:var(--pink-deep)">${icon('camera', 18)}</span><b class="grow">${label}</b>${p ? `<b style="color:var(--pink-deep)">${esc(photoOrdinal(p))}</b>` : ''}</div>
+    <div class="sub">${esc(who)}</div>
+    ${status ? `<div role="status" class="sub bold" style="color:${p.state === 'review' ? 'var(--danger)' : 'var(--green-deep)'}">${esc(status)}</div>` : ''}
+    ${controls ? `<div class="row g8" style="flex-wrap:wrap">${controls}</div>` : ''}
+    ${p?.state === 'uploaded' && controls ? '<span class="cap soft">確認後，小希會用 LINE 官方帳號傳給這位客人。</span>' : ''}
+  </div>`;
+}
+
+// 預覽只用授權 GET 的 Blob。換帳號、關閉、換圖、過期及離開頁面都撤銷，不放進可保存的 U.sheet。
+function clearPhotoPreview() {
+  if (!photoPreview) return;
+  URL.revokeObjectURL(photoPreview.url);
+  clearTimeout(photoPreview.timer);
+  photoPreview = null;
+  if (U.sheet?.type === 'linePhoto') U.sheet = null;
+}
+window.addEventListener('pagehide', () => {
+  if (photoPreview) { clearPhotoPreview(); render(); }
+});
+function checkPhotoPreview() {
+  if (!photoPreview) return;
+  const { id, revision, user } = photoPreview;
+  const p = photoTodo(id, revision)?.linePhoto;
+  if (U.sheet?.type !== 'linePhoto' || user !== U.user) clearPhotoPreview();
+  else if (p?.state !== 'uploaded' || photoExpired(p)) {
+    clearPhotoPreview(); show('info', '照片狀態已更新，請重新檢查待辦。');
+  }
+}
+function photoSheet() {
+  const { id, revision, url } = photoPreview;
+  const s = photoTodo(id, revision);
+  return sheetFrame({ title: '檢視照片', left: tb('關閉', 'closeSheet'), cls: 'tall',
+    body: `<b>${esc(s.name)}・${esc(photoOrdinal(s.linePhoto))}</b>
+      <img src="${esc(url)}" alt="待送出的拍立得" style="width:100%;min-height:180px;flex:1;object-fit:contain">
+      <span class="sub soft">要換照片嗎？重新上傳後就會刪除這張。確認無誤後，請回待辦按「確認送出」。</span>`,
+    footer: `<button class="cbtn ghost" style="width:100%"${act('photoPick', id, revision)}>重新上傳</button>` });
+}
+function photoRefresh() {
+  if (photoShop()) loadShopTodos();
+  else if (isMaidUser()) liveMaidLoad();
+}
+function photoPick(id, revision) {
+  const user = U.user, token = LIVE?.token, p = photoTodo(id, revision)?.linePhoto;
+  if (!p || !['empty', 'uploaded'].includes(p.state) || photoBusy.get(id)?.user === user) return;
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/jpeg,image/png'; input.hidden = true;
+  input.oncancel = () => input.remove();
+  input.onchange = () => {
+    const file = input.files[0]; input.remove();
+    if (!file || user !== U.user || token !== LIVE?.token) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 10000000) {
+      show('failure', '請選 JPEG 或 PNG 照片，檔案不能超過 10 MB。'); render(); return;
+    }
+    if (!photoTodo(id, revision)) {
+      show('failure', '這張待辦已更新，請重新檢查。'); render(); return;
+    }
+    clearPhotoPreview();
+    void photoRequest('upload', id, revision, file);
+  };
+  document.body.appendChild(input); input.click();
+}
+
+// 相片操作不進離線佇列。送出只帶原始道具編號與使用者當時看到的版本，絕不換版重送。
+async function photoRequest(op, id, revision, file) {
+  const p = photoTodo(id, revision)?.linePhoto;
+  const user = U.user;
+  if (!p || photoBusy.get(id)?.user === user) return;
+  if (op === 'upload' ? !['empty', 'uploaded'].includes(p.state) : p.state !== 'uploaded') return;
+  if (op !== 'upload' && photoExpired(p)) { show('failure', '照片已過期，請重新上傳。'); photoRefresh(); return; }
+  const task = { user, text: { upload: '上傳中…', view: '讀取照片中…', send: '正在送出，請稍候…' }[op] };
+  photoBusy.set(id, task); render();
+  const token = LIVE.token, current = () => user === U.user && token === LIVE.token;
+  const headers = { Authorization: 'Bearer ' + token };
+  const args = { chekiItemId: id, revision };
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), 60000);
+  let refresh = false;
+  try {
+    let path = '/link/cheki/photo/' + op;
+    if (op !== 'send') path += '?' + new URLSearchParams(args);
+    if (op !== 'view') headers['Content-Type'] = file?.type || 'application/json';
+    const res = await fetch(LIVE.api + path, { method: op === 'view' ? 'GET' : 'POST',
+      headers, body: op === 'send' ? JSON.stringify(args) : file, cache: 'no-store', redirect: 'error', signal: abort.signal });
+    if (op === 'view' && res.ok) {
+      const blob = await res.blob();
+      const latest = photoTodo(id, revision)?.linePhoto;
+      if (!current() || U.sheet || latest?.state !== 'uploaded' || photoExpired(latest)) return;
+      if (!['image/jpeg', 'image/png'].includes(blob.type) || !blob.size) throw new Error();
+      const expires = latest.expiresAt ?? Date.now() + 86400000;
+      photoPreview = { user, id, revision, url: URL.createObjectURL(blob),
+        timer: setTimeout(() => { clearPhotoPreview(); render(); }, Math.max(0, expires - Date.now())) };
+      U.sheet = { type: 'linePhoto' };
+      return;
+    }
+    const data = await res.json();
+    if (!current()) return;
+    const s = photoTodo(id, revision);
+    if (!s || s.linePhoto.state !== p.state) {
+      if (!res.ok) show('failure', data.message || '待辦已變更，請確認最新狀態。');
+      refresh = true; return;
+    }
+    if (data.linePhoto) { photoEpoch++; s.linePhoto = data.linePhoto; }
+    if (!res.ok) {
+      show('failure', data.message || '待辦已變更，請確認最新狀態。');
+      refresh = true;
+    } else if (!data.ok || !data.linePhoto) throw new Error();
+    else if (data.linePhoto.state === 'sent') { show('success', '已送出！'); refresh = true; }
+    else if (data.linePhoto.state === 'sending') {
+      setTimeout(() => { if (current()) photoRefresh(); }, 3000);
+    }
+  } catch {
+    if (!current()) return;
+    const s = photoTodo(id, revision);
+    if (op === 'send' && s?.linePhoto.state === 'uploaded') {
+      photoEpoch++; s.linePhoto = { ...s.linePhoto, state: 'sending' };
+    }
+    show('failure', op === 'send' ? '還沒收到送出結果，請先確認最新待辦。' : '照片處理失敗，請檢查網路及待辦狀態。');
+    refresh = true;
+  } finally {
+    clearTimeout(timer);
+    if (photoBusy.get(id) === task) photoBusy.delete(id);
+    if (current()) { if (refresh) photoRefresh(); render(); }
+  }
+}
+// 實體拍立得只記錄完成張次。寄存只在店鋪帳號的連線畫面讀寫，不加入離線佇列。
+const isPrintTodo = s => s?.kind === 'item' && (s.printCheki || s.label === '線上實體拍立得' || s.displayLabel === '線上實體拍立得');
+const storageAllowed = () => !!LIVE?.token && !LIVE.mustChange && photoShop();
+function printAllowed(s) {
+  if (!LIVE?.token || LIVE.mustChange || !isPrintTodo(s) || !s.printCheki || s.linePhoto) return false;
+  if (!validChekiOrdinal(s.printCheki)) return false;
+  return photoShop() || (isMaidUser() && myMaid().id === s.assignedMaidID && LMx()?.maid?.maidID === s.assignedMaidID);
+}
+function printTodoHTML(s, label) {
+  const p = printAllowed(s) ? s.printCheki : null;
+  const caption = [s.name, s.assignedMaidName && '指名 ' + s.assignedMaidName, timeText(Date.parse(s.at) || nowMs())].filter(Boolean).join('・');
+  return `<div id="todo-svc-${esc(s.id)}" class="stack g8" style="min-width:0;text-align:left;overflow-wrap:anywhere">
+    <div class="row g8 wrap"><span style="color:var(--pink-deep)">${icon('image', 18)}</span>
+      <b class="grow">${label}</b>${p ? `<b style="color:var(--pink-deep)">${esc(photoOrdinal(p))}</b>` : ''}</div>
+    <div class="sub">${esc(caption)}</div>
+    ${p?.reason ? `<div class="sub bold" style="color:var(--danger)">交付待查・${esc(p.reason)}</div>` : ''}
+    ${p ? `<div><button class="cbtn"${act('printDone', s.id)}${p.reason ? ' disabled' : ''}>完成</button></div>` : ''}
+  </div>`;
+}
+
+// 保留在目前畫面的記憶體。名單、檔案與相機都不進 U 或 S，關閉、離頁、換帳號就釋放。
+let storageList = null, storageFlow = null;
+const storageTime = ms => new Date(ms + 8 * 3600000).toISOString().slice(0, 16).replace('T', ' ');
+const storageOwner = () => ({ user: U.user, token: LIVE.token });
+const storageSame = x => !!x && x.user === U.user && !!x.token && x.token === LIVE?.token && !LIVE.mustChange;
+const storageOnPage = () => storageAllowed() && currentSectionName() === 'shopStorage';
+const storageCurrent = f => f === storageFlow && storageSame(f) && f.sheet === U.sheet &&
+  (f.kind === 'print' ? (photoShop() || isMaidUser()) : storageOnPage());
+function storageStopCamera(f) {
+  if (!f?.scan) return;
+  const scan = f.scan; f.scan = null;
+  clearTimeout(scan.timer);
+  scan.stream?.getTracks().forEach(track => track.stop());
+}
+function storageRelease(f) {
+  storageStopCamera(f);
+  if (f?.preview) { URL.revokeObjectURL(f.preview); f.preview = null; }
+  if (f) { f.file = null; f.memberQR = null; f.matches = null; f.selected = null; }
+}
+function storageCleanup() {
+  if (!storageSame(storageList) || !storageOnPage()) storageList = null;
+  if (!storageCurrent(storageFlow)) {
+    storageRelease(storageFlow); storageFlow = null;
+    if (U.sheet?.type === 'storage') U.sheet = null;
+  }
+}
+window.addEventListener('pagehide', () => {
+  storageList = null;
+  if (storageFlow) { U.sheet = null; storageCleanup(); }
+});
+window.addEventListener('pageshow', ev => { if (ev.persisted && storageOnPage()) render(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && storageFlow?.memberQR) {
+    storageRelease(storageFlow);
+    storageFlow.error = '請重新掃描會員條碼，核對後再交信。'; render();
+  }
+  if (document.hidden && storageFlow?.scan) { storageStopCamera(storageFlow); render(); }
+  if (!document.hidden && storageOnPage() && !storageFlow) void loadStorage();
+});
+function storageOpen(kind, row) {
+  if (U.sheet || storageFlow) return;
+  const sheet = U.sheet = { type: 'storage' };
+  const f = storageFlow = { ...storageOwner(), kind, row, sheet };
+  if (kind === 'lost') Object.assign(sheet, { foundAt: storageTime(Date.now()).replace(' ', 'T'), place: '', description: '' });
+  if (kind === 'return') sheet.note = '';
+  return f;
+}
+async function storageRequest(path, body, image = false) {
+  const headers = { Authorization: 'Bearer ' + LIVE.token };
+  if (body && !(body instanceof FormData)) { headers['Content-Type'] = 'application/json'; body = JSON.stringify(body); }
+  const ctrl = new AbortController(), timeout = setTimeout(() => ctrl.abort(), 60000);
+  try {
+    const res = await fetch(LIVE.api + path, { method: body ? 'POST' : 'GET', headers, body, cache: 'no-store',
+      redirect: 'error', signal: ctrl.signal });
+    if (image && res.ok) {
+      const blob = await res.blob();
+      if (!['image/jpeg', 'image/png'].includes(blob.type) || !blob.size || blob.size > 10000000) throw new Error();
+      return blob;
+    }
+    const data = await res.json();
+    if (!res.ok) throw Object.assign(new Error(data?.message || '請重新整理後再試。'), { status: res.status, code: data?.error });
+    if (!data || (body && data.ok !== true)) throw new Error();
+    return data;
+  } finally { clearTimeout(timeout); }
+}
+async function loadStorage() {
+  if (!storageOnPage() || storageList?.loading) return;
+  const list = storageList = { ...storageOwner(), tab: storageList?.tab || 'prints', loading: true };
+  try {
+    const data = await storageRequest('/link/shop/storage');
+    if (!Array.isArray(data.prints) || !Array.isArray(data.lost) || !Number.isInteger(data.available)) throw new Error();
+    // 混用舊版後端時仍可處理拍立得與失物，不把缺少信件欄位誤報為無信。
+    if (!Array.isArray(data.letters) || !Array.isArray(data.readyLetters)) {
+      data.letters = []; data.readyLetters = []; list.noLetters = true;
+    }
+    list.data = data;
+  } catch (e) { list.error = e.status ? e.message : '讀不到寄存清單，請確認網路後重新整理。'; }
+  finally { list.loading = false; if (list === storageList && storageSame(list) && storageOnPage()) render(); }
+}
+function storageBadge(number) {
+  return `<b class="num" style="font-size:28px;line-height:1.2;background:var(--pink-pale);color:var(--pink-deep);border-radius:12px;padding:8px 12px">${esc(number)}</b>`;
+}
+function storageDetail(r, print) {
+  return `<div class="stack g8" style="min-width:0;overflow-wrap:anywhere">
+    <div class="row g8">${storageBadge(r.number)}<div class="grow stack" style="gap:4px;min-width:0">
+      <b>${esc(print ? '主人 ' + r.name : r.description)}</b>
+      <span class="sub">${print ? '指名女僕 ' + esc(r.maidName) : esc(r.place || '未填拾獲地點')}</span>
+    </div></div>
+    ${print ? `<div class="row g8 wrap"><b class="grow">${storageReady(r) ? '可領取' : '製作中'}・${esc(r.done)}／${esc(r.total)} 張</b><b>NT$ ${esc(r.amount)}</b></div>` : ''}
+    <span class="cap soft">${print ? '下單' : '拾獲'}　${esc(storageTime(print ? r.orderedAt : r.foundAt))}</span>
+    <span class="cap soft">寄存　${esc(storageTime(r.allocatedAt))}</span>
+  </div>`;
+}
+function storageReady(r) { return r && r.done === r.total && Number.isInteger(r.total) && r.total >= 1 && r.total <= MAX_CHEKI_QTY; }
+const storageLetterPaid = row => Number.isSafeInteger(row?.paidAt) && row.paidAt > 0 && row.paidAt <= 8640000000000000;
+function storageLetterDetail(row) {
+  return `<div class="stack g8" style="min-width:0;overflow-wrap:anywhere">
+    <div class="row g8">${row.number ? storageBadge(row.number) : `<span style="color:var(--pink-deep)">${icon('mail', 24)}</span>`}
+      <div class="grow stack" style="gap:4px;min-width:0">
+        <b>信・${esc(row.maidName)} 寫給 ${esc(row.name)}</b>
+        <span class="sub num">會員 ${esc(row.memberCode)}</span>
+      </div>
+    </div>
+    <span class="cap soft">${storageLetterPaid(row) ? '付款　' + esc(storageTime(row.paidAt)) : '付款待核對'}${row.number ? '　寄存　' + esc(storageTime(row.allocatedAt)) : ''}</span>
+  </div>`;
+}
+function storageLetters(data) {
+  const ready = data.readyLetters, held = data.letters;
+  return btn('掃會員碼查信', 'storageFindLetters', null, { ic: 'qr-code' }) +
+    card(stitle('已寫好・待寄存', ready.length) +
+      (ready.map(r => `<div class="stack g8">${storageLetterDetail(r)}
+        <button class="cbtn" style="align-self:flex-end;min-height:44px"${act('storageDeposit', r.letterId)}${!data.available || !storageLetterPaid(r) ? ' disabled' : ''}>放入寄存</button></div>`).join(HR) ||
+        '<div class="sub soft">目前沒有待寄存的信。</div>')) +
+    card(stitle('寄存中', held.length) +
+      (held.map(r => `<div class="stack g8">${storageLetterDetail(r)}
+        <button class="cbtn ghost" style="align-self:flex-end;min-height:44px"${act('storageCollectLetter', r.id)}${storageLetterPaid(r) ? '' : ' disabled'}>${icon('qr-code', 16)}領取</button></div>`).join(HR) ||
+        '<div class="sub soft">目前沒有可領取的信。</div>'));
+}
+function viewStorage() {
+  const page = html => ({ title: '店內寄存', cls: 'narrowcol', html });
+  if (!storageOnPage()) return page(card(empty('lock', '只有店鋪帳號能使用寄存。')));
+  if (!storageList) void loadStorage();
+  const { tab, loading, error, data } = storageList;
+  if (loading) return page(card('<div role="status">正在讀取寄存清單…</div>'));
+  if (error) return page(card(`<div role="alert">${esc(error)}</div>` + btn('重新整理', 'storageRefresh')));
+  const print = tab === 'prints';
+  let html = card(`<div class="row g8 wrap"><b class="grow">${data.available ? '還有 ' + data.available + ' 個空號' : '寄存已滿，暫時無法分配新號碼'}</b>
+    <button class="cbtn ghost"${act('storageRefresh')}>重新整理</button></div>
+    <div class="row g8 wrap">${chip('線上實體拍立得', print, 'storageTab', 'prints', data.prints.length)}${storageList.noLetters ? '' : chip('信件', tab === 'letters', 'storageTab', 'letters', data.letters.length + data.readyLetters.length)}${chip('遺失物／寄存', tab === 'lost', 'storageTab', 'lost', data.lost.length)}</div>`);
+  if (storageList.noLetters) html += '<span class="cap soft">暫時讀不到信件，請確認後端版本。</span>';
+  if (tab === 'letters') return page(html + (storageList.noLetters ? '' : storageLetters(data)));
+  if (!print) html += btn('新增遺失物', 'storageAdd', null, { ic: 'plus', dis: !data.available });
+  html += data[tab].map(r => card(storageDetail(r, print) + (print
+    ? (storageReady(r) ? btn('領取', 'storagePickup', r.id, { ic: 'qr-code' }) : '<span class="sub soft">整筆完成後才能領取。</span>')
+    : `<div class="row g8 wrap">${r.hasPhoto ? `<button class="cbtn ghost"${act('storagePhoto', r.id)}>檢視照片</button>` : ''}
+      <button class="cbtn"${act('storageReturn', r.id)}>已歸還</button></div>`))).join('') ||
+    card(empty('package', print ? '目前沒有寄放的實體拍立得' : '目前沒有待領的失物'));
+  return page(html);
+}
+function storageSheet() {
+  const f = storageFlow, sh = f.sheet, r = f.row;
+  const error = f.error ? `<div class="sub bold" style="color:var(--danger)" role="alert">${esc(f.error)}</div>` : '';
+  const left = f.busy ? '' : tb('關閉', 'closeSheet');
+  const frame = (title, body, footer = '', cls = 'short') => sheetFrame({ title, left, body: body + error, footer, cls });
+  if (f.result) {
+    const d = f.result;
+    return frame('寄存流水號', `<div class="stack g8 center" style="text-align:center;overflow-wrap:anywhere">
+      <b>${esc(f.kind === 'print' ? r.name + '・' + photoOrdinal(r.printCheki) : f.kind === 'letter' ? '信・' + r.maidName + ' 寫給 ' + r.name : sh.description)}</b>
+      <strong class="num" style="font-size:clamp(72px,25vw,120px);line-height:1.2;color:var(--pink-deep)">${esc(d.number)}</strong>
+      <b>請貼上這個號碼</b>
+      ${f.kind === 'letter' ? `<span class="num">會員 ${esc(r.memberCode)}</span>` : ''}
+      ${f.kind === 'print' ? `<span class="sub">整筆已完成 ${esc(d.done)}／${esc(d.total)} 張，請將同一筆放在一起。</span>` : ''}
+      <span class="cap soft">${d.duplicate ? '這筆已登記・' : ''}${esc(storageTime(d.allocatedAt))}</span>
+      </div>`, btn('知道了', 'closeSheet'));
+  }
+  if (f.kind === 'print') return frame('實體拍立得', `<b>${esc(r.name)}・${esc(photoOrdinal(r.printCheki))}</b>${f.busy ? '正在登記…' : ''}`,
+    f.retry ? btn('重新確認這一張', 'storagePrintRetry') : '');
+  if (f.kind === 'letter') return frame('信件寄存', card(storageLetterDetail(r)) +
+    '<span class="sub">請先確認已收到這封信。配號後請把號碼貼在信封上。</span>',
+    btn(f.busy ? '配號中…' : f.retry ? '重新確認這封信' : '已收到信，確認寄存', 'storageDepositSubmit', null, { dis: f.busy, ic: 'package' }));
+  if (f.kind === 'letterPickup') {
+    if (f.selected) return frame('確認交信', card(storageLetterDetail(f.selected)) +
+      '<span class="sub">請核對信封上的號碼與主人。看到「交信成功」再把信交給主人。</span>',
+      btn(f.busy ? '處理中…' : '確認交信', 'storageGiveLetter', null, { dis: f.busy, ic: 'check' }));
+    if (f.matches?.length) return frame('有信可領', '<span class="sub">請按信封上的保管號選信，確認後才會交信。</span>' +
+      f.matches.map(m => card(storageLetterDetail(m) + btn('選擇 ' + m.number + ' 號', 'storageSelectLetter', m.id, { kind: 'secondary' }))).join(''), '', 'tall');
+    return frame(r ? '領取信件' : '掃會員碼查信', (r ? card(storageLetterDetail(r)) : '') +
+      `<span class="sub">請掃描主人本人的會員條碼，先核對信件。</span>
+      ${f.scan ? '<video id="storage-video" playsinline autoplay muted style="width:100%;max-height:280px;border-radius:12px;background:#000"></video>' : ''}`,
+      btn(f.busy ? '核對中…' : f.scan ? '停止掃描' : '掃會員 QR', 'storageScan', null, { dis: f.busy, ic: 'camera' }));
+  }
+  if (f.kind === 'photo') return frame('遺失物照片', storageDetail(r, false) + (f.preview
+    ? `<img src="${esc(f.preview)}" alt="遺失物照片" style="width:100%;min-height:160px;flex:1;object-fit:contain">` : f.error ? '' : '讀取中…'), '', 'tall');
+  if (f.kind === 'pickup') return frame('領取實體拍立得', storageDetail(r, true) +
+    `<span class="sub">請掃描客人本人的會員 QR。看到「領取成功」再交給客人。</span>
+      ${f.scan ? '<video id="storage-video" playsinline autoplay muted style="width:100%;max-height:280px;border-radius:12px;background:#000"></video>' : ''}`,
+    btn(f.busy ? '核對中…' : f.scan ? '停止掃描' : '掃會員 QR', 'storageScan', null, { dis: f.busy, ic: 'camera' }));
+  if (f.kind === 'return') return frame('歸還遺失物', storageDetail(r, false) +
+    `<label class="field">備註（選填）${inp('sheet.note', { area: true, ph: '最多 500 字' })}</label>`,
+    btn(f.busy ? '處理中…' : '確認歸還', 'storageReturnSubmit', null, { dis: f.busy }));
+  const preview = f.preview ? `<img src="${esc(f.preview)}" alt="遺失物照片預覽" style="width:100%;max-height:200px;object-fit:contain">` : '';
+  return frame('新增遺失物', `<fieldset class="stack g8" style="border:0;padding:0;margin:0;min-width:0"${f.busy || f.retry ? ' disabled' : ''}>
+    <label class="field">拾獲時間（台灣時間）${inp('sheet.foundAt', { type: 'datetime-local' })}</label>
+    <label class="field">拾獲地點（選填）${inp('sheet.place', { ph: '最多 120 字' })}</label>
+    <label class="field">物品描述${inp('sheet.description', { area: true, ph: '例如，藍色摺疊傘' })}</label>
+    ${preview}<div class="row g8 wrap">
+      <button class="cbtn ghost"${act('storageChoose')}>${icon('camera', 16)}${f.file ? '更換照片' : '加入照片（選填）'}</button>
+      ${f.file ? `<button class="link"${act('storageRemove')}>移除照片</button>` : ''}
+    </div></fieldset>`, btn(f.busy ? '處理中…' : f.retry ? '重新確認這筆失物' : '登記遺失物', 'storageLostSubmit', null, { dis: f.busy }), 'tall');
+}
+function storageRow(tab, id) {
+  if (!storageOnPage() || !storageSame(storageList) || storageList.tab !== tab) return;
+  return storageList.data?.[tab].find(r => r.id === id);
+}
+function storageAction(kind) {
+  const f = storageFlow;
+  return storageCurrent(f) && f.kind === kind && !f.busy && !f.result ? f : null;
+}
+async function storageWrite(f, body) {
+  if (!storageAction(f.kind)) return;
+  f.busy = true; f.error = ''; render();
+  try {
+    const path = f.kind === 'print' ? '/link/cheki/print/complete' : '/link/shop/storage/' + (f.kind === 'letterPickup' ? 'pickup' : f.kind);
+    const result = await storageRequest(path, body);
+    if (!storageCurrent(f)) return;
+    if (['print', 'lost', 'letter'].includes(f.kind)) {
+      if (!/^\d{2}$/.test(result.number) || !Number.isFinite(result.allocatedAt)) throw new Error();
+      f.result = result; storageRelease(f);
+      if (f.kind === 'print') {
+        photoEpoch++;
+        const groups = photoShop() ? SHOP_TODOS.data?.groups : [LMx()?.todos];
+        for (const group of groups || []) if (group?.services) group.services = group.services.filter(s => s.id !== f.row.id);
+        photoRefresh();
+      }
+    } else {
+      U.sheet = null;
+      show('success', f.kind === 'letterPickup' ? '交信成功' : f.kind === 'pickup' ? '領取成功' : '已歸還');
+    }
+    if (storageOnPage()) void loadStorage();
+  } catch (e) {
+    if (!storageCurrent(f)) return;
+    // 選填照片在建檔前被拒，可移除照片。前次回覆不明時仍鎖定同一份申請。
+    const photoRejected = f.kind === 'lost' && !f.retry && e.code === 'invalid_photo';
+    const uncertain = !e.status || (e.status >= 500 && !photoRejected);
+    f.retry = uncertain && ['lost', 'print', 'letter'].includes(f.kind);
+    f.error = (e.status && e.message) || '連線中斷，還沒收到結果。';
+    if (f.retry) f.error += ' 請在這裡重新確認，不要另建一筆。';
+    else if (!uncertain && f.kind === 'lost') f.requestId = null;
+    if (f.kind === 'print' && !uncertain) photoRefresh();
+    if (f.kind === 'letterPickup') {
+      storageRelease(f);
+      if (uncertain) f.error += ' 請先核對清單，勿重複交信。';
+      if (storageOnPage()) void loadStorage();
+    }
+    if (['pickup','return'].includes(f.kind) && uncertain) f.error += ' 請重新整理清單，確認後再把物品交給客人。';
+  } finally { f.busy = false; if (storageSame(f)) render(); }
+}
+function printDone(id) {
+  const rows = photoShop() ? SHOP_TODOS.data?.groups.flatMap(g => g.services) : LMx()?.todos?.services;
+  const row = rows?.find(s => s.id === id);
+  if (!printAllowed(row) || row.printCheki.reason) return;
+  const f = storageOpen('print', row);
+  if (f) void storageWrite(f, { chekiItemId: id });
+}
+async function storagePhoto(id) {
+  const row = storageRow('lost', id);
+  if (!row?.hasPhoto) return;
+  const f = storageOpen('photo', row);
+  if (!f) return;
+  try {
+    const blob = await storageRequest('/link/shop/storage/photo?' + new URLSearchParams({ id }), undefined, true);
+    if (storageCurrent(f)) f.preview = URL.createObjectURL(blob);
+  } catch (e) { if (storageCurrent(f)) f.error = e.status ? e.message : '讀不到照片，請稍後再試。'; }
+  finally { if (storageCurrent(f)) render(); }
+}
+function storageChoose() {
+  const f = storageAction('lost'); if (!f || f.retry) return;
+  const input = document.createElement('input');
+  input.type = 'file'; input.accept = 'image/jpeg,image/png'; input.hidden = true;
+  input.oncancel = () => input.remove();
+  input.onchange = () => {
+    const file = input.files[0]; input.remove();
+    if (!file || f !== storageAction('lost') || f.retry) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type) || !file.size || file.size > 10000000) {
+      f.error = '請選 JPEG 或 PNG 照片，檔案不能超過 10 MB。';
+    } else {
+      storageRelease(f); f.error = ''; f.file = file; f.preview = URL.createObjectURL(file);
+    }
+    render();
+  };
+  document.body.appendChild(input); input.click();
+}
+function storageLostSubmit() {
+  const f = storageAction('lost'); if (!f) return;
+  const { description, foundAt, place } = f.sheet;
+  const ms = Date.parse(foundAt + '+08:00');
+  if (!Number.isFinite(ms)) { f.error = '請確認拾獲時間。'; return; }
+  if (!description.trim() || description.trim().length > 500) { f.error = '請填寫 500 字以內的物品描述。'; return; }
+  if (place.trim().length > 120) { f.error = '拾獲地點最多 120 字。'; return; }
+  const form = new FormData();
+  f.requestId ||= crypto.randomUUID();
+  form.append('requestId', f.requestId); form.append('foundAt', String(ms));
+  form.append('place', place.trim()); form.append('description', description.trim());
+  if (f.file) form.append('photo', f.file, f.file.type === 'image/png' ? 'lost.png' : 'lost.jpg');
+  void storageWrite(f, form);
+}
+// 只接受掃到的完整會員 QR，拒絕手打、純編號、網址及一般核銷碼。伺服器再核對原單本人。
+async function storageFindByQR(f, qr) {
+  if (storageAction('letterPickup') !== f) return;
+  f.busy = true; f.error = ''; render();
+  try {
+    const data = await storageRequest('/link/shop/storage/letters-for-member', { qr });
+    if (!storageCurrent(f) || document.hidden) return;
+    if (!Array.isArray(data.letters)) throw new Error();
+    // 每次領取再向伺服器確認原會員與該筆寄存，不能只憑保管號或暱稱。
+    const matches = data.letters.filter(r => storageLetterPaid(r) && (!f.row || r.id === f.row.id));
+    if (!matches.length) {
+      f.error = f.row ? '這張會員碼沒有這封可領的信，請再核對。' : '這位主人目前沒有可領取的信。';
+      return;
+    }
+    f.memberQR = qr; f.matches = matches;
+  } catch (e) {
+    if (storageCurrent(f)) f.error = e.status ? e.message : '查不到信件，請確認網路後重新掃描。';
+  } finally { f.busy = false; if (storageCurrent(f)) render(); }
+}
+async function storageScan() {
+  const f = storageAction('pickup') || storageAction('letterPickup');
+  if (!f || f.matches || (f.kind === 'pickup' && !storageReady(f.row))) return;
+  if (f.scan) { storageStopCamera(f); return; }
+  const scan = f.scan = {};
+  const active = () => storageCurrent(f) && f.scan === scan;
+  f.error = ''; render();
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error();
+    // 兩端皆用既有網頁版隨附的 ZXing 讀 QR。Android WebView 沒有 BarcodeDetector 時亦可掃描。
+    const reader = new ZXing.BrowserQRCodeReader();
+    const stream = typeof openScanCamera === 'function' ? await openScanCamera()
+      : await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    if (!active()) { stream.getTracks().forEach(t => t.stop()); return; }
+    scan.stream = stream;
+    const tick = () => {
+      if (!active()) return;
+      const v = document.getElementById('storage-video');
+      if (v && !v.srcObject) { v.srcObject = stream; v.play().catch(() => {}); }
+      let qr;
+      if (v?.readyState >= 2) {
+        try { qr = reader.decode(v).getText(); } catch { /* 下一幀重試 */ }
+      }
+      if (!active()) return;
+      if (qr) {
+        storageStopCamera(f);
+        if (!/^YUME-MEMBER\|(?:\d{8}|(?:LINE-)?L\d{7})$/.test(qr)) {
+          f.error = '請只出示一張會員 QR，再掃一次。'; render(); return;
+        }
+        if (f.kind === 'letterPickup') void storageFindByQR(f, qr);
+        else void storageWrite(f, { id: f.row.id, qr });
+        return;
+      }
+      scan.timer = setTimeout(tick, 250);
+    };
+    tick();
+  } catch (e) {
+    if (!active()) return;
+    storageStopCamera(f);
+    f.error = e.name === 'NotAllowedError' ? '請允許相機權限，再掃一次。' : '無法啟用掃描，請確認相機是否可用，再掃一次。';
+    render();
+  }
+}
+
 const ONLINE_CHEKI_LABEL = '線上拍立得';
 /** 還沒交付的線上拍立得：總覽待辦裡 kind＝item、名稱是「線上拍立得」的列（一張一列，id 是道具編號） */
 const pendingChekis = () => (LIVE ? (LMx()?.todos?.services || []).filter(x => x.kind === 'item' && x.label === ONLINE_CHEKI_LABEL) : []);
@@ -4466,6 +5020,14 @@ function sheetGuestGroups(sh) {
 }
 function sheetMsLetter(sh) {
   const l = msLetter(sh.id); if (!l) return '';
+  if (['待寫信', '已寫好', '寄存中', '已交信'].includes(l.status)) {
+    const body = card(stitle('信紙') + info('主人', esc(l.name || guestName(l.memberID))) + info('會員編號', esc(l.memberID)) + info('收到', timeText(l.at)) + info('狀態', l.status)) +
+      (l.status === '待寫信' ? card('請親手寫好給這位主人的信，再標記完成。') + btn(maidBusy() ? '送出中…' : '標記已寫好', 'maidLetterDone', l.id, { ic: 'check', cls: 'letter-done', dis: maidBusy() })
+        : l.status === '已寫好' ? card('下次上班請把信帶來，交給店員放入「店內寄存」。')
+        : l.status === '寄存中' ? card((/^\d{2}$/.test(l.storageNumber) ? info('保管號', esc(l.storageNumber)) : '') + '信已到店，主人下次來學院時出示會員條碼就能領取。')
+        : card('已交信，無須再處理。'));
+    return sheetFrame({ title: '書信', left: tb('返回', 'closeSheet'), body, cls: 'short' });
+  }
   const sc = bondScore(l.maidID, l.memberID);
   const body = card(`<div class="row"><b class="grow" style="font-size:18px">${esc(guestName(l.memberID))}</b><span class="pill" style="background:var(--pink-pale);color:var(--pink-deep)">${esc(l.kind)}</span></div>${info('收到', timeText(l.at))}${info('狀態', l.status)}`)
     + (l.status === '待回信'
@@ -4568,6 +5130,8 @@ function viewSheet() {
   switch (sh.type) {
     case 'shopInteraction': return ShopInteraction.sheet();
     case 'academyMusic': return AcademyMusic.sheet();
+    case 'storage': return storageSheet();
+    case 'linePhoto': return photoSheet();
     case 'maidRate': return sheetMsRate(sh);
     case 'guestGroups': return sheetGuestGroups(sh);
     case 'rankTable': return sheetRankTable();
@@ -4620,8 +5184,198 @@ function viewSheet() {
 }
 
 // ----- 店鋪座位：懸浮視窗（加購、續座、結帳） -----
+
+// SHOP- 由後端定價、判斷資格，僅投影在座位帳單。不得用基礎加購增減、完成或重寫。
+const seatShopIDs = ['letter-paper', 'confession-paper', 'magic-sparkle', 'magic-disdain'];
+const seatShopDetail = a => /^SHOP-[0-9a-f]{32}$/.test(a?.id || '');
+const seatShopEnabled = ss => !!(isMemberCodeShape(ss?.memberID) && LIVE?.token && !LIVE.mustChange && (U.user?.role === 'shopManager' || maidOf(U.user)));
+const seatShopTitle = kind => kind === 'item' ? '道具加購' : '專屬互動';
+const seatShopPath = '/link/shop/seat-shop';
+const seatShopHas = ss => !!ss?.addOns?.some(seatShopDetail);
+const seatShopCanCancel = a => !!(seatShopDetail(a) && a.shopCancelable && (U.user?.role === 'shopManager' || maidOf(U.user)?.id === a.maidID));
+const seatShopPayments = ss => seatShopHas(ss) ? ['cash', 'transfer', 'linePay'] : SEAT_PAY;
+const seatShopBillKey = ss => JSON.stringify([ss.id, ss.memberID, seatTotal(ss), ss.addOns.map(a => [a.id, a.quantity, a.unitPrice, a.maidID]).sort()]);
+const seatShopCurrent = (sh, w) => {
+  const ss = seatSession(sh.id);
+  return U.sheet === sh && sh.shop === w && w && w.user === U.user?.id && w.gen === LIVE?.gen &&
+    seatShopEnabled(ss) && ss.id === w.seatRecordId && ss.memberID === w.memberCode;
+};
+// 不保存會員資料或完整請求。同一筆未確認的重試使用原鍵，只有收到明確結果才清除。
+const seatShopPending = new Map();
+function seatShopToken(key, update) {
+  const name = 'seat-order-v46:' + key;
+  if (update !== undefined) {
+    if (update) seatShopPending.set(name, update); else seatShopPending.delete(name);
+    try { if (update) sessionStorage.setItem(name, update); else sessionStorage.removeItem(name); } catch (_) {}
+    return update;
+  }
+  try { return seatShopPending.get(name) || sessionStorage.getItem(name); } catch (_) { return seatShopPending.get(name); }
+}
+function seatShopUUID() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = b[6] & 15 | 64;
+  b[8] = b[8] & 63 | 128;
+  return Array.from(b, (v, i) => ([4, 6, 8, 10].includes(i) ? '-' : '') + v.toString(16).padStart(2, '0')).join('');
+}
+function seatShopOrderKey(w) { return JSON.stringify([w.seatRecordId, w.item.kind, w.item.id, w.maid.id, w.item.amount]); }
+// 名單由後端依當下班別核對。品項與人選都按識別碼匹配，不能用舊的陣列位置改派。
+const seatShopShiftItem = x => x?.kind === 'item' && ['letter-paper', 'magic-sparkle', 'magic-disdain'].includes(x.id);
+async function seatShopOpen(sh, kind, chosen, maid) {
+  const ss = seatSession(sh.id);
+  if (!seatShopEnabled(ss) || !['item', 'interact'].includes(kind) || sh.shop?.busy) return;
+  sh.step = 'seatShop';
+  const w = sh.shop = { seatRecordId: ss.id, memberCode: ss.memberID, kind, user: U.user.id, gen: LIVE.gen, loading: true };
+  render();
+  try {
+    const d = await liveFetch(seatShopPath + '?seatRecordId=' + encodeURIComponent(ss.id));
+    if (!seatShopCurrent(sh, w)) return;
+    if (d?.ok !== true || d.seatRecordId !== ss.id || d.memberCode !== ss.memberID || d.currency !== 'TWD' || !Array.isArray(d.items)) {
+      w.error = '座位或會員資料已變動，請重新整理。'; return;
+    }
+    w.items = d.items.filter(x => x?.kind === kind && typeof x.id === 'string' && x.id && typeof x.name === 'string' &&
+      x.name.trim() && !/愛須|cosplay/i.test(x.name) && (kind !== 'item' || seatShopIDs.includes(x.id)) &&
+      Number.isSafeInteger(x.amount) && x.amount > 0 && Array.isArray(x.maids)).map(x => ({
+        id: x.id, name: x.name, amount: x.amount, kind,
+        maids: x.maids.filter(m => m && typeof m.id === 'string' && m.id && typeof m.name === 'string' && m.name.trim()).map(m => ({ id: m.id, name: m.name }))
+      }));
+    if (chosen) {
+      const matches = w.items.filter(x => x.id === chosen.id);
+      if (matches.length !== 1 || matches[0].amount !== chosen.amount || matches[0].name !== chosen.name) {
+        w.items = null; w.error = '品項或價格已變動，請重新選擇。'; return;
+      }
+      w.item = matches[0];
+      if (maid) {
+        const candidates = w.item.maids.filter(m => m.id === maid.id);
+        if (candidates.length !== 1 || candidates[0].name !== maid.name) {
+          w.error = '可選女僕已更新，請重新選擇。'; return;
+        }
+        w.maid = candidates[0]; w.retry = !!seatShopToken(seatShopOrderKey(w));
+      }
+    }
+  } catch (e) { w.error = liveMessage(e); }
+  finally { w.loading = false; if (U.sheet === sh && sh.shop === w) render(); }
+}
+function seatShopSheet(sh) {
+  const w = sh.shop;
+  const title = seatShopTitle(w.kind);
+  const shell = body => sheetFrame({ title, left: tb('返回', 'seatShopBack', null, w.busy), right: tb('關閉', 'closeSheet', null, w.busy), body, cls: 'short seat-sheet' });
+  if (!seatShopCurrent(sh, w)) return shell(empty('armchair', '座位或綁定會員已變動，請返回座位圖再確認。'));
+  if (w.loading) return shell(card('正在確認會員與可選項目…'));
+  const head = `<div class="row g8"><b style="font-size:21px">${esc(sh.id)}</b><span class="pill" style="color:var(--green-deep);background:var(--green-pale)">已綁定</span><span class="sub soft num">會員 ${esc(memberNoText(w.memberCode))}</span></div>`;
+  const error = w.error ? `<div class="sub bold" role="alert" style="color:var(--danger)">${esc(w.error)}</div>` : '';
+  if (!w.items) return shell(head + error + btn('重新讀取', 'seatShopReload', null, { kind: 'secondary' }));
+  const note = `<div class="cap soft">記入本桌，結帳時一起付，不扣儲值餘額。金額為新台幣（TWD）。</div>`;
+  if (!w.item) {
+    const list = w.items.map((x, i) => `<button class="row g8" style="width:100%;min-height:58px;text-align:left" ${act('seatShopPick', i)}><span style="color:var(--pink-deep)">${icon(x.id.endsWith('paper') ? 'mail' : 'sparkles', 22)}</span><b class="grow" style="min-width:0;overflow-wrap:anywhere">${esc(x.name)}</b><b class="num">${money(x.amount)}</b>${icon('chevron-right', 16, 3)}</button>`);
+    return shell(head + card(stitle(w.kind === 'item' ? '選擇道具' : '選擇互動', list.length) + (list.join(HR) || empty('package', '目前沒有可加購的項目'))) + note);
+  }
+  const x = w.item, line = `<div class="row g8"><b class="grow" style="font-size:19px;overflow-wrap:anywhere">${esc(x.name)}</b><b class="num" style="color:var(--pink-deep);font-size:19px">${money(x.amount)}</b></div>`;
+  if (!w.maid) {
+    const maids = x.maids.map((m, i) => `<button class="row g8" style="width:100%;min-height:54px;text-align:left" ${act('seatShopMaid', i)}><span style="color:var(--pink-deep)">${icon('user-round', 19)}</span><b class="grow" style="min-width:0;overflow-wrap:anywhere">${esc(m.name)}</b>${icon('chevron-right', 16, 3)}</button>`);
+    return shell(head + card(line) + error + card(stitle('選擇女僕', maids.length) + (maids.join(HR) || empty('user-round', '這位會員目前沒有符合條件的女僕，無法加購。'))) +
+      (maids.length ? '' : btn('返回選擇其他項目', 'seatShopBack', null, { kind: 'secondary' })));
+  }
+  const explanation = w.kind === 'item' ? (x.id === 'letter-paper' ? '付款後通知女僕寫信。信寄存到店後，主人下次來學院時出示會員條碼就能領取。' : '會加入「我的道具」。要當場使用，請另外掃描使用碼。') : '';
+  return shell(head + card(stitle('確認加購') + line + info('女僕', esc(w.maid.name)) + info('數量', '1') + HR + info('本次加購', money(x.amount))) +
+    note + (explanation ? `<div class="sub">${explanation}</div>` : '') + error +
+    (w.blocked ? btn('重新讀取', 'seatShopReload', null, { kind: 'secondary' }) :
+     btn(w.busy ? '確認中…' : w.retry ? '重試原單' : '確認加購 ' + money(x.amount), 'seatShopSubmit', null, { dis: w.busy, ic: 'check' })));
+}
+async function seatShopSubmit() {
+  const sh = U.sheet, w = sh?.shop;
+  if (!w?.maid || w.busy || w.blocked || !seatShopCurrent(sh, w)) return;
+  const key = seatShopOrderKey(w);
+  w.busy = true; w.error = ''; render();
+  try {
+    const requestId = seatShopToken(key) || seatShopToken(key, seatShopUUID());
+    const d = await liveFetch(seatShopPath, { seatRecordId: w.seatRecordId, memberCode: w.memberCode,
+      kind: w.kind, itemId: w.item.id, maidId: w.maid.id, requestId, amount: w.item.amount });
+    if (d?.ok !== true || !seatShopDetail({ id: d.detailId }) || d.amount !== w.item.amount) throw new Error();
+    seatShopToken(key, null);
+    if (w.user !== U.user?.id || w.gen !== LIVE?.gen) return;
+    const ok = await liveFreshen();
+    w.gen = LIVE.gen;
+    if (!seatShopCurrent(sh, w)) return;
+    sh.shop = null; sh.step = 'statement'; sh.stmt = null; sh.stmtError = null;
+    show(ok ? 'success' : 'info', ok ? `${w.item.name}已加在 ${sh.id}，${money(w.item.amount)}` : '加購已成立，尚未更新座位。請重新整理，不要再下單。');
+  } catch (e) {
+    if (e.status >= 400 && e.status < 500 && e.status !== 408) {
+      seatShopToken(key, null); w.blocked = true; w.error = liveMessage(e);
+    } else { w.retry = true; w.error = '還沒確認這一筆的結果，請重試原單，避免重複加購。'; }
+  } finally { w.busy = false; if (U.sheet === sh) render(); }
+}
+async function seatShopCancel(sh, ss, detailId) {
+  if (U.sheet !== sh || sh.shopCancel || !seatShopEnabled(ss) || seatSession(sh.id)?.id !== ss.id || !seatShopDetail({id:detailId})) return;
+  const gen = LIVE.gen;
+  sh.shopCancel = detailId; render();
+  try {
+    const d = await liveFetch(seatShopPath + '/cancel', { seatRecordId: ss.id, detailId });
+    if (d?.ok !== true || d.detailId !== detailId) throw new Error();
+    if (LIVE.gen !== gen) return;
+    const ok = await liveFreshen();
+    if (U.sheet === sh) show(ok ? 'success' : 'info', ok ? '已取消加購' : '已取消，請重新整理座位。');
+  } catch (e) { if (U.sheet === sh) { show('failure', liveMessage(e)); if (e.status === 409) await liveFreshen(); } }
+  finally { if (U.sheet === sh) { sh.shopCancel = null; sh.stmt = null; sh.stmtError = null; render(); } }
+}
+function seatShopStatementRow(sh, ss, line) {
+  const a = ss.addOns.find(a => a.id === line.detailId);
+  const can = line.cancellable === true && seatShopCanCancel(a) && seatShopEnabled(ss);
+  const name = [line.label, line.maidName].filter(Boolean).join('・');
+  return `<div class="row g8"><span class="grow stack" style="min-width:0;gap:4px"><b class="sub">${esc(name)}</b><span class="cap soft">${seatShopTitle(line.addonKind)}・本桌付款</span></span><b class="num">${money(line.amount)}</b>` +
+    (can ? `<button class="cbtn ghost"${act('seatShopCancel', line.detailId)}${sh.shopCancel ? ' disabled' : ''}>取消加購</button>` : '<span class="cap soft">不可取消</span>') + '</div>';
+}
+
+// 含 SHOP- 的帳單必須等原 /ops 回覆成功；錯額、重送、網路斷線一律不先顯示收款完成。
+async function seatShopCheckout(sh, ss) {
+  if (sh.busy || sh.finished) return;
+  if (!seatShopEnabled(ss) || sh.billKey !== seatShopBillKey(ss) || !seatShopPayments(ss).includes(sh.payment) ||
+      liveMine().length || LIVE.refreshing) {
+    show('failure', '帳單已變動或尚未同步，請返回重新核對。'); return;
+  }
+  const gen = LIVE.gen;
+  const key = 'pay:' + ss.id;
+  const mark = seatShopToken(key) || seatShopToken(key, nowMs() + ':' + liveOpID('seatRecords'));
+  const [closedAt, opId] = mark.split(':');
+  const r = perform(() => seatCheckout(sh.id, sh.payment, U.user, '', Number(closedAt), '', sh.carrier || '', true));
+  if (!r) { seatShopToken(key, null); return; }
+  const raw = shopToNotion({ maids: [], sessions: {}, history: [r] })['座位紀錄'][0];
+  const fields = Object.fromEntries(Object.entries(raw).filter(([k, v]) => v != null && ![...SHOP_SETTLE_COLS, '登記已收帳號'].includes(k)));
+  sh.busy = true; render();
+  try {
+    const d = await liveFetch('/ops', { kind: 'row', opId, db: 'seatRecords', key: r.id, expectedSeatRecordId: ss.id, fields });
+    if (!d?.ok || d.warning) throw new Error();
+    seatShopToken(key, null);
+    if (LIVE.gen !== gen || U.sheet !== sh) return;
+    sh.finished = r;
+    if (seatSession(sh.id)?.id === r.id) {
+      if (ss.plan || ss.nominatedMaidID) {
+        r.plan = ss.plan || null; r.nominatedMaidID = ss.nominatedMaidID || null;
+        recordNominatedVisit(r, r.plan, r.nominatedMaidID);
+      }
+      delete seatBoard().sessions[sh.id];
+      if (!seatBoard().history.some(x => x.id === r.id)) seatBoard().history.push(r);
+      (seatBoard().leaving ||= {})[sh.id] = r;
+    }
+    liveSave();
+    await liveFreshen();
+  } catch (e) {
+    if (LIVE.gen !== gen || U.sheet !== sh) return;
+    if (e.status >= 400 && e.status < 500 && e.status !== 408) {
+      seatShopToken(key, null);
+      U.sheet = { type: 'seat', id: sh.id, step: 'menu' };
+      await liveFreshen();
+      show('failure', liveMessage(e));
+    } else {
+      sh.payRetry = true;
+      show('failure', '尚未確認收款結果，請重送原結帳紀錄，勿再次收款。');
+    }
+  } finally { sh.busy = false; render(); }
+}
+
 function sheetSeat(sh) {
   const ss = seatSession(sh.id);
+  if (sh.step === 'seatShop' && sh.shop) return seatShopSheet(sh);
   // 返回（2026-11-06）：選單畫面「返回」＝回座位圖；加購、續座畫面「返回」＝回選單。左上角和最下面都有
   const inMenu = sh.step === 'menu';
   const back = inMenu ? tb('返回', 'closeSheet') : tb('返回', 'seatStep', 'menu');
@@ -4635,7 +5389,7 @@ function sheetSeat(sh) {
   if (sh.step === 'menu') {
     body += seatTimeline(ss) + seatSyncNote(ss);
     const tools = card(`<b class="row g8" style="color:var(--orange-deep)">${icon('puzzle', 18)}調整剩餘時間</b><div class="seat-test">${SEAT_TEST.map(([sec, t, h]) => `<button class="seat-test-btn" id="seat-test-${sec}"${act('seatTest', sec)}><b>${t}</b><small>${h}</small></button>`).join('')}</div><div class="cap soft">不算續座、不留紀錄。</div>`);
-    body += `<div class="stack g8">${[['addOn', '加購', 'shopping-bag'], ['statement', '明細', 'file-text'], ...(ss.memberID ? [['guest', '客人資訊', 'user-round']] : []), ['extend', '續座', 'history'], ...(ss.memberID || isReviewStaff() ? [] : [['bind', '綁定會員', 'user-plus']]), ...((ss.openFee ?? 0) >= 520 ? [['plan520', '520 套餐綁定女僕', 'users']] : []), ['checkout', '結帳', 'circle-check']].map(([k, t, ic]) => btn(t, k === 'checkout' ? 'seatAskCheckout' : k === 'bind' ? 'seatOpenBind' : 'seatStep', k, { kind: 'secondary', ic, cls: `seat-act-${k}`, style: '--b:var(--pink-deep)' })).join('')}</div>` + (LIVE ? '' : tools); // 接資料庫時不顯示測試工具
+    body += `<div class="stack g8">${[['addOn', '基礎加購', 'shopping-bag'], ...(seatShopEnabled(ss) ? [['item', '道具加購', 'package'], ['interact', '專屬互動', 'sparkles']] : []), ['statement', '明細', 'file-text'], ...(ss.memberID ? [['guest', '客人資訊', 'user-round']] : []), ['extend', '續座', 'history'], ...(ss.memberID || isReviewStaff() ? [] : [['bind', '綁定會員', 'user-plus']]), ...((ss.openFee ?? 0) >= 520 ? [['plan520', '520 套餐綁定女僕', 'users']] : []), ['checkout', '結帳', 'circle-check']].map(([k, t, ic]) => btn(t, k === 'checkout' ? 'seatAskCheckout' : k === 'bind' ? 'seatOpenBind' : 'seatStep', k, { kind: 'secondary', ic, cls: `seat-act-${k}`, style: '--b:var(--pink-deep)' })).join('')}</div>` + (LIVE ? '' : tools); // 接資料庫時不顯示測試工具
   } else if (sh.step === 'addOn') {
     // 跟 Coser 記帳畫面一樣：一位女僕一個資料夾，點開是色塊格子；點格子 +1，下方「已加購」清單用 －／＋ 調整
     // 2026-12-11 修復（第二輪 R2-B7 的鏡像這一面）：後端現在會擋「幫不在班的女僕登記加購」（409）。
@@ -4858,6 +5612,20 @@ async function openSeatCamera(scan) {
   return true;
 }
 function stopSeatMemberScan() { if (seatCamera?.key === 'memberScan') stopSeatCamera(seatCamera); }
+// 綁定會員掃到完整會員碼時只提醒，不阻擋原操作、不代領、不將會員碼放入可持久化的 UI 狀態。
+async function hintStoredLetters(sh, found, code) {
+  if (!storageAllowed()) return;
+  const qr = found.map(x => x.rawValue).find(t => t === 'YUME-MEMBER|' + code);
+  if (!qr) return;
+  const owner = storageOwner();
+  try {
+    const data = await storageRequest('/link/shop/storage/letters-for-member', { qr });
+    if (storageSame(owner) && storageAllowed() && U.sheet === sh && sh.member === code &&
+        Array.isArray(data.letters) && data.letters.length) {
+      show('info', '有信可領，請到「店內寄存」掃會員碼交信。'); render();
+    }
+  } catch { /* 查信失敗不攔截原本的座位操作。 */ }
+}
 async function startSeatMemberScan() {
   const sh = U.sheet; if (!sh || isReviewStaff() || !['seatOpen', 'seatBind', 'maidSeatOpen', 'seatPay'].includes(sh.type)) return;
   const checkout = sh.type === 'seatPay';
@@ -4885,6 +5653,7 @@ async function startSeatMemberScan() {
           else {
             if (checkout) document.getElementById('f-sheet-member')?.blur();
             sh.member = code; sh.memberPick = null;
+            if (sh.type === 'seatBind') void hintStoredLetters(sh, found, code);
           }
           render(); return;
         }
@@ -5129,6 +5898,10 @@ function sheetSeatPay(sh) {
   const ss = seatSession(sh.id);
   if (!sameSeatRecord(sh)) return sheetFrame({ title: '收款', left: tb('返回', 'closeSheet'), body: empty('armchair', '這桌已結帳或換客，請重新開啟桌單。'), cls: 'short' });
   const total = seatTotal(ss), lv = seatLevel(seatRemain(ss));
+  if (sh.billKey && sh.billKey !== seatShopBillKey(ss)) return sheetFrame({ title: '收款', left: tb('返回', 'seatPayBack'), body: card('帳單已變動，請返回重新核對金額。'), cls: 'short' });
+  if (sh.busy || sh.payRetry) return sheetFrame({ title: '收款', body: card(info('本桌應收', money(total)) +
+    (sh.busy ? '正在核對收款，請稍候…' : '尚未確認結帳結果。請勿再次收款，請重試原單。')) +
+    (sh.busy ? '' : btn('重試原結帳', 'seatDoCheckout')), cls: 'short' });
   const cash = seatCashState(sh.cashGiven, total, sh.payment);
   const carrierBad = total > 0 && !carrierValid(sh.carrier);
   const feeLines = seatFeeLines(ss).map(([t, v], i) => `<div class="row" id="seat-fee-line-${i}"><div class="grow"><div class="bold sub">座位費・${esc(t)}</div></div><b class="num">${money(v)}</b></div>`).join('');
@@ -5137,7 +5910,7 @@ function sheetSeatPay(sh) {
   if (total > 0) {
     // 載具（2026-12-04，只記錄）：在選收款方式之前先刷／輸入；存進結帳紀錄，不即時開立電子發票。可略過。
     if (!isReviewStaff()) body += `<div class="field"><label for="f-sheet-carrier">載具（選填，手機條碼）</label><div class="row g8"><span class="grow">${inp('sheet.carrier', { ph: '例如 /AB12C+3', cls: carrierBad ? 'bad' : '' })}</span><button class="cbtn ghost seat-carrier-scan"${act('seatCarrierScan')}>${icon('camera', 16)}${sh.carrierScan ? '停止掃描' : '掃描載具'}</button></div>${sh.carrierScan ? '<video id="seat-carrier-video" playsinline muted style="width:100%;max-height:280px;border-radius:12px;background:#000"></video>' : ''}${carrierBad ? '<div class="cap bold" style="color:var(--danger)">格式不對：要是「/」開頭加 7 碼（數字、大寫英文字母或 . + -）。</div>' : ''}</div>`;
-    body += `<div class="stack g8"><b style="font-size:17px">收款方式</b><div class="paygrid">${(isReviewStaff() ? ['cash'] : SEAT_PAY).map(k => `<button class="paybtn${sh.payment === k ? ' on' : ''}" id="seat-pay-${k}" style="--fg:${PAY[k].fg}"${act('seatPayMethod', k)} aria-pressed="${sh.payment === k}">${payIcon(PAY[k])}${PAY[k].label}</button>`).join('')}</div></div>`;
+    body += `<div class="stack g8"><b style="font-size:17px">收款方式</b><div class="paygrid">${(isReviewStaff() ? ['cash'] : seatShopPayments(ss)).map(k => `<button class="paybtn${sh.payment === k ? ' on' : ''}" id="seat-pay-${k}" style="--fg:${PAY[k].fg}"${act('seatPayMethod', k)} aria-pressed="${sh.payment === k}">${payIcon(PAY[k])}${PAY[k].label}</button>`).join('')}</div></div>`;
     if (sh.payment === 'cash') {
       const keys = [100, 500, 1000, 'exact'].map(v => `<button type="button" style="min-height:44px"${act('seatCashPick', v)}>${v === 'exact' ? '剛好' : v}</button>`).join('');
       const hint = cash.error ?? (cash.change == null ? '' : `找零 ${money(cash.change)}`);
@@ -5145,9 +5918,9 @@ function sheetSeatPay(sh) {
     }
     if (!isReviewStaff() && sh.payment === 'linePay') body += `<div class="stack g8"><b class="sub">請對方掃描 QR Code，並輸入相同金額付款。</b><div class="qr" id="seat-linepay-qr" role="img" aria-label="LINE Pay 收款 QR code">${qrSvg(LINE_PAY_URL)}<div class="sub heavy" style="text-align:center;margin-top:8px">${LINE_PAY_MERCHANT}</div></div><a class="btn secondary" style="text-decoration:none;--b:var(--line-pay)" href="${LINE_PAY_URL}" target="_blank" rel="noopener">${icon('arrow-up-right', 20, 2.6)}<span>開啟 LINE Pay 付款頁</span></a></div>`;
     // 2026-11-10：店鋪會員（選填），消費記在這位會員名下。現場通常問客人電話：輸入電話（完整號碼）或會員編號都可以
-    if (!isReviewStaff()) body += seatMemberField(sh, 'seatMemberPick');
+    if (!isReviewStaff()) body += seatShopHas(ss) ? card(info('綁定會員', esc(memberNoText(ss.memberID)))) : seatMemberField(sh, 'seatMemberPick');
   }
-  const memberBad = total > 0 && !['none', 'ok'].includes(seatMemberLookup(sh.member, sh.memberPick).st);
+  const memberBad = total > 0 && !seatShopHas(ss) && !['none', 'ok'].includes(seatMemberLookup(sh.member, sh.memberPick).st);
   body += btn(total === 0 ? '確認結帳（不用收錢）' : sh.payment === 'linePay' ? '已收款，完成結帳' : `確認收款 ${money(total)}`, 'seatDoCheckout', null, { ic: 'check', dis: memberBad || carrierBad || !!cash.error, cls: 'seat-confirm' })
     + testNotice();
   return sheetFrame({ title: '收款', left: tb('返回', 'seatPayBack'), body });
@@ -6777,8 +7550,59 @@ function liveBar() {
 }
 
 const A = {
+  printDone, storageChoose, storagePhoto, storageLostSubmit, storageScan,
+  storagePrintRetry() {
+    const f = storageAction('print');
+    if (f?.retry) void storageWrite(f, { chekiItemId: f.row.id });
+  },
+  storageRefresh() { if (!storageFlow) void loadStorage(); },
+  storageTab(tab) {
+    if (storageOnPage() && storageList?.data && ['prints', 'lost', 'letters'].includes(tab)) storageList.tab = tab;
+  },
+  storageDeposit(letterId) {
+    if (!storageOnPage() || !storageSame(storageList) || storageList.tab !== 'letters' || !storageList.data?.available) return;
+    const r = storageList.data.readyLetters.find(l => l.letterId === letterId);
+    if (storageLetterPaid(r)) storageOpen('letter', r);
+  },
+  storageDepositSubmit() {
+    const f = storageAction('letter');
+    if (f) void storageWrite(f, { letterId: f.row.letterId });
+  },
+  storageFindLetters() {
+    if (storageOnPage() && storageSame(storageList) && storageList.tab === 'letters') storageOpen('letterPickup', null);
+  },
+  storageCollectLetter(id) {
+    const r = storageRow('letters', id);
+    if (storageLetterPaid(r)) storageOpen('letterPickup', r);
+  },
+  storageSelectLetter(id) {
+    const f = storageAction('letterPickup');
+    if (f?.memberQR && !f.selected) f.selected = f.matches?.find(m => m.id === id);
+  },
+  storageGiveLetter() {
+    const f = storageAction('letterPickup');
+    if (f?.memberQR && f.selected) void storageWrite(f, { id: f.selected.id, qr: f.memberQR });
+  },
+  storageAdd() {
+    if (storageOnPage() && storageList?.tab === 'lost' && storageList.data?.available) storageOpen('lost');
+  },
+  storageRemove() { const f = storageAction('lost'); if (f && !f.retry) storageRelease(f); },
+  storagePickup(id) {
+    const r = storageRow('prints', id);
+    if (storageReady(r)) storageOpen('pickup', r);
+  },
+  storageReturn(id) { const r = storageRow('lost', id); if (r) storageOpen('return', r); },
+  storageReturnSubmit() {
+    const f = storageAction('return'); if (!f) return;
+    const note = f.sheet.note.trim();
+    if (note.length > 500) { f.error = '備註最多 500 字。'; return; }
+    void storageWrite(f, { id: f.row.id, note });
+  },
+  photoPick,
+  photoView(id, revision) { void photoRequest('view', id, revision); },
+  photoSend(id, revision) { void photoRequest('send', id, revision); },
   noop() { return 'skip'; },
-  closeSheet() { stopSeatRedeemScan(); stopSeatMemberScan(); stopSeatCarrierScan(); stopTopupScan(); U.rateFlowDay = null; U.sheet = null; },
+  closeSheet() { if (storageFlow?.busy || U.sheet?.shop?.busy || U.sheet?.shopCancel || (U.sheet?.type === 'seatPay' && U.sheet.busy)) return; stopSeatRedeemScan(); stopSeatMemberScan(); stopSeatCarrierScan(); stopTopupScan(); U.rateFlowDay = null; U.sheet = null; },
   // 店鋪座位（2026-11-02）
   tapSeat(id) {
     if (seatSession(id)) { U.sheet = { type: 'seat', id, recordID: seatSession(id).id, step: 'menu', pay: null }; return; }
@@ -6903,7 +7727,44 @@ const A = {
       .catch(e => { sh.last = { ok: false, message: liveMessage(e) }; })
       .finally(() => { sh.busy = false; render(); });
   },
-  seatStep(step) { if (U.sheet?.type === 'seat') { U.sheet.step = step; U.sheet.pay = null; if (step === 'plan520') loadSeatPlan520(U.sheet); } },
+  seatShopBack() {
+    const sh = U.sheet, w = sh?.shop;
+    if (!w || w.busy) return;
+    if (w.maid && seatShopShiftItem(w.item) && seatShopCurrent(sh, w)) return seatShopOpen(sh, w.kind, w.item);
+    if (w.maid) { w.maid = null; w.error = ''; w.blocked = false; }
+    else if (w.item) { w.item = null; w.error = ''; }
+    else { sh.shop = null; sh.step = 'menu'; }
+  },
+  seatShopReload() { const sh = U.sheet; if (sh?.shop) seatShopOpen(sh, sh.shop.kind); },
+  seatShopPick(i) {
+    const sh = U.sheet, w = sh?.shop;
+    if (w && !w.item && seatShopCurrent(sh, w) && w.items?.[i]) {
+      if (seatShopShiftItem(w.items[i])) return seatShopOpen(sh, w.kind, w.items[i]);
+      w.item = w.items[i];
+    }
+  },
+  seatShopMaid(i) {
+    const sh = U.sheet, w = sh?.shop;
+    if (w?.item && !w.maid && seatShopCurrent(sh, w) && w.item.maids[i]) {
+      if (seatShopShiftItem(w.item)) return seatShopOpen(sh, w.kind, w.item, w.item.maids[i]);
+      w.maid = w.item.maids[i]; w.retry = !!seatShopToken(seatShopOrderKey(w));
+    }
+  },
+  seatShopSubmit,
+  seatShopCancel(id) {
+    const sh = U.sheet, ss = seatSession(sh.id), a = ss?.addOns.find(a => a.id === id);
+    if (sh.shopCancel || !seatShopEnabled(ss) || !seatShopCanCancel(a) || !sh.stmt?.lines?.some(l => l.detailId === id && l.cancellable === true)) return;
+    ask('確認取消加購？', `${a.maidName}・${a.name}　${money(a.unitPrice)}${a.kind === 'shopItem' ? '。會一併收回會員道具。' : ''}`,
+      [{ label: '確認取消加購', run: () => seatShopCancel(sh, ss, id) }], '保留');
+  },
+  seatStep(step) {
+    const sh = U.sheet;
+    if (sh?.type !== 'seat' || sh.shop?.busy || sh.shopCancel) return;
+    if (step === 'item' || step === 'interact') return seatShopOpen(sh, step);
+    sh.shop = null; sh.step = step; sh.pay = null;
+    if (step === 'statement') { sh.stmt = null; sh.stmtError = null; }
+    if (step === 'plan520') loadSeatPlan520(sh);
+  },
   // 2026-12-11 修復（終審 F-N2）：點女僕名字先跳確認，確定才綁（原本點一下就生效）
   seatPlan520Bind(maidID) {
     const sh = U.sheet; if (!sh || sh.type !== 'seat') return;
@@ -6938,14 +7799,20 @@ const A = {
     if (U.sheet?.type !== 'seat' || !keepSeatRecord(U.sheet)) return;
     const sh = U.sheet, id = sh.id;
     const askBindFirst = () => ask('這桌的 520 套餐還沒綁定女僕', `${id} 是 520 套餐，要先綁定一位女僕才能結帳。綁定之後，套餐的拍立得、畫盤、施魔法由她服務，待辦和業績都歸她。`, [{ label: '去綁定', run: () => { if (U.sheet === sh) { sh.step = 'plan520'; loadSeatPlan520(sh); } } }], '取消');
+    const initialRecord = seatSession(id)?.id;
+    let verifiedBill;
     const openPay = () => {
       if (!keepSeatRecord(sh)) return;
-      U.sheet = { type: 'seatPay', id, recordID: sh.recordID, payment: 'cash', cashGiven: '', debtor: '', carrier: '', member: seatSession(id)?.memberID || '', memberPick: null, finished: null };
+      const ss = seatSession(id);
+      if (!ss || ss.id !== initialRecord || verifiedBill !== seatShopBillKey(ss)) { show('failure', '帳單已更新，請重新核對。'); return; }
+      U.sheet = { type: 'seatPay', id, recordID: sh.recordID, payment: 'cash', cashGiven: '', debtor: '', carrier: '', member: ss.memberID || '', memberPick: null, finished: null, billKey: verifiedBill };
     };
     const confirmPay = (pending) => {
       if (!keepSeatRecord(sh)) return;
       const ss = seatSession(id);
       if (!ss) return; // 這一桌已經不在使用中（別處結帳了）：視窗會顯示空位，liveRefresh 也提示過了
+      if (ss.id !== initialRecord) { show('failure', '座位已變動，請重新核對。'); return; }
+      verifiedBill = seatShopBillKey(ss);
       if (seatIs520(ss) && !ss.plan520MaidID && (LIVE ? sh.plan520?.bound === false : true)) { askBindFirst(); return; }
       // 2026-12-12 Yume：客人買的服務還沒完成，按結帳先提醒；主人可能提早走，所以可以選「仍要結帳」（直接開收款畫面）
       if (pending?.length) {
@@ -6989,6 +7856,7 @@ const A = {
         if (U.sheet !== sh) { if (U.confirm === dlg) U.confirm = null; render(); return; } // 等的時候座位視窗被關掉或換掉了
         if (dlg && U.confirm !== dlg) { render(); return; } // 等的時候按了「取消」：不再跳出來
         U.confirm = null;
+        if (!ok && (seatShopHas(ss0) || seatShopHas(seatSession(id)))) { show('failure', '無法核對本桌加購，請連線後再試。'); render(); return; }
         if (!ok) show('info', '暫時拿不到後端最新的資料，下面的金額是這台目前的紀錄，請再跟客人核對一次。');
         confirmPay(pending); render();
       });
@@ -7170,7 +8038,10 @@ const A = {
   seatCarrierScan() { const sh = U.sheet; if (sh.carrierScan) { stopSeatCarrierScan(); render(); } else startSeatCarrierScan(); },
   seatDoCheckout() {
     if (U.sheet?.type !== 'seatPay' || U.sheet.finished || U.sheet.checkoutPending || !keepSeatRecord(U.sheet)) return;
-    const sh = U.sheet, total = seatTotal(seatSession(sh.id));
+    const sh = U.sheet, ss = seatSession(sh.id);
+    if (!ss || (sh.billKey && sh.billKey !== seatShopBillKey(ss))) { show('failure', '請重新核對帳單。'); return; }
+    if (seatShopHas(ss)) return seatShopCheckout(sh, ss);
+    const total = seatTotal(ss);
     const cash = seatCashState(sh.cashGiven, total, sh.payment);
     if (cash.error) { show('failure', cash.error); return; }
     if (LIVE && (!LIVE.token || LIVE.mustChange || !shopLiveRole(U.user))) { show('failure', '請確認登入狀態。'); return; }
@@ -7874,7 +8745,7 @@ const LIVE_MAID_ACTIONS = {
   maidBasicCancel(id) { askServiceCancel('basic', id); },
   maidUnfinishedDone(kind, id, doneKey) { if (kind === 'basic') maidDoneOptimistic(id, '/link/maid/basic-done', { orderId: id }, '已補做完成'); else if (kind === 'interact') maidDoneOptimistic(id, '/link/maid/interact-done', { orderId: id }, '已補做完成'); else maidDoneOptimistic(id, '/link/maid/addon-done', { detailId: id, doneKey }, '已補做完成'); },
   maidAddonDone(id, _, doneKey) { maidDoneOptimistic(id, '/link/maid/addon-done', { detailId: id, doneKey }, '加購已完成'); },
-  maidLetterDone(id) { liveMaidCall('/link/maid/letter-reply', { letterId: id }, () => `已回信，蓋${stampText(msLetter(id)?.stamp ?? 0)}`, () => { U.sheet = null; }); },
+  maidLetterDone(id) { const l = msLetter(id); if (!l || !['待回信','待寫信'].includes(l.status)) return; liveMaidCall('/link/maid/letter-reply', { letterId: id }, l.status === '待寫信' ? '已寫好，下次上班請把信帶來交給店員寄存。' : () => `已回信，蓋${stampText(msLetter(id)?.stamp ?? 0)}`, () => { U.sheet = null; }); },
   openMaidMsg(id) { U.sheet = { type: 'maidMsg', id, reply: '' }; if (!msMsg(id)?.read) liveMaidCall('/link/maid/messages-read', {}); },
   maidMsgReply(id) { const sh = U.sheet; const body = { messageId: id, text: sh?.reply || '' }; if (sh?.attach?.mediaId) body.mediaId = sh.attach.mediaId; liveMaidCall('/link/maid/message-reply', body, '已送出回覆', () => { U.sheet = null; }); },
   maidMsgAttachClear() { const sh = U.sheet; if (sh?.attach) { if (String(sh.attach.preview || '').startsWith('blob:')) URL.revokeObjectURL(sh.attach.preview); sh.attach = null; } },
@@ -8008,7 +8879,7 @@ const KEEP_UI = ['schedMonth', 'user', 'section', 'stack', 'sheet', 'pickedDay',
   'costumeFilter', 'locationFilter', 'costumeSearch', 'recordsKind', 'recordsTab', 'recordsSearch', 'venueDay', 'showPast', 'themeFilter', 'memberSearch', 'shopMemberSearch', 'memberSpendSearch'];
 function snapshotState() {
   const ui = {}; for (const k of KEEP_UI) ui[k] = U[k];
-  if (ui.sheet?.type === 'feedback') ui.sheet = null;
+  if (['feedback', 'storage'].includes(ui.sheet?.type) || ui.sheet?.shop || ui.sheet?.shopCancel) ui.sheet = null;
   // 外框切換裝置時的畫面快照也不帶出座位實收。
   if (['seatPay', 'payment'].includes(ui.sheet?.type)) { ui.sheet = { ...ui.sheet }; delete ui.sheet.cashGiven; }
   return JSON.stringify({ v: STATE_VERSION, S: { ...S, sales: { ...S.sales, memberCard: [...S.sales.memberCard] } }, U: ui });
@@ -8095,6 +8966,8 @@ function render() {
   if (HOST_MODE) return;
   ShopInteraction.guard();
   AcademyMusic.guard();
+  checkPhotoPreview();
+  storageCleanup();
   const flip = captureTiles();
   if (U.user) { liveMaidTick(); maidAutoPrompt(); }
   const html = (U.user ? (LIVE?.mustChange ? viewForcePassword() : viewShell()) : viewLogin()) + (U.sheet ? viewSheet() : '') + (U.confirm ? viewConfirm() : '')
@@ -8230,7 +9103,7 @@ document.addEventListener('change', async e => {
   render();
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { if (U.confirm) U.confirm = null; else if (U.sheet) U.sheet = null; else return; render(); return; }
+  if (e.key === 'Escape') { if (U.confirm) U.confirm = null; else if (U.sheet && !storageFlow?.busy) U.sheet = null; else return; render(); return; }
   if (e.key === 'Enter' && !e.isComposing && e.target.dataset?.enter) { e.preventDefault(); A[e.target.dataset.enter](); render(); }
 });
 window.matchMedia('(min-width: 768px)').addEventListener('change', render);
@@ -8439,6 +9312,7 @@ function shopTodosPanelHTML() {
   const d = SHOP_TODOS.data, err = SHOP_TODOS.error;
   const total = d ? d.groups.reduce((n, g) => n + g.services.length, 0) : 0;
   let inner = `<div class="row"><b class="grow" style="font-size:17px">待辦事項${d ? `（${total}）` : ''}</b>${d?.period ? `<span class="cap soft">${esc(d.period)}</span>` : ''}</div>`;
+  if (storageAllowed()) inner += `<div><button class="cbtn ghost"${act('jump', 'shopStorage')}>${icon('package', 16)}店內寄存</button></div>`;
   if (d && err) inner += `<div class="row g8" style="color:var(--danger)">${icon('triangle-alert', 16)}<span class="grow sub bold">待辦更新失敗，先顯示上次的資料</span><button class="cbtn ghost"${act('shopTodosRetry')}>重試</button></div>`;
   if (!d) inner += err ? `<div class="sub bold" style="color:var(--danger)">待辦讀取失敗：${esc(err)}</div>` + btn('再試一次', 'shopTodosRetry', null, { kind: 'secondary', ic: 'history' }) : `<div class="sub soft">待辦讀取中…</div>`;
   if (d) {
@@ -8565,8 +9439,8 @@ function alertMaidTodo() {
 // ---------- 座位明細 ----------
 function seatStatementHTML(sh, ss) {
   const KIND = { seatFee: '座位費', addon: '加購', interact: '專屬互動', wallet: '道具・線上' };
-  const lineRow = l => `<div class="row" style="align-items:flex-start"><span class="grow stack" style="gap:1px;min-width:0"><b class="sub">${esc(l.label)}${l.qty > 1 ? ` ×${l.qty}` : ''}</b><span class="cap soft">${esc([KIND[l.kind] || '', l.at ? timeText(Date.parse(l.at) || 0) : ''].filter(Boolean).join('・'))}</span></span><b class="num">${money(l.amount)}</b></div>`;
-  const frame = (lines, total) => card(stitle('消費明細') + (lines.length ? lines.map(lineRow).join(HR) : empty('inbox', '還沒有消費')) + HR + `<div class="row"><b class="grow">本次消費合計</b><b class="num" style="font-size:19px;color:var(--pink-deep)">${money(total)}</b></div>` + `<div class="cap soft">含已用儲值餘額支付的專屬互動與道具等；櫃檯結帳只收座位費＋加購。</div>`);
+  const lineRow = l => seatShopDetail({id: l.detailId}) ? seatShopStatementRow(sh, ss, l) : `<div class="row" style="align-items:flex-start"><span class="grow stack" style="gap:1px;min-width:0"><b class="sub">${esc(l.label)}${l.qty > 1 ? ` ×${l.qty}` : ''}</b><span class="cap soft">${esc([KIND[l.kind] || '', l.at ? timeText(Date.parse(l.at) || 0) : ''].filter(Boolean).join('・'))}</span></span><b class="num">${money(l.amount)}</b></div>`;
+  const frame = (lines, total) => card(stitle('消費明細') + (lines.length ? lines.map(lineRow).join(HR) : empty('inbox', '還沒有消費')) + HR + `<div class="row"><b class="grow">本次消費合計</b><b class="num" style="font-size:19px;color:var(--pink-deep)">${money(total)}</b></div>` + `<div class="cap soft">已用儲值餘額支付的項目不重收。本桌道具與專屬互動一起結帳。</div>`);
   if (!LIVE) {
     const lines = [{ kind: 'seatFee', label: '座位費', qty: 1, amount: seatFee(ss), at: new Date(ss.startedAt).toISOString() }, ...ss.addOns.map(a => ({ kind: 'addon', label: `${a.maidName}・${a.name}`, qty: a.quantity, amount: a.unitPrice * a.quantity, at: new Date(a.addedAt).toISOString() }))];
     return frame(lines, lines.reduce((s, l) => s + l.amount, 0));
