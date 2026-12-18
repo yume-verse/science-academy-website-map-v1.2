@@ -1840,8 +1840,9 @@ const HR = '<hr class="divider">';
    false 時公式照顯示一律走無照片占位（代表色＋名字首字，即「待公布」呈現）。
    只擋顯示：m.photo 資料本身、Notion 同步回寫都不動；
    要恢復公布把這裡改回 true 即可（全域一處控制）。
-   邊界補充（同日 Yume 定案）：名冊編輯器的公式照預覽也改待公布（上傳／移除功能保留）。 */
-const MAID_PHOTOS_PUBLISHED = false;
+   邊界補充（同日 Yume 定案）：名冊編輯器的公式照預覽也改待公布（上傳／移除功能保留）。
+   2026-12-19 Yume 核准翻為公布：記帳前端與後端／客人端統一（全站統一公布），本旗標改 true。 */
+const MAID_PHOTOS_PUBLISHED = true;
 const maidPhotoSrc = m => MAID_PHOTOS_PUBLISHED ? (m?.photo || null) : null;
 /** 名冊圓形頭像（2026-12-19 Yume 指示：名冊照片放跟 IG 一樣的大頭貼）：公式照與 IG 大頭貼同一張原圖（五處同步），
  * 圓形置中裁切即 IG 呈現。名冊頁照 Yume 指示直接用 m.photo，不受 MAID_PHOTOS_PUBLISHED 前端開關影響
