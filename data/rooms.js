@@ -431,7 +431,7 @@ window.SITE_ROOMS = {
         { img: 'assets/img/maid_hina.jpg', ig: 'sci.maid.hina', name: { zh: 'ひな（hina）', en: 'Hina', ja: 'ひな（hina）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'えみり（emiri）', en: 'Emiri', ja: 'えみり（emiri）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'るな（runa）', en: 'Runa', ja: 'るな（runa）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
-        { name: { zh: 'ゆい（yui）', en: 'Yui', ja: 'ゆい（yui）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
+        { img: 'assets/img/maid_noa.jpg', ig: 'sci.maid.noa', name: { zh: 'のあ（noa）', en: 'Noa', ja: 'のあ（noa）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'れい（rei）', en: 'Rei', ja: 'れい（rei）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'りりか（ririka）', en: 'Ririka', ja: 'りりか（ririka）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'るり（ruri）', en: 'Ruri', ja: 'るり（ruri）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
@@ -444,7 +444,7 @@ window.SITE_ROOMS = {
         { name: { zh: 'みねっと（minetto）', en: 'Minetto', ja: 'みねっと（minetto）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'れん（ren）', en: 'Ren', ja: 'れん（ren）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
         { name: { zh: 'しぐれ（shigure）', en: 'Shigure', ja: 'しぐれ（shigure）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
-        { name: { zh: 'かみ（kami）', en: 'Kami', ja: 'かみ（kami）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
+        { name: { zh: 'ゆい（yui）', en: 'Yui', ja: 'ゆい（yui）' }, role: { zh: '實習女僕', en: 'Trainee maid', ja: '見習いメイド' } },
       ]
     },
 
