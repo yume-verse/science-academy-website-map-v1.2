@@ -1843,6 +1843,10 @@ const HR = '<hr class="divider">';
    邊界補充（同日 Yume 定案）：名冊編輯器的公式照預覽也改待公布（上傳／移除功能保留）。 */
 const MAID_PHOTOS_PUBLISHED = false;
 const maidPhotoSrc = m => MAID_PHOTOS_PUBLISHED ? (m?.photo || null) : null;
+/** 名冊圓形頭像（2026-12-19 Yume 指示：名冊照片放跟 IG 一樣的大頭貼）：公式照與 IG 大頭貼同一張原圖（五處同步），
+ * 圓形置中裁切即 IG 呈現。名冊頁照 Yume 指示直接用 m.photo，不受 MAID_PHOTOS_PUBLISHED 前端開關影響
+ * （該開關維持其他頁面現行待公布行為，本次不動）；沒照片時退回代表色＋名字首字的圓形占位。 */
+const maidAvatar = (m, size = 40) => { const src = m?.photo || null; return `<span class="swatch" style="background:#${m.colorHex};width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;display:grid;place-items:center;color:#fff;font-weight:900;font-size:${Math.round(size * .42)}px;flex:none">${src ? `<img src="${esc(src)}" alt="" style="width:100%;height:100%;object-fit:cover;display:block">` : `<span>${esc((m.name || '?').charAt(0))}</span>`}</span>`; };
 /* 限動照片／Coser 合約照片公布開關（2026-12-10 Yume 定案：邊界三處一併待公布）：
    false 時已發布限動格與 Coser 名冊合約照片區一律顯示占位、不渲染照片本體；
    資料、上傳／刪除功能都不動，後端也同步擋下（STORY_PHOTOS_PUBLISHED／COSER_PHOTOS_PUBLISHED）。
@@ -3483,18 +3487,53 @@ function rosterBySales(maids, now = nowMs()) {
   return { maids: [...maids].sort((a, b) => pos(a) - pos(b)), note: '依本月業績總額排序' };
 }
 
+/** 名冊排名指標（2026-12-19 Yume 指示：名冊加篩選器，照銷售量／單位工時銷售量／排班歷史時數排名）：
+ * 銷售量＝載入資料涵蓋的每個月份、照業績排名同一口徑（後端 incomeFor 營業額，含座位費歸屬）逐月加總的全期間總額；
+ * 月份集合取自已載入的座位歷史、班表與本月；LIVE 走 statsRankRows 的逐月快取／載入（未齊或失敗時 ready=false，畫面退回原序並顯示說明）。
+ * 排班歷史時數＝班表全歷史中已排班以上狀態（SHIFT_ACTIVE 不含草稿；請假／未到／已取消不計）班次的時段時數總和。 */
+function rosterRankMetrics() {
+  const mks = new Set([today().slice(0, 7)]);
+  for (const r of seatBoard().history) if (r.closedAt) mks.add(monthOf(r.closedAt));
+  for (const x of schedule().shifts) if (x.day) mks.add(x.day.slice(0, 7));
+  const sales = new Map(); let pending = false, error = false;
+  for (const mk of [...mks].sort()) {
+    const rows = statsRankRows(mk);
+    if (!rows) { if (statsLiveCache[`rank|${mk}`]?.error) error = true; else pending = true; continue; }
+    for (const r of rows) sales.set(r.maidID, (sales.get(r.maidID) || 0) + r.gross);
+  }
+  const hours = new Map();
+  for (const x of schedule().shifts) { if (!SHIFT_ACTIVE.includes(x.status) || x.status === '草稿') continue; hours.set(x.maidID, (hours.get(x.maidID) || 0) + periodHours(x.period)); }
+  return { sales, hours, ready: !pending && !error, error };
+}
+
 function viewMaidRoster() {
   // 個人頁（2026-12-05 追加定案）：基本資料＋編輯入口＋「看個人業績」（跳業績明細，返回回個人頁）
   // 2026-12-06 Yume 指示：名冊列表與個人頁不顯示價目敘述（原品項＋價格整行已移除）
   const prof = U.rosterMaid ? seatBoard().maids.find(m => m.id === U.rosterMaid) : null;
   if (prof) {
     const html = btn('回名冊', 'rosterMaidBack', null, { ic: 'chevron-left' })
-      + card(`<div class="row g8"><span class="swatch" style="background:#${prof.colorHex};width:44px;height:44px;border-radius:10px"></span><div class="grow stack" style="gap:3px"><span class="row g8"><b style="font-size:18px">${esc(prof.name)}</b>${prof.active === false ? '<span class="pill-off">停用</span>' : ''}${prof.rank ? pill(prof.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(prof.coserID)}</span><span class="cap soft">${prof.studentNo ? `學號 ${esc(prof.studentNo)}・` : ''}${prof.coserID ? `登入帳號：${esc(maidLoginAccount(prof))}` : '還沒連女僕帳號（不能排班）'}</span></div></div><div class="row g8" style="margin-top:12px">${btn('編輯資料', 'openMaidForm', prof.id, { kind: 'secondary', ic: 'pencil', cls: 'maid-profile-edit' })}${btn('看個人業績', 'rosterMaidStats', prof.id, { ic: 'chart-column', cls: 'maid-profile-stats' })}</div>`);
+      + card(`<div class="row g8">${maidAvatar(prof, 44)}<div class="grow stack" style="gap:3px"><span class="row g8"><b style="font-size:18px">${esc(prof.name)}</b>${prof.active === false ? '<span class="pill-off">停用</span>' : ''}${prof.rank ? pill(prof.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(prof.coserID)}</span><span class="cap soft">${prof.studentNo ? `學號 ${esc(prof.studentNo)}・` : ''}${prof.coserID ? `登入帳號：${esc(maidLoginAccount(prof))}` : '還沒連女僕帳號（不能排班）'}</span></div></div><div class="row g8" style="margin-top:12px">${btn('編輯資料', 'openMaidForm', prof.id, { kind: 'secondary', ic: 'pencil', cls: 'maid-profile-edit' })}${btn('看個人業績', 'rosterMaidStats', prof.id, { ic: 'chart-column', cls: 'maid-profile-stats' })}</div>`);
     return { title: prof.name, cls: 'narrowcol', html: html + testNotice() };
   }
-  const { maids, note } = rosterBySales(seatBoard().maids);
-  let html = `<div class="cap soft">${esc(note)}</div>`; // 2026-12-05：不在 App 裡新增女僕（名冊由後台直接維護）
-  html += card(joinRows(maids, m => { return `<button class="row" id="maid-${esc(m.id)}" style="width:100%;min-height:60px;opacity:${m.active === false ? .6 : 1}"${act('rosterMaidStats', m.id)}><span class="swatch" style="background:#${m.colorHex}"></span><div class="grow stack" style="gap:3px;text-align:left"><span class="row g8"><b>${esc(m.name)}</b>${m.active === false ? '<span class="pill-off">停用</span>' : ''}${m.rank ? pill(m.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(m.coserID)}</span><span class="cap soft">${m.studentNo ? `學號 ${esc(m.studentNo)}・` : ''}${m.coserID ? `登入帳號：${esc(maidLoginAccount(m))}` : '還沒連女僕帳號（不能排班）'}</span></div>${icon('chevron-right', 18, 3)}</button>`; }), 'p12');  return { title: '女僕名冊', cls: 'narrowcol', html: html + testNotice() };
+  const sortMode = ['sales', 'perHour', 'hours'].includes(U.rosterSort) ? U.rosterSort : 'default';
+  const base = rosterBySales(seatBoard().maids);
+  let maids = base.maids, note = base.note, rankOf = null, metricTextOf = null;
+  if (sortMode !== 'default') {
+    const met = rosterRankMetrics();
+    if (!met.ready) note = met.error ? '業績資料暫時無法取得，依名冊原序顯示' : '讀取業績資料中…';
+    else {
+      const val = m => { const s = met.sales.get(m.id) || 0, h = met.hours.get(m.id) || 0; return sortMode === 'sales' ? s : sortMode === 'hours' ? h : (h > 0 ? s / h : null); };
+      const idx = new Map(base.maids.map((m, i) => [m.id, i]));
+      maids = [...base.maids].sort((a, b) => { const va = val(a), vb = val(b); if (va == null && vb == null) return idx.get(a.id) - idx.get(b.id); if (va == null) return 1; if (vb == null) return -1; return (vb - va) || (idx.get(a.id) - idx.get(b.id)); });
+      const ranks = new Map(maids.map((m, i) => [m.id, i + 1]));
+      rankOf = m => ranks.get(m.id);
+      metricTextOf = m => { const v = val(m); if (v == null) return '—'; if (sortMode === 'sales') return money(Math.round(v)); if (sortMode === 'perHour') return `${money(Math.round(v))}/小時`; return `${Number.isInteger(v) ? v : v.toFixed(1)} 小時`; };
+      note = sortMode === 'sales' ? '依銷售量排序（全期間業績總額）' : sortMode === 'perHour' ? '依單位工時銷售量排序（銷售量 ÷ 排班時數）' : '依排班歷史時數排序';
+    }
+  }
+  const seg = `<div class="seg" style="display:grid;grid-template-columns:1fr 1fr;margin-bottom:10px"><button class="${sortMode === 'default' ? 'on' : ''}"${act('rosterSort', 'default')}>預設</button><button class="${sortMode === 'sales' ? 'on' : ''}"${act('rosterSort', 'sales')}>銷售量</button><button class="${sortMode === 'perHour' ? 'on' : ''}"${act('rosterSort', 'perHour')}>單位工時銷售量</button><button class="${sortMode === 'hours' ? 'on' : ''}"${act('rosterSort', 'hours')}>排班歷史時數</button></div>`;
+  let html = seg + `<div class="cap soft">${esc(note)}</div>`; // 2026-12-05：不在 App 裡新增女僕（名冊由後台直接維護）
+  html += card(joinRows(maids, m => { return `<button class="row" id="maid-${esc(m.id)}" style="width:100%;min-height:60px;opacity:${m.active === false ? .6 : 1}"${act('rosterMaidStats', m.id)}>${rankOf ? `<b style="width:24px;flex:none;color:var(--ink-soft)">${rankOf(m)}</b>` : ''}${maidAvatar(m)}<div class="grow stack" style="gap:3px;text-align:left"><span class="row g8"><b>${esc(m.name)}</b>${m.active === false ? '<span class="pill-off">停用</span>' : ''}${m.rank ? pill(m.rank, 'var(--green-deep)', 'var(--green-pale)') : ''}${creditPill(m.coserID)}</span><span class="cap soft">${m.studentNo ? `學號 ${esc(m.studentNo)}・` : ''}${m.coserID ? `登入帳號：${esc(maidLoginAccount(m))}` : '還沒連女僕帳號（不能排班）'}</span></div>${metricTextOf ? `<b class="num" style="flex:none">${esc(metricTextOf(m))}</b>` : ''}${icon('chevron-right', 18, 3)}</button>`; }), 'p12');  return { title: '女僕名冊', cls: 'narrowcol', html: html + testNotice() };
 }
 
 // ================= 女僕店排班、信用分（2026-11-06） =================
@@ -7889,6 +7928,7 @@ const A = {
   // 女僕名冊個人頁（2026-12-05 追加定案：點女僕看基本資料＋個人業績；編輯表單改從個人頁開）
   openRosterMaid(id) { U.rosterMaid = id; },
   rosterMaidBack() { U.rosterMaid = null; },
+  rosterSort(mode) { U.rosterSort = ['sales', 'perHour', 'hours'].includes(mode) ? mode : 'default'; },
   rosterMaidStats(id) { U.stats = { month: today().slice(0, 7), maidID: id, day: null, payroll: false, fromRoster: id }; U.section = 'maidStats'; U.stack = []; scrollTop(); },
   statsDay(day) { const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false }); st.day = st.day === day ? null : day; },
   statsPayroll() { const st = (U.stats ||= { month: today().slice(0, 7), maidID: null, day: null, payroll: false }); st.payroll = true; st.maidID = null; },
