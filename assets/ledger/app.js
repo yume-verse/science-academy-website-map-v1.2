@@ -4217,6 +4217,8 @@ function viewMsHome() {
     const lblHtml = x.memberCode ? `<span class="gname"${act('openGuestInfo', x.memberCode, x.id)}>${lbl}</span>` : lbl;
     if (x.kind === 'interact' || x.kind === 'basic') return `<button class="row" style="width:100%;min-height:48px" id="todo-svc-${esc(x.id)}"${act(x.kind === 'basic' ? 'maidBasicDone' : 'maidInteractDone', x.id)}><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lblHtml}</b><span class="cap soft">${sub}</span></span><span class="cbtn">完成</span></button>` + (x.kind === 'basic' && LIVE && cancellationTarget('basic', x.id) ? `<div class="row" style="justify-content:flex-end"><button class="cbtn ghost" id="todo-svc-cancel-${esc(x.id)}"${act('maidBasicCancel', x.id)}>取消這筆登記</button></div>` : '');
     if (LIVE && x.kind === 'addon') return `<button class="row" style="width:100%;min-height:48px" id="todo-svc-${esc(x.id)}"${addonDoneAction(x, 'maidAddonDone', x.id)}${LIVE.maidBusy ? ' disabled' : ''}><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lblHtml}</b><span class="cap soft">${sub}</span></span><span class="cbtn">完成</span></button>` + addonCancelButton(x);
+    // 線上實體拍立得：走既有 printTodoHTML（「完成」→進寄存配保管號），不要落到下方無按鈕的一般列
+    if (LIVE && isPrintTodo(x)) return printTodoHTML(x, lbl);
     // 線上拍立得（2026-12-11 修復・終審 F-X3）：女僕主動把照片傳給客人，不用客人先傳訊息；一張一則，交付成立就核銷這一張
     if (LIVE && x.kind === 'item' && x.label === ONLINE_CHEKI_LABEL) return `<div class="row" id="todo-svc-${esc(x.id)}"><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lblHtml}</b><span class="cap soft">${sub}</span></span><button class="cbtn" id="todo-cheki-${esc(x.id)}"${act('openChekiDeliver', x.id)}${busyAttr()}>交付照片</button></div>`;
     return `<div class="row" id="todo-svc-${esc(x.id)}"><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lblHtml}</b><span class="cap soft">${sub}</span></span></div>`;
@@ -9341,6 +9343,8 @@ async function sendServiceCancel(login, target) {
   }
 }
 function shopTodoRowHTML(g, s) {
+  // 線上實體拍立得：走既有 printTodoHTML（「完成」→進寄存配保管號）；後端會拒絕用一般「核銷」處理這一類
+  if (isPrintTodo(s)) return `<div class="todo-row">${printTodoHTML(s, esc(s.displayLabel || s.label))}</div>`;
   let actionBtn = '';
   if (s.kind === 'basic' || s.kind === 'interact' || s.kind === 'addon') actionBtn = `<button class="cbtn"${addonDoneAction(s, 'shopTodoDone', s.kind, s.id)}${SHOP_TODOS.busy ? ' disabled' : ''}>完成</button>`;
   // 登記取消（2026-12-11 裁示第 3 項）：基礎互動登記任何店員都能取消（後端 /link/shop/basic-cancel，訂單與計費列一起取消）
