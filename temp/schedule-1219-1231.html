@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>希恩絲學院 試營運排班草稿 12/19–12/31</title>
+<title>希恩絲學院 試營運正式班表 12/19–12/31</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: "Hiragino Sans", "PingFang TC", "Microsoft JhengHei", sans-serif; background: #f6f1e7; color: #1c2b3a; padding: 20px 14px 46px; }
@@ -60,26 +60,26 @@
 <body>
 <div class="wrap">
   <header>
-    <h1>希恩絲學院・試營運排班<span class="draft">草稿・可編輯</span></h1>
+    <h1>希恩絲學院・試營運排班<span class="draft">正式版・可編輯</span></h1>
     <div class="sub">2026 年 12 月 19 日 – 12 月 31 日</div>
   </header>
 
   <div class="notes">
     <b>玩法</b>：人名可以<b>拖到別的班次</b>（手機：先點一下人名、再點目標班次），點人名上的 <b>×</b> 或把人名拖到下方紅色區就能刪除；有空缺時按 <b>＋加入</b>，會列出那個時段有登記有空的人讓妳選。改動會自動存在這台裝置的瀏覽器裡；改完按上方「複製排班結果」，貼回 LINE 就能傳給小希。<br>
     <b>原則</b>：平日每班上限 2 人、週末 3 人；面試高分者優先跟ここ同班。被拖到「沒有登記」的班次，人名會變粉紅色提醒。<br>
-    <b>特別日</b>：12/19 白天教育訓練、19:00 晚開；12/31 19:00 打烊（無晚班）；12/25・26・27・29 已取消店休、改為正常營業（那幾天當初是店休，多數人沒登記，班次大多還空著）。
+    <b>特別日</b>：12/19 白天教育訓練、19:00 晚開；12/25・26・27・29 正常營業；12/31 全日公休（全員公休）。本頁已與正式班表同步（2026-12-21）。
   </div>
 
   <div class="toolbar">
     <button id="copyBtn">📋 複製排班結果（貼回 LINE）</button>
-    <button id="resetBtn">↺ 重設回小希的草稿版</button>
+    <button id="resetBtn">↺ 重設回正式班表</button>
   </div>
 
   <div id="days"></div>
 
   <div class="tally"><h2>每人班數（即時計算）</h2><div id="tallyBody"></div></div>
 
-  <footer>希恩絲學院 Science Academy ・ 排班草稿（未定案）</footer>
+  <footer>希恩絲學院 Science Academy ・ 正式班表</footer>
 </div>
 
 <div id="trash">🗑 拖到這裡刪除</div>
@@ -102,8 +102,8 @@ const DAYS = [
     { p:"中", t:"16:00–19:00", fixed:"教育訓練" },
     { p:"晚", t:"19:00–22:00", pool:["01","奈洛","小凜","小右"], init:["ここ","小凜","01"] } ]},
   { d:"12/20", w:"日", cap:3, shifts:[
-    { p:"早", t:"13:00–16:00", pool:["小凜","小芷","立羽","01"], init:["立羽","小芷","01"] },
-    { p:"中", t:"16:00–19:00", pool:["小凜","小芷","立羽","01"], init:["立羽","小凜","01"] },
+    { p:"早", t:"13:00–16:00", pool:["小凜","立羽","01"], init:["立羽","小凜","01"] },
+    { p:"中", t:"16:00–19:00", pool:["小凜","立羽","01"], init:["立羽","小凜","01"] },
     { p:"晚", t:"19:00–22:00", pool:["塔塔","諾"], init:["ここ","塔塔"] } ]},
   { d:"12/21", w:"一", cap:2, shifts:[
     { p:"早", t:"13:00–16:00", pool:["佩佩"], init:["佩佩","ここ"] },
@@ -121,23 +121,23 @@ const DAYS = [
     { p:"早", t:"13:00–16:00", pool:["佩佩","小右"], init:["佩佩","やき"] },
     { p:"中", t:"16:00–19:00", pool:["佩佩","小右","凜楓","愛香","餘曦"], init:["佩佩","やき"] },
     { p:"晚", t:"19:00–22:00", pool:["小右","愛香","月瀨","餘曦"], init:["月瀨","愛香","やき"] } ]},
-  { d:"12/25", w:"五", cap:2, tag:"店休", shifts:[
+  { d:"12/25", w:"五", cap:2, shifts:[
     { p:"早", t:"13:00–16:00", pool:["塔塔","餘曦"], init:["塔塔","餘曦"] },
-    { p:"中", t:"16:00–19:00", pool:["小凜","小芷"], init:[] },
-    { p:"晚", t:"19:00–22:00", pool:["小凜"], init:[] } ]},
-  { d:"12/26", w:"六", cap:3, tag:"店休", shifts:[
+    { p:"中", t:"16:00–19:00", pool:["小凜","餘曦"], init:["餘曦","小凜"] },
+    { p:"晚", t:"19:00–22:00", pool:["小凜","餘曦"], init:["餘曦"] } ]},
+  { d:"12/26", w:"六", cap:3, shifts:[
     { p:"早", t:"13:00–16:00", pool:["立羽","小凜","月瀨"], init:["立羽","小凜","月瀨"] },
     { p:"中", t:"16:00–19:00", pool:["立羽","小凜","月瀨"], init:["立羽","小凜","月瀨"] },
     { p:"晚", t:"19:00–22:00", pool:["立羽"], init:[] } ]},
-  { d:"12/27", w:"日", cap:3, tag:"店休", shifts:[
-    { p:"早", t:"13:00–16:00", pool:["小凜","小芷","愛香"], init:["愛香","小凜"] },
-    { p:"中", t:"16:00–19:00", pool:["小凜","小芷","愛香"], init:["愛香","小芷"] },
+  { d:"12/27", w:"日", cap:3, shifts:[
+    { p:"早", t:"13:00–16:00", pool:["小凜","愛香"], init:["愛香","小凜"] },
+    { p:"中", t:"16:00–19:00", pool:["小凜","愛香"], init:["愛香"] },
     { p:"晚", t:"19:00–22:00", pool:[], init:[] } ]},
   { d:"12/28", w:"一", cap:2, shifts:[
     { p:"早", t:"13:00–16:00", pool:["凜楓","佩佩","月瀨","諾","阿咩","小右"], init:["佩佩","やき"] },
     { p:"中", t:"16:00–19:00", pool:["月瀨","諾","愛香","鴨梨梨","小右"], init:["鴨梨梨","やき"] },
     { p:"晚", t:"19:00–22:00", pool:["小西","愛香","鴨梨梨","小晏","諾","小右"], init:["やき","小晏"] } ]},
-  { d:"12/29", w:"二", cap:2, tag:"店休", shifts:[
+  { d:"12/29", w:"二", cap:2, shifts:[
     { p:"早", t:"13:00–16:00", pool:["みお"], init:[] },
     { p:"中", t:"16:00–19:00", pool:["餘曦","凜楓","みお"], init:[] },
     { p:"晚", t:"19:00–22:00", pool:["小晏"], init:[] } ]},
@@ -145,12 +145,12 @@ const DAYS = [
     { p:"早", t:"13:00–16:00", pool:["立羽","愛香","鴨梨梨","阿咩","小右"], init:["立羽","阿咩"] },
     { p:"中", t:"16:00–19:00", pool:["立羽","愛香","鴨梨梨","小晏","小右"], init:["立羽","小右"] },
     { p:"晚", t:"19:00–22:00", pool:["奈洛","愛香","鴨梨梨","小晏","月瀨","小右"], init:["愛香","奈洛"] } ]},
-  { d:"12/31", w:"四", cap:2, tag:"19:00 打烊", shifts:[
-    { p:"早", t:"13:00–16:00", pool:["佩佩","愛香","鴨梨梨","阿咩","月瀨","餘曦"], init:["鴨梨梨","餘曦"] },
-    { p:"中", t:"16:00–19:00", pool:["凜楓","愛香","鴨梨梨","月瀨","餘曦"], init:["凜楓","月瀨"] },
-    { p:"晚", t:"19:00–22:00", fixed:"打烊・無晚班" } ]}
+  { d:"12/31", w:"四", cap:2, closed:true, tag:"全日公休", shifts:[
+    { p:"早", t:"13:00–16:00", fixed:"全日公休" },
+    { p:"中", t:"16:00–19:00", fixed:"全日公休" },
+    { p:"晚", t:"19:00–22:00", fixed:"全日公休" } ]}
 ];
-const KEY = "sci-schedule-1219-v5";
+const KEY = "sci-schedule-1219-v6";
 let state = load();
 let drag = null;   // {di, si, name}
 let picked = null; // click-to-move selection
@@ -218,7 +218,7 @@ function render(){
     const box = document.createElement("div"); box.className = "day" + (day.closed ? " closed" : "");
     const h = document.createElement("h2");
     h.textContent = day.d + "（" + day.w + "）";
-    if(day.closed){ const t = document.createElement("span"); t.className = "tag"; t.textContent = "店休"; h.appendChild(t); }
+    if(day.closed){ const t = document.createElement("span"); t.className = "tag"; t.textContent = day.tag || "店休"; h.appendChild(t); }
     else if(day.tag){ const t = document.createElement("span"); t.className = "tag"; t.textContent = day.tag; h.appendChild(t); }
     box.appendChild(h);
     (day.shifts||[]).forEach((sh, si)=>{
@@ -301,9 +301,9 @@ trash.addEventListener("dragleave", ()=> trash.classList.remove("over"));
 trash.addEventListener("drop", e => { e.preventDefault(); if(drag) removeName(drag.di, drag.si, drag.name); drag = null; trash.classList.remove("show","over"); });
 
 function summaryText(){
-  const lines = ["希恩絲學院排班草稿 12/19–12/31（coco 調整版）"];
+  const lines = ["希恩絲學院正式班表 12/19–12/31"];
   DAYS.forEach((day, di)=>{
-    if(day.closed){ lines.push(day.d + "（" + day.w + "）店休"); return; }
+    if(day.closed){ lines.push(day.d + "（" + day.w + "）" + (day.tag || "店休")); return; }
     lines.push(day.d + "（" + day.w + "）" + (day.tag ? " " + day.tag : ""));
     (day.shifts||[]).forEach((sh, si)=>{
       if(sh.fixed){ lines.push("  " + sh.p + " " + sh.t + "：" + sh.fixed); return; }
