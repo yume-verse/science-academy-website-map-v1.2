@@ -1013,7 +1013,7 @@ let toastTimer=0;
 function mapToast(){const el=$('#mapToast');if(!el)return;el.textContent=ui('mapSwitchMsg');el.classList.add('on');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('on'),2200)}
 
  
-const CAL_API='https://yumeverse-api-test.yume-verse-studio.workers.dev';
+const CAL_API='https://yumeverse-api.yume-verse-studio.workers.dev';
 const CAL_WD={zh:['日','一','二','三','四','五','六'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],ja:['日','月','火','水','木','金','土']};
 const CAL_MON_EN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const CAL_PER={zh:{'早班':'早班','中班':'中班','晚班':'晚班'},en:{'早班':'Morning','中班':'Afternoon','晚班':'Evening'},ja:{'早班':'早番','中班':'中番','晚班':'遅番'}};
@@ -1966,7 +1966,7 @@ RV.show=function(id,from,tab){
     inp.focus();
     const tryGo=async()=>{btn.disabled=true;err.hidden=true;
       try{
-        const r=await fetch('https://yumeverse-api-test.yume-verse-studio.workers.dev/vault/handout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw:inp.value})});
+        const r=await fetch('https://yumeverse-api.yume-verse-studio.workers.dev/vault/handout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pw:inp.value})});
         if(r.status===403)throw new Error('pw');if(r.status===429)throw new Error('rate');if(!r.ok)throw new Error('srv');
         const b=await r.blob(),u=URL.createObjectURL(b),a=document.createElement('a');
         a.href=u;a.download='investor-handout.pdf';document.body.append(a);a.click();a.remove();
