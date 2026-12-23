@@ -1616,7 +1616,7 @@ async function seatClearExpiredSeats() {
   render();
 }
 // ===== 女僕店排班、信用分（照 MaidSchedule.swift，2026-11-06 第一階段） =====
-// 營業時間 13:00–22:00：2026-12-05 改三班制（早班 13:00–16:00、中班 16:00–19:00、晚班 19:00–22:00）；每班最多 2 人。有女僕排班的日子是營業日，沒有的是公休日。
+// 營業時間 13:00–22:00：2026-12-05 改三班制（早班 13:00–16:00、中班 16:00–19:00、晚班 19:00–22:00）；每班人數上限 2026-12-23 起依星期分開（平日 2 人、週六 3 人、週日早・中 3 人、晚 2 人，見 schedMax）。有女僕排班的日子是營業日，沒有的是公休日。
 // 有簽約當女僕的 Coser 帳號（女僕名冊有連到、在店裡）才能排班。店鋪管理、女僕管理兩個帳號都能處理班表。
 // 業績只算拍立得、豪華照片組；每工時業績＝業績 ÷ 實際工時（報到到下班）。超過 2 人想排：業績 60%＋信用分 40%（暫行）。
 // 信用分：初始 100；班前 24 小時內請假 −5、4 小時內 −10。未到只更新狀態，不扣分。
@@ -1629,7 +1629,7 @@ const periodAt = mins => PERIODS.find(p => mins >= PERIOD_MIN[p][0] && mins < PE
 const SHIFT_STATUS = ['草稿', '已排班', '已確認出勤', '已報到', '已下班', '請假', '未到', '已取消'];
 const SHIFT_ACTIVE = ['草稿', '已排班', '已確認出勤', '已報到', '已下班'];
 const CREDIT_KINDS = ['臨時請假（24 小時內）', '臨時請假（4 小時內）', '未到', '預約放鳥', '更正'];
-const SCHED = { version: '2026-11-09 v2（暫行：業績 60%＋信用 40%）', max: 2, credit: 100, leave24: -5, leave4: -10, wPerf: 0.6, wCredit: 0.4, lookback: 90, k: 7, early: 30 * SEAT_MIN, noShowAfter: 30 * SEAT_MIN, deadlineDay: 25, perfKinds: ['polaroidSolo', 'polaroidDuo', 'digitalSolo', 'digitalDuo', 'drawingPlate', 'magicSpell', 'polaroid', 'digitalPhoto'] };
+const SCHED = { version: '2026-12-23 v3（暫行：業績 60%＋信用 40%；每班上限平日 2 人、週六 3 人、週日早・中 3 人、晚 2 人）', credit: 100, leave24: -5, leave4: -10, wPerf: 0.6, wCredit: 0.4, lookback: 90, k: 7, early: 30 * SEAT_MIN, noShowAfter: 30 * SEAT_MIN, deadlineDay: 25, perfKinds: ['polaroidSolo', 'polaroidDuo', 'digitalSolo', 'digitalDuo', 'drawingPlate', 'magicSpell', 'polaroid', 'digitalPhoto'] };
 const schedule = () => (S.schedule ||= { availability: [], shifts: [], credits: [] });
 const availID = a => `${a.maidID}|${a.day}|${a.period}`;
 const shiftStart = (day, p) => { const d = dayDate(day); d.setMinutes(PERIOD_MIN[p][0]); return d.getTime(); };
@@ -1646,7 +1646,9 @@ const isScheduleManager = u => u?.role === 'maidManager' || u?.role === 'shopMan
     const maidOf = u => u?.role === 'coser' && u.maidAccount === true && u.coserID ? seatBoard().maids.find(m => m.active !== false && m.coserID === u.coserID.toLowerCase()) || null : null;
 const shiftByID = id => schedule().shifts.find(x => x.id === id) || null;
 const slotMembers = (day, p, drafts = true) => schedule().shifts.filter(x => x.day === day && x.period === p && SHIFT_ACTIVE.includes(x.status) && (drafts || x.status !== '草稿')).sort((a, b) => cmp(a.maidName, b.maidName));
-const openSeats = (day, p) => Math.max(0, SCHED.max - slotMembers(day, p).length);
+/** 每班人數上限（2026-12-23 Yume 定案，依星期分開；取代一律 2 人）：平日（週一～週五）2 人、週六 3 人、週日早・中 3 人、晚 2 人 */
+const schedMax = (day, p) => { const wd = dayDate(day).getDay(); return wd === 6 ? 3 : wd === 0 ? (p === '晚班' ? 2 : 3) : 2; };
+const openSeats = (day, p) => Math.max(0, schedMax(day, p) - slotMembers(day, p).length);
 const isBusinessDay = day => schedule().shifts.some(x => x.day === day && SHIFT_ACTIVE.includes(x.status) && x.status !== '草稿');
 const myShifts = maidID => schedule().shifts.filter(x => x.maidID === maidID && x.status !== '草稿').sort((a, b) => cmp(a.day, b.day) || (PERIODS.indexOf(a.period) - PERIODS.indexOf(b.period)));
 const availOn = (day, p) => schedule().availability.filter(a => a.day === day && a.period === p);
@@ -1717,7 +1719,7 @@ function shiftLeave(id, reason, user, now = nowMs()) {
   Object.assign(x, { status: '請假', leaveAt: now, leaveReason: text, updatedBy: user.id });
   return pen && x.coserID ? addCredit({ id: `CR-${x.id}-leave`, coserID: x.coserID, maidID: x.maidID, at: now, kind: pen[0], points: pen[1], shiftID: x.id, note: text, by: user.id }) : null;
 }
-/** 產生這個月的班表草稿：熱門時段先排，每班最多 SCHED.max（2）人；已公布的不動，原本的草稿重排 */
+/** 產生這個月的班表草稿：熱門時段先排，每班上限依星期（平日 2 人、週六 3 人、週日早・中 3 人、晚 2 人）；已公布的不動，原本的草稿重排 */
 function generateSchedule(mk, user, now = nowMs()) {
   checkSchedManager(user); const sc = schedule();
   sc.shifts = sc.shifts.filter(x => !(x.status === '草稿' && x.day.startsWith(mk + '-')));
@@ -1733,7 +1735,7 @@ function publishSchedule(mk, user) { checkSchedManager(user); const list = sched
 function assignShift(day, p, maidID, replacing, user, now = nowMs()) {
   checkSchedManager(user); const m = seatBoard().maids.find(x => x.id === maidID && x.active !== false); if (!m) fail('找不到這位女僕。');
   if (!m.coserID) fail('這位女僕還沒連到女僕帳號，請先在女僕名冊填女僕帳號。'); if (now >= shiftEnd(day, p)) fail('這一班已經結束了。');
-  if (slotMembers(day, p).some(x => x.maidID === m.id)) fail('她已經在這一班了。'); if (!openSeats(day, p)) fail(`這一班已經 ${SCHED.max} 個人了。`);
+  if (slotMembers(day, p).some(x => x.maidID === m.id)) fail('她已經在這一班了。'); if (!openSeats(day, p)) fail(`這一班已經 ${schedMax(day, p)} 個人了。`);
   const x = { id: newShiftID(day, p, m.id), maidID: m.id, coserID: m.coserID, maidName: m.name, day, period: p, status: '已排班', substituteFor: replacing || null, reason: replacing ? `補班（${replacing}）` : '管理端加排', createdBy: user.id };
   schedule().shifts.push(x); return x;
 }
@@ -3838,13 +3840,13 @@ function viewSchedule() {
       const biz = PERIODS.some(p => slotMembers(d, p, false).length);
       return card(`<div class="row"><b class="grow">${esc(dayText(d))}</b>${biz ? '<span class="pill" style="background:var(--pink-pale);color:var(--pink-deep)">營業日</span>' : '<span class="pill-off">公休</span>'}</div>`
         + PERIODS.map(p => { const mem = slotMembers(d, p, false), others = sc.shifts.filter(x => x.day === d && x.period === p && ['請假', '未到'].includes(x.status));
-          return `<button class="slot-row" id="shop-slot-${d}-${PERIOD_CODE[p]}"${act('openSlotView', `${d}|${p}`)}><span class="stack" style="gap:2px;text-align:left;min-width:92px"><b class="sub">${p}</b><span class="cap soft">${periodTime(p)}</span></span><span class="grow row wrap" style="gap:6px">${mem.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]}">${esc(x.maidName)}</span>`).join('')}${others.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]};text-decoration:line-through">${esc(x.maidName)}</span>`).join('')}${!mem.length && !others.length ? '<span class="cap soft">沒班</span>' : ''}</span><b class="num cap">${mem.length}/${SCHED.max}</b>${icon('chevron-right', 16, 3)}</button>`; }).join(''), 'sched-day');
+          return `<button class="slot-row" id="shop-slot-${d}-${PERIOD_CODE[p]}"${act('openSlotView', `${d}|${p}`)}><span class="stack" style="gap:2px;text-align:left;min-width:92px"><b class="sub">${p}</b><span class="cap soft">${periodTime(p)}</span></span><span class="grow row wrap" style="gap:6px">${mem.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]}">${esc(x.maidName)}</span>`).join('')}${others.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]};text-decoration:line-through">${esc(x.maidName)}</span>`).join('')}${!mem.length && !others.length ? '<span class="cap soft">沒班</span>' : ''}</span><b class="num cap">${mem.length}/${schedMax(d, p)}</b>${icon('chevron-right', 16, 3)}</button>`; }).join(''), 'sched-day');
     }).join('') : card(empty('calendar', `${monthLabel(mk)} 沒有可顯示的已公布班次`));
     return { title: '女僕班表', cls: 'narrowcol', html: html + testNotice() };
   }
   html += card(`<div class="row g8 wrap"><span class="cap bold soft">全月可上班時段 ${avail.length}・${new Set(avail.map(a => a.maidID)).size} 人填</span><span class="cap bold soft">草稿 ${drafts}</span><span class="cap bold soft">已公布 ${pub}</span><span class="cap bold soft">截止 ${deadlineText(mk)}</span></div>`
     + `<div class="row g8 wrap">${btn('產生班表草稿', 'askGenerate', null, { kind: 'secondary', ic: 'sparkles', cls: 'sched-generate', dis: !avail.length })}${drafts ? btn(`公布 ${drafts} 個班`, 'askPublish', null, { ic: 'check', cls: 'sched-publish' }) : ''}</div>`
-    + `<div class="cap soft">產生：熱門時段先排，每班最多 ${SCHED.max} 人；超過時照優先分數（業績 60%＋信用分 40%，暫行）。已公布的班不會動。公布後女僕才看得到。</div>`);
+    + `<div class="cap soft">產生：熱門時段先排，平日每班最多 2 人、週六 3 人、週日早・中 3 人、晚 2 人；超過時照優先分數（業績 60%＋信用分 40%，暫行）。已公布的班不會動。公布後女僕才看得到。</div>`);
   const vac = vacancies(t);
   if (vac.length) html += card(stitle('要補班', vac.length, 'var(--orange-deep)') + vac.map(x => `<div class="row" id="vacancy-${esc(x.id)}"><div class="grow stack" style="gap:2px"><b class="sub">${esc(shiftLabel(x))}</b><span class="cap" style="color:var(--orange-deep)">${esc(x.maidName)} ${x.status}${x.leaveReason ? `：${esc(x.leaveReason)}` : ''}</span></div><button class="cbtn"${act('openSlot', `${x.day}|${x.period}`, x.id)}>找人補班</button></div>`).join(HR));
   const days = monthDays(mk).filter(d => d >= t && (sc.shifts.some(x => x.day === d && x.status !== '已取消') || sc.availability.some(a => a.day === d)));
@@ -3852,7 +3854,7 @@ function viewSchedule() {
     const biz = sc.shifts.some(x => x.day === d && SHIFT_ACTIVE.includes(x.status));
     return card(`<div class="row"><b class="grow">${esc(dayText(d))}</b>${biz ? (isBusinessDay(d) ? '<span class="pill" style="background:var(--pink-pale);color:var(--pink-deep)">營業日</span>' : '<span class="pill-off">草稿</span>') : '<span class="pill-off">公休</span>'}</div>`
       + PERIODS.map(p => { const mem = slotMembers(d, p), others = sc.shifts.filter(x => x.day === d && x.period === p && ['請假', '未到'].includes(x.status)), av = availOn(d, p).length;
-        return `<button class="slot-row" id="slot-${d}-${PERIOD_CODE[p]}"${act('openSlot', `${d}|${p}`)}><span class="stack" style="gap:2px;text-align:left;min-width:92px"><b class="sub">${p}</b><span class="cap soft">${periodTime(p)}</span></span><span class="grow row wrap" style="gap:6px">${mem.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]}">${esc(x.maidName)}</span>`).join('')}${others.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]};text-decoration:line-through">${esc(x.maidName)}</span>`).join('')}${!mem.length && !others.length ? `<span class="cap soft">${av ? `${av} 人可以` : '沒人填'}</span>` : ''}</span><b class="num cap">${mem.length}/${SCHED.max}</b>${icon('chevron-right', 16, 3)}</button>`; }).join(''), 'sched-day');
+        return `<button class="slot-row" id="slot-${d}-${PERIOD_CODE[p]}"${act('openSlot', `${d}|${p}`)}><span class="stack" style="gap:2px;text-align:left;min-width:92px"><b class="sub">${p}</b><span class="cap soft">${periodTime(p)}</span></span><span class="grow row wrap" style="gap:6px">${mem.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]}">${esc(x.maidName)}</span>`).join('')}${others.map(x => `<span class="mchip" style="background:${SHIFT_TONE[x.status][0]};color:${SHIFT_TONE[x.status][1]};text-decoration:line-through">${esc(x.maidName)}</span>`).join('')}${!mem.length && !others.length ? `<span class="cap soft">${av ? `${av} 人可以` : '沒人填'}</span>` : ''}</span><b class="num cap">${mem.length}/${schedMax(d, p)}</b>${icon('chevron-right', 16, 3)}</button>`; }).join(''), 'sched-day');
   }).join('') : card(empty('calendar', `${monthLabel(mk)} 還沒有人填可以上班的時間`));
   const ordered = rosterBySales(seatBoard().maids);
   const maids = ordered.maids.filter(m => m.coserID);
@@ -3872,10 +3874,10 @@ function sheetSlot(sh) {
     if (['草稿', '已排班', '已確認出勤'].includes(x.status) && now < en) b.push(`<button class="cbtn ghost" id="slot-cancel-${esc(x.id)}"${act('askCancelShift', x.id)}>取消</button>`);
     return b.length ? `<div class="row g8 wrap" style="justify-content:flex-end">${b.join('')}</div>` : '';
   };
-  let body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p).length}/${SCHED.max}</b></div>`
+  let body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p).length}/${schedMax(day, p)}</b></div>`
     + (mem.length ? mem.map(x => `<div class="stack g8" id="slot-member-${esc(x.id)}"><div class="row"><span class="grow stack" style="gap:2px"><b>${esc(x.maidName)}</b><span class="cap soft">${[x.checkInAt ? `報到 ${clockText(x.checkInAt)}` : '', x.checkOutAt ? `下班 ${clockText(x.checkOutAt)}` : '', x.leaveReason ? `請假：${x.leaveReason}` : '', x.substituteFor ? '補班' : ''].filter(Boolean).map(esc).join('・') || esc(x.reason || '')}</span></span>${creditPill(x.coserID)}${statusPill(x.status)}</div>${acts(x)}</div>`).join(HR) : empty('user-round', '這一班還沒有人')));
   const cands = slotCandidates(day, p, now), full = !openSeats(day, p);
-  body += card(stitle(sh.replacing ? '找人補班（有填這一班可以的人）' : '可以排的人（有填這一班可以）', cands.length) + (cands.length ? cands.map((c, i) => `<div class="row" id="cand-${esc(c.maid.id)}"><span class="grow stack" style="gap:2px"><span class="row g8"><b>${i + 1}. ${esc(c.maid.name)}</b>${c.preferred ? '<span class="pill" style="background:var(--green-pale);color:var(--green-deep)">優先希望</span>' : ''}</span><span class="cap soft">分數 ${c.score.toFixed(2)}・業績每小時 ${money(Math.round(c.rate))}・信用 ${c.credit}・這個月 ${c.assigned} 班</span></span><button class="cbtn green" id="assign-${esc(c.maid.id)}"${act('slotAssign', c.maid.id)}${full || now >= en ? ' disabled' : ''}>排入</button></div>`).join(HR) : empty('user-round', '沒有其他人填這一班可以')) + (full ? `<div class="cap" style="color:var(--orange-deep)">這一班已經 ${SCHED.max} 個人了。</div>` : ''));
+  body += card(stitle(sh.replacing ? '找人補班（有填這一班可以的人）' : '可以排的人（有填這一班可以）', cands.length) + (cands.length ? cands.map((c, i) => `<div class="row" id="cand-${esc(c.maid.id)}"><span class="grow stack" style="gap:2px"><span class="row g8"><b>${i + 1}. ${esc(c.maid.name)}</b>${c.preferred ? '<span class="pill" style="background:var(--green-pale);color:var(--green-deep)">優先希望</span>' : ''}</span><span class="cap soft">分數 ${c.score.toFixed(2)}・業績每小時 ${money(Math.round(c.rate))}・信用 ${c.credit}・這個月 ${c.assigned} 班</span></span><button class="cbtn green" id="assign-${esc(c.maid.id)}"${act('slotAssign', c.maid.id)}${full || now >= en ? ' disabled' : ''}>排入</button></div>`).join(HR) : empty('user-round', '沒有其他人填這一班可以')) + (full ? `<div class="cap" style="color:var(--orange-deep)">這一班已經 ${schedMax(day, p)} 個人了。</div>` : ''));
   return sheetFrame({ title: `${p}・${dayText(day).replace(/^\d+月/, '')}`, left: tb('返回', 'closeSheet'), body });
 }
 
@@ -3886,7 +3888,7 @@ function sheetSlot(sh) {
 function sheetSlotView(sh) {
   const { day, period: p } = sh;
   const mem = schedule().shifts.filter(x => x.day === day && x.period === p && x.status !== '草稿' && x.status !== '已取消').sort((a, b) => cmp(a.maidName, b.maidName));
-  const body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p, false).length}/${SCHED.max}</b></div>`
+  const body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p, false).length}/${schedMax(day, p)}</b></div>`
     + (mem.length ? mem.map(x => { const m = seatBoard().maids.find(y => y.id === x.maidID); return `<button class="row" id="shop-member-${esc(x.id)}" style="width:100%;min-height:52px"${act('openMaidProfile', x.maidID)}><i class="dot" style="background:#${m?.colorHex || '9A918A'}"></i><b class="grow" style="text-align:left">${esc(x.maidName)}</b>${statusPill(x.status)}${icon('chevron-right', 16, 3)}</button>`; }).join(HR) : empty('user-round', '這一班還沒有人'))
    );
   return sheetFrame({ title: `${p}・${dayText(day).replace(/^\d+月/, '')}`, left: tb('返回', 'closeSheet'), body });
@@ -8460,7 +8462,7 @@ const A = {
   },
   askGenerate() {
     const mk = scheduleMonth(), drafts = schedule().shifts.filter(x => x.status === '草稿' && x.day.startsWith(mk + '-')).length;
-    ask(`產生 ${monthLabel(mk)} 的班表草稿？`, `照大家填的時段排，每班最多 ${SCHED.max} 人。${drafts ? `原本的 ${drafts} 個草稿會重排；` : ''}已公布的班不會動。`, [{ label: '產生草稿', run: () => perform(() => generateSchedule(mk, U.user), n => `已產生 ${n} 個班（草稿）`) }], '取消');
+    ask(`產生 ${monthLabel(mk)} 的班表草稿？`, `照大家填的時段排，平日每班最多 2 人、週六 3 人、週日早・中 3 人、晚 2 人。${drafts ? `原本的 ${drafts} 個草稿會重排；` : ''}已公布的班不會動。`, [{ label: '產生草稿', run: () => perform(() => generateSchedule(mk, U.user), n => `已產生 ${n} 個班（草稿）`) }], '取消');
   },
   askPublish() {
     const mk = scheduleMonth(), n = schedule().shifts.filter(x => x.status === '草稿' && x.day.startsWith(mk + '-')).length;
