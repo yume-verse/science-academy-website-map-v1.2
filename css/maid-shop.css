@@ -56,10 +56,6 @@ dialog.maid-shop::backdrop{background:#12184493;backdrop-filter:blur(2px)}
   width:100%;max-width:206px;aspect-ratio:6/7;padding:9px 9px 30px;transform:rotate(-5deg);justify-self:center;
   background:white;border:1px solid #dcc9b2;box-shadow:1px 5px 10px #5433312b;
 }
-.ms-photo::before{
-  content:"";position:absolute;top:-8px;left:32%;width:36%;height:21px;transform:rotate(8deg);
-  background:repeating-linear-gradient(45deg,#ec96acd9 0 6px,#fabaccdb 6px 12px);
-}
 .ms-photo::after{content:"♡";position:absolute;bottom:0;right:12%;color:#b23860;font:700 24px/1.4 var(--serif)}
 .ms-photo img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 8%;background:radial-gradient(circle at 60% 55%,#fff6dc,#f4b3c8)}
 .ms-intro h3::before{content:"";display:block;height:3px;width:42px;background:var(--gold);margin-bottom:14px}

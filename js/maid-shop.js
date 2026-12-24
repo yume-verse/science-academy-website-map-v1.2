@@ -339,9 +339,9 @@
         note(tr('用 LINE 登入，挑喜歡的拍立得。還不是會員，登入後也能直接加入。',
           'Sign in with LINE to pick a photo. Not a member yet? You can join right after.',
           'LINEでログインして、お気に入りのチェキを選びましょう。会員でない方も、そのまま入会できます。')),
-        el('small', '', tr(`${device}會一直保持登入，借用別人的時候記得登出。`,
-          'This device will keep you signed in. On a shared device, please sign out when you finish.',
-          'この端末ではログインしたままになります。共用の端末では、最後にログアウトしてください。')));
+        el('small', '', tr(`${device}會一直保持登入。`,
+          'This device will keep you signed in.',
+          'この端末ではログインしたままになります。')));
       screen(0, group('ms-welcome', photo, intro), next(tr('用 LINE 登入','Sign in with LINE','LINEでログイン'), lineStart));
     }
 
