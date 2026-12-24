@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <script>
+// 從左上角對話登入 LINE 回來：授權碼先從網址清掉，再載入追蹤程式。
+if(/^#chat(code|err)=/.test(location.hash)){
+  try{sessionStorage.setItem('sa.chat.return',location.hash)}catch{}
+  history.replaceState(history.state,'',location.pathname+location.search);
+}
+</script>
+<script>
 // 授權碼只交給小舖，先從網址清掉再載入追蹤程式。
 if(/^#shop(code|err)=/.test(location.hash)){
   try{sessionStorage.setItem('sa.shop.return',location.hash)}catch{window.shopStorageError=true}
@@ -667,7 +674,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}
 <div class="swipe" id="mapSwipe" aria-hidden="true"></div>
 <div class="swipe" id="mapToast" aria-hidden="true"></div>
 <div class="rv-pop" id="calPop" hidden><div class="rv-back" id="calBack"></div><div class="pn" id="calPn" role="dialog" aria-modal="true" aria-labelledby="calT"><div class="pn-h"><h2 id="calT"></h2><button class="pn-x" id="calX">×</button></div><div class="pn-b" id="calB"></div></div></div>
-<div id="chatPop" hidden><div class="chat-back" id="chatBack"></div><div class="pn chat-pn" role="dialog" aria-modal="true" aria-labelledby="chatT"><div class="pn-h"><h2 id="chatT">跟小希對話</h2><button class="pn-x" id="chatX" aria-label="關閉">×</button></div><div class="chat-log" id="chatLog" aria-live="polite"></div><div class="chat-bar"><input id="chatIn" type="text" maxlength="500" autocomplete="off" placeholder="想跟我說什麼呢？"><button class="btn" id="chatSend" type="button">送出</button></div></div></div>
+<div id="chatPop" hidden><div class="chat-back" id="chatBack"></div><div class="pn chat-pn" role="dialog" aria-modal="true" aria-labelledby="chatT"><div class="pn-h"><h2 id="chatT">跟小希對話</h2><button class="pn-x" id="chatX" aria-label="關閉">×</button></div><div class="chat-who" id="chatWho" hidden></div><div class="chat-log" id="chatLog" aria-live="polite"></div><div class="chat-bar"><input id="chatIn" type="text" maxlength="500" autocomplete="off" placeholder="想跟我說什麼呢？"><button class="btn" id="chatSend" type="button">送出</button></div></div></div>
 
 <section id="room" aria-live="polite"><div class="flash"></div><div class="wrap" id="roomBody"></div></section>
 
@@ -951,11 +958,25 @@ function init(cfg){
   function chatStore(store,key){let v=null;try{v=store.getItem(key)}catch(e){}if(!v){v=chatUuid();try{store.setItem(key,v)}catch(e){}}return v}
   function chatAdd(text,cls){const d=document.createElement('div');d.className='chat-msg '+cls;d.textContent=text;chatLog.append(d);chatLog.scrollTop=chatLog.scrollHeight;return d}
   function chatNotice(){chatLog.innerHTML='';const d=document.createElement('div');d.className='chat-msg x notice';d.textContent=ui('chatNotice');const tail=document.createElement('span');const a=document.createElement('a');a.href='/privacy';a.target='_blank';a.rel='noopener';a.textContent=ui('chatPolicy');tail.append(ui('chatTailPre'),a,ui('chatTailPost'));d.append(document.createElement('br'),document.createElement('br'),tail);chatLog.append(d)}
-  function chatSyncLang(){$('#chatT').textContent=ui('cwChat');chatIn.placeholder=ui('chatPh');chatSendBtn.textContent=ui('chatSend');if(!chatStarted&&!chatPop.hidden)chatNotice()}
+  // 登入 LINE 的主人改走 js/xiaoxi-member.js；載入失敗就照舊當訪客聊
+  let chatM=null,chatMLoad=null;
+  function chatMember(){
+    if(!chatMLoad)chatMLoad=new Promise((ok,no)=>{
+      const css=document.createElement('link');css.rel='stylesheet';css.href='css/xiaoxi-member.css?v=41b15304';document.head.append(css);
+      Promise.all([window.LineLogin||loadScript('js/line-login.js?v=5e018999'),loadScript('js/xiaoxi-member.js?v=948e32b8')]).then(()=>ok(chatM=window.XiaoxiMember({who:$('#chatWho'),log:chatLog,input:chatIn,sendBtn:chatSendBtn,add:chatAdd,notice:chatNotice,T,lang:()=>LANG,error:()=>ui('chatErr'),slow:()=>ui('chatSlow')})),no);
+    }).catch(e=>{chatMLoad=null;throw e});
+    return chatMLoad;
+  }
+  function chatSyncLang(){$('#chatT').textContent=ui('cwChat');chatIn.placeholder=ui('chatPh');chatSendBtn.textContent=ui('chatSend');if(!chatStarted&&!chatPop.hidden&&!chatM?.member)chatNotice();chatM?.sync()}
   window.__chatSync=chatSyncLang;
-  function chatOpen(){cwClose();chatPop.hidden=false;if(!chatStarted&&!chatLog.childElementCount)chatNotice();chatSyncLang();setTimeout(()=>{try{chatIn.focus()}catch(e){}},60)}
-  function chatCloseFn(){chatPop.hidden=true}
-  async function chatSubmit(){const text=chatIn.value.trim();if(!text||chatBusy)return;chatBusy=true;chatSendBtn.disabled=true;chatIn.value='';chatStarted=true;chatAdd(text,'me');const wait=chatAdd('……','x');try{const r=await fetch(CHAT_API+'/web/xiaoxi/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:chatStore(localStorage,'sa_web_visitor'),sessionId:chatStore(sessionStorage,'sa_web_session'),text,lang:LANG})});const j=await r.json().catch(()=>null);wait.remove();if(r.status===429)chatAdd(ui('chatSlow'),'x');else if(j&&j.ok)chatAdd(j.reply,'x');else chatAdd(ui('chatErr'),'x')}catch(e){wait.remove();chatAdd(ui('chatErr'),'x')}chatBusy=false;chatSendBtn.disabled=false;try{chatIn.focus()}catch(e){}}
+  function chatOpen(){cwClose();chatPop.hidden=false;if(!chatStarted&&!chatLog.childElementCount)chatNotice();chatSyncLang();if(!chatM)try{if(localStorage.getItem('sa.shop.auth')||sessionStorage.getItem('sa.shop.auth'))chatIn.disabled=chatSendBtn.disabled=true}catch(e){}chatMember().then(m=>m.open()).catch(()=>{chatIn.disabled=chatSendBtn.disabled=false}).then(()=>{if(!chatIn.disabled&&!chatPop.hidden)try{chatIn.focus()}catch(e){}})}
+  function chatCloseFn(){chatPop.hidden=true;chatM?.close()}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!chatPop.hidden)chatM?.wake()});
+  function chatGuest(text){
+    const v=chatStore(localStorage,'sa_web_visitor');
+    return fetch(CHAT_API+'/web/xiaoxi/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visitorId:v,visitorKey:chatStore(localStorage,'sa_web_visitor_key'),sessionId:chatStore(sessionStorage,'sa_web_session.'+v),text,lang:LANG})});
+  }
+  async function chatSubmit(){const text=chatIn.value.trim();if(!text||chatBusy||chatIn.disabled)return;if(chatM?.member){chatIn.value='';return chatM.send(text)}chatBusy=true;chatSendBtn.disabled=true;chatIn.value='';chatStarted=true;chatAdd(text,'me');const wait=chatAdd('……','x');try{let r=await chatGuest(text);if(r.status===409){try{localStorage.removeItem('sa_web_visitor');localStorage.removeItem('sa_web_visitor_key')}catch(e){}r=await chatGuest(text)}const j=await r.json().catch(()=>null);wait.remove();if(r.status===429)chatAdd(ui('chatSlow'),'x');else if(j&&j.ok)chatAdd(j.reply,'x');else chatAdd(ui('chatErr'),'x')}catch(e){wait.remove();chatAdd(ui('chatErr'),'x')}chatBusy=false;chatSendBtn.disabled=false;try{chatIn.focus()}catch(e){}}
   $('#cwChatBtn').addEventListener('click',chatOpen);
   $('#chatX').addEventListener('click',chatCloseFn);
   $('#chatBack').addEventListener('click',chatCloseFn);
@@ -963,6 +984,7 @@ function init(cfg){
   chatIn.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();chatSubmit()}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!chatPop.hidden)chatCloseFn()});
   document.addEventListener('keydown',e=>{if(e.key==='Escape')cwClose()});
+  try{if(sessionStorage.getItem('sa.chat.return'))chatOpen()}catch(e){}
 
    
   const SFXP={action:4,nav:3,control:2,panel:1,tap:0},sfxBag={},sfxLast={},sfxVoices=new Set();
