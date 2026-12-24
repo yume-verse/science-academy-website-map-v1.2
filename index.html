@@ -1875,7 +1875,7 @@ function showShop(sp,from){
     if(!shopFiles){
       const css=document.createElement('link');css.rel='stylesheet';css.href='css/maid-shop.css?v=ea4e0e31';
       const style=new Promise((ok,no)=>{css.onload=ok;css.onerror=no;document.head.append(css)});
-      shopFiles=Promise.all([style,loadScript('js/maid-shop.js?v=de8492c4')]).catch(e=>{css.remove();shopFiles=null;throw e});
+      shopFiles=Promise.all([style,loadScript('js/line-login.js?v=5e018999'),loadScript('js/maid-shop.js?v=6f338f5b')]).catch(e=>{css.remove();shopFiles=null;throw e});
     }
     shopFiles.then(()=>{if(d.open)window.MaidShop(d)}).catch(()=>{
       const retry=document.createElement('button');retry.className='btn';retry.onclick=load;

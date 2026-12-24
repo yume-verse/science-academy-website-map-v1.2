@@ -197,30 +197,40 @@
       }
     }
 
-    // 商店專用一次性授權。跨分頁只留驗證用亂數，用過或過期就移除。
-    async function lineStart() {
-      const verifier = random();
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
-      const until = Date.now() + 600000;
-      put('verifier', {verifier, until}, true);
-      setTimeout(() => {
-        if (get('verifier', true)?.until === until) put('verifier', null, true);
-      }, 600000);
-      const result = await api('/auth/line/start', {challenge: base64url(digest)}, null);
-      const url = safeURL(result.url, ['access.line.me']);
-      if (!url) throw {error: 'line_auth_failed'};
-      location.assign(url);
+    // 商店專用一次性授權，按鈕共用 js/line-login.js。跨分頁只留驗證用亂數，用過或過期就移除。
+    const lineLogin = how => window.LineLogin({...how, otherCls: 'ms-link',
+      request: async challenge => (await api('/auth/line/start', {challenge}, null)).url,
+      save(proof) {
+        put('verifier', proof, true);
+        setTimeout(() => {
+          if (get('verifier', true)?.until === proof.until) put('verifier', null, true);
+        }, proof.until - Date.now());
+      },
+      fail(e) {
+        if (!dialog.open) return;
+        if (!e) return live.replaceChildren();
+        warn(messages[e.status === 429 ? 'rate_limited' : e.status === 503 ? 'shop_paused' : e.error] || messages.line_auth_failed);
+      }
+    });
+    // LINE App 自動登入會失敗（例如無痕瀏覽），再試同一種還是失敗，所以改給網頁登入。
+    function loginFailed(key) {
+      const auto = !['shop_paused', 'line_not_bound', 'line_cancelled'].includes(key);
+      login(key === 'line_cancelled' ? {offer: true} : {web: auto});
+      warn(auto && touch ? tr('LINE 這次沒有登入成功，請改用網頁登入。', 'LINE sign-in didn’t go through. Please sign in on the web.', 'LINEでログインできませんでした。ウェブからログインしてください。')
+        : messages[key] || messages.line_auth_failed);
     }
     async function finish(code, verifier) {
       try { await accept(await api('/auth/line/finish', {code, verifier}, null)); }
       catch (e) {
         if (auth?.stage === 'ready') throw e;
         if (!e.status || e.status >= 500) { login(); warn(messages[e.status ? 'shop_paused' : 'offline'], () => finish(code, verifier)); }
-        else { save(null); login(); warn(messages[e.error] || messages.line_state_invalid); }
+        else { save(null); loginFailed(e.error || 'line_state_invalid'); }
       }
     }
     async function start() {
       const {enabled} = await api('/config', undefined, null);
+      // 試買的人從 LINE 回來可能換了瀏覽器，那裡沒有試買記號；能不能登入仍由伺服器決定。
+      try { if (sessionStorage.getItem(MS + 'return')?.startsWith('#shopcode=')) put('test', Date.now() + 3 * 86400000, true); } catch {}
       if (!enabled && !testing()) return closed();
       const proof = get('verifier', true);
       if (proof && proof.until <= Date.now()) put('verifier', null, true);
@@ -232,13 +242,13 @@
         if (hash?.startsWith('#shoperr=')) {
           const key = hash.slice(9);
           if (auth?.stage === 'ready') return shelf();
-          if (auth?.stage === 'wait') join(); else login();
-          warn(messages[key] || messages.line_auth_failed); return;
+          if (auth?.stage !== 'wait') return loginFailed(key);
+          join(); warn(messages[key] || messages.line_auth_failed); return;
         }
         save(null);
         if (!proof?.verifier || !(proof.until > Date.now())) {
-          login(); warn(tr('請回到原本的瀏覽器，再用 LINE 登入一次。',
-            'Please return to the original browser and sign in again.', '元のブラウザに戻って、もう一度ログインしてください。')); return;
+          login({offer: true}); warn(tr('你從 LINE 回到了另一個瀏覽器。在這裡再按一次，就能登入。',
+            'LINE brought you back to a different browser. Tap once more here to sign in.', '別のブラウザに戻りました。ここでもう一度押すとログインできます。')); return;
         }
         return finish(hash.slice(10), proof.verifier);
       }
@@ -333,7 +343,7 @@
       body.querySelector('p').style.whiteSpace = 'pre-line';
       progress.remove();
     }
-    function login() {
+    function login(how) {
       const photo = portraitPhoto();
       const intro = group('ms-intro', heading(tr('歡迎來到小舖','Welcome to the shop','お店へようこそ')),
         note(tr('用 LINE 登入，挑喜歡的拍立得。還不是會員，登入後也能直接加入。',
@@ -342,7 +352,15 @@
         el('small', '', tr(`${device}會一直保持登入。`,
           'This device will keep you signed in.',
           'この端末ではログインしたままになります。')));
-      screen(0, group('ms-welcome', photo, intro), next(tr('用 LINE 登入','Sign in with LINE','LINEでログイン'), lineStart));
+      const sign = lineLogin(how);
+      intro.append(sign.other);
+      screen(0, group('ms-welcome', photo, intro), sign.main);
+      // 登入可能在另一個分頁完成；回到這裡就直接接上。
+      resume = () => {
+        const saved = get('auth', true);
+        if (saved?.stage !== 'ready') return sign.wake();
+        auth = saved; run(shelf, true);
+      };
     }
 
     function image(item) {
