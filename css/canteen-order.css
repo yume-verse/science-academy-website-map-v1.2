@@ -1,0 +1,97 @@
+/* 線上訂餐沿用食堂菜單面板的紙色、分頁和餐點列，這裡只補視窗、數量按鈕和訂單。 */
+dialog.canteen-order{width:min(760px,100vw - 42px);max-width:none;max-height:min(86vh,760px);max-height:min(86dvh,760px);padding:0;margin:auto;color:var(--ink);overscroll-behavior:contain}
+dialog.canteen-order:not([open]){display:none}
+dialog.canteen-order::backdrop{background:#12184493;backdrop-filter:blur(2px)}
+.canteen-order :focus-visible{outline:3px solid #a62556;outline-offset:2px}
+.canteen-order .pn-h{flex:none}
+.canteen-order .pn-h h2{flex:none}
+.canteen-order .pn-x{margin-left:auto}
+.co-seat{display:flex;gap:.45em;min-width:0;white-space:nowrap;padding:3px 12px;border:2px solid var(--line);border-radius:99px;background:#fff;font:700 15px/1.4 var(--sans)}
+.co-seat:empty{display:none}
+.co-seat span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.co-seat b{flex:none}
+.co-body{flex:1 1 auto;min-height:0;overflow:auto;outline:none!important;-webkit-overflow-scrolling:touch}
+.co-body>:not(.co-menu){padding:22px 26px}
+.co-body h3{margin:0 0 8px;color:var(--navy);font:700 clamp(20px,3vw,25px)/1.4 var(--serif)}
+.co-body p{margin:0 0 12px;line-height:1.75}
+.co-center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:270px}
+.co-center p{max-width:27em;text-wrap:pretty}
+.co-body .co-small{font-size:14px;color:#4b5075}
+.co-body .co-hours{font:700 20px/1.6 var(--sans);color:var(--navy);font-variant-numeric:tabular-nums}
+.co-link{display:inline-block;padding:9px 4px;margin-bottom:8px;color:var(--navy);font-weight:700;text-underline-offset:4px}
+button.co-link{border:0;background:none;font:700 15px/1.5 var(--sans);text-decoration:underline;cursor:pointer}
+.co-swap{display:block;min-height:44px;margin:0 auto 10px;color:#4b5075!important;font-size:14px!important}
+.canteen-order .co-join{display:grid;gap:7px;margin:4px 0 14px;padding-left:1.4em;font-weight:600;line-height:1.7;text-align:left}
+.co-join li::marker{color:#96264b;font-weight:800}
+.co-qr{display:block;width:160px;height:160px;margin:2px 0 10px;border:1px solid #dcc7a6;border-radius:10px;background:#fff}
+.canteen-order .co-away{display:grid;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.co-away li{display:grid;gap:2px;padding:12px 16px;border:2px solid #22295a33;border-left:5px solid var(--gold);border-radius:10px;background:#fff;line-height:1.7}
+.co-away b{font:700 17px/1.5 var(--serif);color:var(--navy)}
+.co-live{flex:none;padding:9px 22px;background:#ffe6ef;color:#6d203e;font-size:14px;font-weight:600;text-align:center}
+.co-live:empty,.co-foot:empty{display:none}
+.co-foot{flex:none;display:flex;align-items:center;justify-content:flex-end;gap:12px;padding:12px 22px 16px;border-top:2px solid #22295a1f;background:var(--paper)}
+.co-foot .btn{justify-content:center;text-align:center;text-decoration:none}
+.co-foot .btn:disabled,.co-step button:disabled{opacity:.45;cursor:default}
+.co-sum{margin-right:auto;display:grid;line-height:1.35;font-size:14px}
+.co-sum b{font-size:21px;color:var(--navy);font-variant-numeric:tabular-nums}
+.canteen-order[aria-busy] .co-body,.canteen-order[aria-busy] .co-foot{pointer-events:none}
+.canteen-order[aria-busy] .co-foot .btn{opacity:.6}
+/* 菜單：分頁留在上面，餐點列往下捲。 */
+.canteen-order .menu{min-height:0;perspective:none;grid-template-columns:150px 1fr;align-items:start}
+.canteen-order .menu .lp{position:sticky;top:0;align-self:stretch;min-height:420px}
+.canteen-order .menu .rp{padding:4px 22px 14px}
+.canteen-order .menu .it.hasimg{grid-template-columns:84px 1fr auto;gap:2px 14px;align-items:start}
+.canteen-order .menu .it.hasimg .th{grid-row:1/4}
+.canteen-order .menu .it .co-step{grid-column:2/-1;justify-self:end;margin-top:4px}
+.co-step{display:inline-flex;align-items:center;gap:4px}
+.co-step button{width:44px;height:44px;border:2px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-size:20px;line-height:1;box-shadow:0 2px 0 var(--line)}
+.co-step output{min-width:1.9em;text-align:center;font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.co-sent{display:block;width:100%;padding:12px 22px;border:0;border-bottom:2px solid #22295a1f;background:#FBF3DC;color:var(--navy);font-weight:700;text-align:left}
+.co-sent.bad{background:#ffe6ef;color:#6d203e}
+/* 確認與進度 */
+.co-line{display:flex;align-items:center;gap:12px}
+.co-line>:first-child{flex:1;min-width:0;overflow-wrap:anywhere}
+.co-line i{min-width:4.6em;text-align:right;font-style:normal;font-weight:700;font-variant-numeric:tabular-nums}
+.co-lines .co-line{padding:9px 0;border-bottom:1.5px dotted #22295a44;font-weight:600}
+.co-total{padding:14px 0;font-weight:700}
+.co-total b{font-size:23px;color:var(--navy);font-variant-numeric:tabular-nums}
+.co-review label{display:block;margin:4px 0 6px;font-weight:700}
+.co-review textarea{width:100%;margin-bottom:14px;padding:10px 12px;border:2px solid #22295a66;border-radius:10px;background:#fff;color:var(--ink);font:500 16px/1.6 var(--sans);resize:vertical}
+.co-orders{display:grid;gap:12px;margin-top:12px}
+.co-order{padding:12px 16px;border:2px solid #22295a33;border-radius:12px;background:#fff}
+.co-order p{margin:6px 0;font-weight:600}
+.co-order .co-line{align-items:baseline;font-size:14px}
+.co-order b{font-size:15px}
+.co-order em{flex:none;padding:2px 10px;border-radius:99px;background:#F3E6D3;color:var(--navy);font-style:normal;font-weight:700}
+.co-order.placed em{background:var(--navy);color:#fff}
+.co-order.failed em{background:#F4B3C8;color:#571a33}
+@media(min-width:641px){
+  .canteen-order .menu .lp{display:block;padding:18px 16px;border-right:3px solid #D2A64A;border-bottom:0}
+  .canteen-order .menu .lp button{width:100%;margin:0 0 8px;padding:10px 12px}
+}
+@media(max-width:640px){
+  dialog.canteen-order{width:calc(100vw - 18px);height:100%;max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px - env(safe-area-inset-bottom))}
+  .canteen-order .pn-h{padding:10px 12px 10px 18px}
+  .co-body{display:flex;flex-direction:column}
+  .co-body>*{flex:none}
+  .co-body>:not(.co-menu){padding:18px 18px 22px}
+  .co-body>.co-center{flex:1 0 auto}
+  .canteen-order .menu{grid-template-columns:1fr}
+  .canteen-order .menu .lp{z-index:2;min-height:0}
+  .canteen-order .menu .lp button{flex:1;min-height:44px;text-align:center}
+  .canteen-order .menu .rp{padding:0 16px 14px}
+  .co-foot{padding:12px 14px 16px;gap:10px}
+  .co-foot .btn{flex:1;padding:.55em .6em;line-height:1.35}
+  .co-sum{flex:none}
+  .co-lines .co-line{flex-wrap:wrap}
+  .co-lines .co-line>:first-child{flex-basis:100%}
+  .co-lines .co-line i{margin-left:auto}
+}
+@media(max-height:550px){
+  dialog.canteen-order{max-height:calc(100dvh - 16px)}
+  .canteen-order .pn-h{padding:5px 12px 6px 18px}
+  .co-foot{padding:7px 14px 11px}
+  .co-center{min-height:0;justify-content:flex-start}
+  .canteen-order .menu .lp{min-height:0}
+}
+@media(prefers-reduced-motion:reduce){.canteen-order .btn{transition:none}}
