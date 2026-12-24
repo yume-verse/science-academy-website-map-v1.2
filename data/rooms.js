@@ -453,14 +453,17 @@ window.SITE_ROOMS = {
     maidlab: {
       building: 'clubhouse', base: [1125, 634],
       chars: [{ src: 'assets/img/maid_heart.webp', ar: 0.5, x: 300, y: 600, h: 400, from: 'l',
-        line: { zh: '主人，歡迎來到女僕研究社！這份心意，請收下。', en: 'Welcome to the Maid Research Club, Master! This heart is for you.', ja: 'ご主人様、メイド研究会へようこそ！この気持ち、受け取ってください。' } }],
+        line: { zh: '主人，歡迎來到女僕研究社！這份心意，請收下。', en: 'Welcome to the Maid Research Club, Master! This heart is for you.', ja: 'ご主人様、メイド研究会へようこそ！この気持ち、受け取ってください。' },
+        actions: [{ spot: 'shop', label: { zh: '買線上拍立得', en: 'Buy online Polaroids', ja: 'オンラインチェキを買う' } }] }],
       scene: { src: 'assets/img/room_maidlab.webp', srcLarge: 'assets/img/room_maidlab.webp', width: 1125, height: 634,
         alt: { zh: '放課後女僕研究社的社團教室：木課桌椅、講台、黑板與甜點推車', en: 'The Maid Research Club room: wooden desks, a podium, a blackboard and a dessert cart', ja: '放課後メイド研究会の部室：木の机と椅子、演台、黒板とデザートワゴン' } },
       name: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
       role: { zh: '社團教室', en: 'Club room', ja: '部室' },
       lead: { zh: '放課後，女僕們在這裡研究怎麼把服務做得更好。', en: 'After school, the maids gather here to study how to serve even better.', ja: '放課後、メイドたちがここで、もっと良いおもてなしを研究しています。' },
-      info: [{ zh: '放課後，女僕們在這裡研究怎麼把服務做得更好——泡茶的溫度、端盤子的姿勢、迎接主人的第一句話，都在這間教室裡反覆練習。', en: 'After school, the maids study here how to serve even better — the temperature of the tea, how to carry a tray, the first words of welcome — all practised again and again in this room.', ja: '放課後、メイドたちはここで、もっと良いおもてなしを研究しています。お茶の温度、トレイの持ち方、ご主人様への最初のひとこと——すべてこの教室で繰り返し練習しています。' }],
+      info: [{ zh: '放課後，女僕們在這裡研究怎麼把服務做得更好——泡茶的溫度、端盤子的姿勢、迎接主人的第一句話，都在這間教室裡反覆練習。', en: 'After school, the maids study here how to serve even better — the temperature of the tea, how to carry a tray, the first words of welcome — all practised again and again in this room.', ja: '放課後、メイドたちはここで、もっと良いおもてなしを研究しています。お茶の温度、トレイの持ち方、ご主人様への最初のひとこと——すべてこの教室で繰り返し練習しています。' },
+        { zh: '桌上的拍立得相機是社團的小舖，會員可以在這裡買線上拍立得和小道具。', en: 'The instant camera on the desk is our Polaroid Shop. Members can buy online Polaroids and little extras here.', ja: '机の上のチェキカメラが、部のチェキのお店です。会員の方はここでオンラインチェキや小物を買えます。' }],
       spots: [
+        { id: 'shop', nodot: true, r: [593, 376, 64, 58], art: { src: 'maidlab_desk', r: [518.34, 363.77, 159.79, 68.38] }, label: { zh: '買線上拍立得', en: 'Buy online Polaroids', ja: 'オンラインチェキを買う' }, panel: { type: 'shop', title: { zh: '拍立得小舖', en: 'Polaroid Shop', ja: 'チェキのお店' } } },
         { id: 'podium', r: [701, 264, 74, 68], label: { zh: '講台：社團介紹', en: 'Podium: about the club', ja: '演台：部の紹介' }, primary: true,
           panel: { type: 'doc', title: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
             body: [
