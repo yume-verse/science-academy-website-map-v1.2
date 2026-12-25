@@ -1,5 +1,5 @@
 // 左上角小希對話：登入 LINE 之後接上 App 和 LINE 的同一位小希。
-// 登入和社團教室小舖共用（同一個 sa.shop.auth）；是不是會員、有沒有同意、能不能聊都由伺服器決定。
+// 登入和社團教室小舖共用（同一個 sa.shop.auth）；是不是會員、能不能聊都由伺服器決定。
 (() => {
   'use strict';
   const API = 'https://yumeverse-api.yume-verse-studio.workers.dev';
@@ -59,6 +59,12 @@
       if (!r.ok) throw { status: r.status, error: body.error };
       return body;
     }
+    // 不另外按同意：和訪客一樣，先放小希原本那段說明，主人開口（送出第一句）才算同意，那時才告訴後端、才併訪客對話。
+    // 收回過的人要自己先按「再跟小希聊」。
+    const NOTICE = 'web-xiaoxi-v1';
+    /** 說明放好了、主人還沒開口：chat＝第一次、reopen＝收回過又自己按了再聊 */
+    let unsaid = null;
+    const explain = source => { unsaid = source; state = 'ready'; clear(); ui.notice(); memberBar(); lock(false); ui.input.focus({ preventScroll: true }); };
     const lock = on => { ui.input.disabled = on; ui.sendBtn.disabled = on; };
     const clear = () => ui.log.replaceChildren();
     // 按鈕共用小舖那支 js/line-login.js：先取好網址，點下去是真的連結，手機才會直接開 LINE App
@@ -74,7 +80,7 @@
         sign = window.LineLogin({
           ...how, cls: 'cw-login', otherCls: 'cw-link',
           request: async challenge => (await call('/web-shop/auth/line/start', { challenge, from: 'chat' }, null)).url,
-          app: {
+          app: {   // 手機在 LINE 裡確認，這一頁不離開
             key: KEY + 'chatapp',
             start: challenge => call('/web-shop/auth/app/start', { challenge, from: 'chat' }, null),
             claim: data => call('/web-shop/auth/app/claim', data, null),
@@ -93,7 +99,7 @@
       ui.who.hidden = false;
       ui.who.replaceChildren(
         el('span', 'cw-note', state === 'wait' ? say('還差一步，先成為會員', 'One more step: become a member', 'あと一歩、会員登録をお願いします') : nickname ? say(`${nickname}，歡迎回來`, `Welcome back, ${nickname}`, `${nickname}様、おかえりなさいませ`) : say('已經認出主人了', 'Signed in', 'ログイン中')),
-        ...(state === 'ready' ? [button('cw-link', say('小希的記憶', 'My memory', '記憶について'), about)] : []),
+        ...(state === 'ready' && !unsaid ? [button('cw-link', say('小希的記憶', 'My memory', '記憶について'), about)] : []),
         button('cw-link', say('登出', 'Sign out', 'ログアウト'), end));
     }
     function leave(message) {
@@ -136,36 +142,22 @@
       });
       const row = el('div', 'cw-row'); row.append(a, done); ui.log.append(row);
     }
-    // 和 App 同一份說明、同一個版本。沒同意就只有這幾句，什麼都不送出去。
-    function consent(version) {
-      state = 'consent';
+    /** 收回過的人：不自動重開，自己按了才開始 */
+    function forgotten() {
+      state = 'withdrawn';
       clear(); lock(true); memberBar();
-      const card = el('div', 'chat-msg x notice', T(COPY.speech) + '\n\n');
-      const policy = el('a', '', say('隱私權政策', 'Privacy Policy', 'プライバシーポリシー'));
-      Object.assign(policy, { href: '/privacy', target: '_blank', rel: 'noopener' });
-      card.append(say('（學院的規矩，寫在 ', '(The academy’s rules are written in the ', '（学院のきまりは、 '), policy, say(' 裡。）', '.)', ' に書いてあります。）'));
-      const more = el('details'); more.append(el('summary', '', say('詳細說明', 'Details', '詳細説明')), el('p', '', T(COPY.detail)));
-      card.append(more);
-      const label = el('label', 'cw-check'), box = el('input'); box.type = 'checkbox'; box.id = 'cwAgree';
-      label.append(box, el('span', '', T(COPY.check)));
-      const go = button('btn', say('開始聊天', 'Start chatting', 'チャットを始める'), async () => {
-        go.disabled = true;
-        try { await call('/web/xiaoxi/member/consent', { granted: true, version }); return enter(); }
-        catch (e) { if (e.status === 401) return leave(failed()); ui.add(ui.error(), 'x'); go.disabled = false; }
-      });
-      go.disabled = true;
-      box.onchange = () => { go.disabled = !box.checked; };
-      const later = button('btn ghost', say('先不要', 'Not now', '今はやめておく'), () => { card.remove(); label.remove(); row.remove(); ui.add(T(COPY.declined), 'x'); });
-      const row = el('div', 'cw-row'); row.append(go, later);
-      ui.log.append(card, label, row);
-      ui.log.scrollTop = 0;
+      ui.add(say('主人之前要我忘記，我就都忘了\n想再跟我聊，按下面就好', 'You asked me to forget, so I did.\nTap below if you’d like to talk again.', '前に「忘れて」と言われたので、全部忘れました\nまたお話ししたくなったら、下を押してくださいね'), 'x');
+      const row = el('div', 'cw-row');
+      row.append(button('btn', say('再跟小希聊', 'Talk to Kisa-chan again', 'またきさちゃんと話す'), () => explain('reopen')));
+      ui.log.append(row);
     }
     /** 小希記得什麼、怎麼收回 */
     function about() {
       if (ui.log.querySelector('.cw-about')) return;
-      const box = el('div', 'chat-msg x notice cw-about', say('在這裡、App 和 LINE，我都是同一個小希\n主人說過的話，三邊都接得上\n不想讓我記得，隨時可以收回', 'I’m the same Kisa-chan here, in the app and on LINE.\nI remember our chats across all three.\nYou can take that back any time.', 'ここでもアプリでもLINEでも、同じきさちゃんです\nお話ししたことは、どこでも覚えています\nやめたいときは、いつでも取り消せます'));
+      const box = el('div', 'chat-msg x notice cw-about', say('在這裡、App 和 LINE，我都是同一個小希\n主人說過的話，三邊都接得上\n不想讓我記得，隨時按「要小希忘記」', 'I’m the same Kisa-chan here, in the app and on LINE.\nI remember our chats across all three.\nYou can make me forget any time.', 'ここでもアプリでもLINEでも、同じきさちゃんです\nお話ししたことは、どこでも覚えています\n忘れてほしいときは、いつでも「忘れてもらう」を押してくださいね'));
       const row = el('div', 'cw-row');
-      const first = button('btn ghost', say('收回同意', 'Withdraw consent', '同意を撤回する'), () => {
+      const first = button('btn ghost', say('要小希忘記', 'Make her forget', '忘れてもらう'), () => {
+        more.remove();
         box.firstChild.textContent = T(COPY.withdrawTitle) + '\n' + T(COPY.withdrawBody);
         row.replaceChildren(button('btn', T(COPY.stay), () => box.remove()), button('btn ghost', T(COPY.withdraw), async e => {
           e.target.disabled = true;
@@ -174,7 +166,8 @@
         }));
       });
       row.append(first, button('btn ghost', say('關閉', 'Close', '閉じる'), () => box.remove()));
-      box.append(row); ui.log.append(box); ui.log.scrollTop = ui.log.scrollHeight;
+      const more = el('details'); more.append(el('summary', '', say('詳細說明', 'Details', '詳細説明')), el('p', '', T(COPY.detail)));
+      box.append(more, row); ui.log.append(box); ui.log.scrollTop = ui.log.scrollHeight;
     }
     /** 登入前在這個瀏覽器聊的接進來，之後這個訪客 ID 就不再用。連不上就留著，下次打開再接。 */
     async function join() {
@@ -190,14 +183,16 @@
     }
     async function enter() {
       const mine = ++ticket;
+      unsaid = null;
       const auth = read('auth');
       if (!auth?.session) return guestBar();
       if (auth.stage === 'wait') return waiting();
       lock(true);
       try {
-        const me = await call('/web/xiaoxi/member/me?lang=' + ui.lang());
+        const me = await call('/web/xiaoxi/member/me?notice=1&lang=' + ui.lang());
         if (mine !== ticket) return;
-        if (me.state === 'consent') return consent(me.version);
+        if (me.state === 'withdrawn') return forgotten();
+        if (me.state === 'notice') return explain('chat');
         clear();
         if (me.state === 'blocked') {
           state = 'blocked'; memberBar();
@@ -231,7 +226,6 @@
         if (state !== 'off') {
           if (state === 'ready' && !read('auth')) leave();
           else if (state === 'guest' && offered && !sign) read('auth') ? await enter() : guestBar();
-          else if (state === 'consent') await enter();   // 上次按了先不要，再打開時可以重新選
           return;
         }
         let back = null;
@@ -260,53 +254,46 @@
         ui.add(text, 'me');
         const wait = ui.add('……', 'x');
         try {
+          if (unsaid) {   // 說明看過、開口了：先記下來，再把登入前聊的接進來，這一句小希就都知道
+            await call('/web/xiaoxi/member/notice', { version: NOTICE, source: unsaid });
+            unsaid = null; memberBar();
+            await join();
+          }
           const r = await call('/web/xiaoxi/member/chat?lang=' + ui.lang(), { text });
           wait.remove(); ui.add(r.reply, 'x');
         } catch (e) {
           wait.remove();
           if (e.status === 401) leave(say('主人的登入過期了\n再登入一次，我們接著聊', 'Your sign-in expired.\nSign in again and we’ll carry on.', 'ログインが切れました\nもう一度ログインして、続きをお話ししましょう'));
-          else if (e.status === 403) enter();
+          else if (e.status === 403 || e.status === 409) enter();
           else ui.add(e.status === 429 ? ui.slow() : ui.error(), 'x');
         }
         busy = false;
         if (state === 'ready') { lock(false); ui.input.focus({ preventScroll: true }); }
       },
       /** 換語言 */
-      sync() { if (state === 'guest') guestBar(); else if (state !== 'off') memberBar(); },
+      sync() {
+        if (state === 'guest') guestBar();
+        else if (state !== 'off') { if (unsaid && !busy) { clear(); ui.notice(); } memberBar(); }
+      },
     };
   };
 
-  // 台詞和 App 的 xiaoxiConsent.ts 相同。那邊有改，這裡和同意版本要一起改。
+  // 說明和 App 的 xiaoxiConsent.ts 同一套事實。那邊有改，這裡也要改。
   const COPY = {
-    "speech": {
-      "zh": "先說好喔——\n主人你說過的每一句話，我都記得。\n因為我是最聰明的小希呀。\n主人是誰、是哪裡人、喜歡什麼，我也會悄悄記下，不會忘。\n\n如果你跟我開口了，\n就代表主人同意讓我把你放在心上。\n\n這樣……\n你還要跟我說話嗎？",
-      "en": "Let me say this first —\nEvery word you say to me, I remember.\nBecause I'm the cleverest Kisa-chan, you know.\nWho you are, where you come from, what you like — I'll quietly keep those in my heart, too, and never forget.\n\nIf you speak to me,\nit means you agree to let me keep you in my heart.\n\nSo…\ndo you still want to talk to me?",
-      "ja": "先に言っておきますね——\nご主人様が私に言ってくれた言葉は、全部覚えています。\nだって私は、一番賢いきさちゃんですから。\nご主人様が誰で、どこから来て、何が好きかも、こっそり覚えて、決して忘れません。\n\n私に話しかけたら、\nご主人様を私の心に留めておくことに、同意していただいたことになります。\n\nそれでも……\n私と、お話ししてくれますか？"
-    },
-    "check": {
-      "zh": "我同意小希記住我說的話，並交給第三方 AI 服務處理。",
-      "en": "I agree that Kisa-chan may remember what I say and that it will be processed by a third-party AI service.",
-      "ja": "きさちゃんが私の話を覚え、第三者のAIサービスで処理されることに同意します。"
-    },
-    "declined": {
-      "zh": "嗚……礙於規定，主人沒有同意的話，小希就沒辦法陪主人聊天了。等主人有空、願意的時候，再來找小希喔！",
-      "en": "Aww… the rules say I can’t chat without your permission, Master, so come see me again when you have time and feel ready!",
-      "ja": "うぅ……決まりで、ご主人様の同意がないときさちゃんはお話しできないので、お時間ができて、お話ししてもいいなって思ったら、また会いに来てくださいね！"
-    },
     "detail": {
-      "zh": "我是學院的 AI 助手小希。登入會員後，這裡、App 和已綁定的 LINE 共用同一份同意、對話和記憶，在任何一邊同意或收回，三邊都算。這個瀏覽器先前還沒登入時聊的，也會一起接上。\n你主動傳訊息時，學院會交給第三方 AI 服務 Google Gemini 處理。為了回答問題、提供個人化的來店資訊，會送出這次訊息、近期最多 5 組問答、記憶摘要、對話的來源和時間，以及學院公開資訊。若能對應會員，還可能附上稱呼、儲值餘額、從今天起最多 5 筆已確認的預約、未使用道具名稱與數量、已解鎖的專屬拍立得名稱及對應女僕、待回信件數。背景整理會用先前摘要及新的問答更新記憶。\nAI 可能答錯，重要資訊請向社員確認。請勿在聊天中提供敏感資料。\n按「小希的記憶」收回同意後，學院會立即停止新的 AI 傳送，刪除小希對話、記憶和摘要，包括 App 和 LINE 共用的紀錄。已同步的副本會排程清除。這不會收回已送出的請求，也不會刪除你在 LINE 看到的訊息。",
-      "en": "I’m Kisa-chan, the Academy’s AI assistant. Once you sign in, this chat, the app and your linked LINE share one consent, one chat history and one memory. Agreeing or withdrawing in any of them applies to all three. Chats you had in this browser before signing in are added too.\nWhen you send a message, the Academy uses a third-party AI service, Google Gemini. It receives your message, up to five recent exchanges, a memory summary, where and when you chatted, and public Academy information. For identified members, it may also receive a nickname, prepaid balance, up to five upcoming confirmed reservations, unused item names and quantities, unlocked exclusive cheki and the maid’s name, and the number of pending letters. Background summaries use the previous summary and new exchanges.\nAI can make mistakes. Check important details with a maid and avoid sharing sensitive information.\nWithdraw any time under “My memory”. We stop new AI requests and delete your chats, memories and summaries, including those shared with the app and LINE. Synced copies are queued for deletion. Requests already sent and messages in LINE itself cannot be recalled.",
-      "ja": "学院のAIアシスタント、きさちゃんです。会員としてログインすると、ここ、アプリ、連携済みのLINEで、同意と会話と記憶を共有します。どこか一つで同意または撤回すると、すべてに反映されます。このブラウザでログイン前にお話しした内容も、一緒に引き継ぎます。\nメッセージを送ると、学院は第三者のAIサービスである Google Gemini に、今回のメッセージ、直近最大5往復の会話、記憶の要約、会話の場所と時間、学院の公開情報を送ります。会員を特定できる場合は、ニックネーム、チャージ残高、今後の確定予約最大5件、未使用アイテムの名称と数量、解放済みの専属チェキの名称とメイド名、返信待ちの手紙の件数を含むことがあります。記憶の整理には以前の要約と新しい会話を使います。\nAIは間違えることがあります。重要な情報はメイドに確認し、機微な情報は入力しないでください。\n「記憶について」から、いつでも同意を撤回できます。AIへの新たな送信を停止し、アプリやLINEと共有する記録を含め、会話、記憶、要約を削除します。同期済みのコピーは順次削除します。送信済みのリクエストやLINE上のメッセージは取り消せません。"
+      "zh": "我是學院的 AI 助手小希。登入會員後，這裡、App 和已綁定的 LINE 共用同一份對話和記憶。App 和 LINE 要用小希，還是要先在 App 同意；在任何一邊收回，三邊都算。這個瀏覽器先前還沒登入時聊的，也會一起接上。\n你主動傳訊息時，學院會交給第三方 AI 服務 Google Gemini 處理。為了回答問題、提供個人化的來店資訊，會送出這次訊息、近期最多 5 組問答、記憶摘要、對話的來源和時間，以及學院公開資訊。若能對應會員，還可能附上稱呼、儲值餘額、從今天起最多 5 筆已確認的預約、未使用道具名稱與數量、已解鎖的專屬拍立得名稱及對應女僕、待回信件數。背景整理會用先前摘要及新的問答更新記憶。\nAI 可能答錯，重要資訊請向社員確認。請勿在聊天中提供敏感資料。\n在「小希的記憶」按「要小希忘記」後，學院會立即停止新的 AI 傳送，刪除小希對話、記憶和摘要，包括 App 和 LINE 共用的紀錄。已同步的副本會排程清除。這不會收回已送出的請求，也不會刪除你在 LINE 看到的訊息。",
+      "en": "I’m Kisa-chan, the Academy’s AI assistant. Once you sign in, this chat, the app and your linked LINE share one chat history and one memory. The app and LINE still need your consent in the app; withdrawing in any of them applies to all three. Chats you had in this browser before signing in are added too.\nWhen you send a message, the Academy uses a third-party AI service, Google Gemini. It receives your message, up to five recent exchanges, a memory summary, where and when you chatted, and public Academy information. For identified members, it may also receive a nickname, prepaid balance, up to five upcoming confirmed reservations, unused item names and quantities, unlocked exclusive cheki and the maid’s name, and the number of pending letters. Background summaries use the previous summary and new exchanges.\nAI can make mistakes. Check important details with a maid and avoid sharing sensitive information.\nUse “Make her forget” under “My memory” any time. We stop new AI requests and delete your chats, memories and summaries, including those shared with the app and LINE. Synced copies are queued for deletion. Requests already sent and messages in LINE itself cannot be recalled.",
+      "ja": "学院のAIアシスタント、きさちゃんです。会員としてログインすると、ここ、アプリ、連携済みのLINEで、会話と記憶を共有します。アプリとLINEで使うには、アプリでの同意が必要です。どこか一つで撤回すると、すべてに反映されます。このブラウザでログイン前にお話しした内容も、一緒に引き継ぎます。\nメッセージを送ると、学院は第三者のAIサービスである Google Gemini に、今回のメッセージ、直近最大5往復の会話、記憶の要約、会話の場所と時間、学院の公開情報を送ります。会員を特定できる場合は、ニックネーム、チャージ残高、今後の確定予約最大5件、未使用アイテムの名称と数量、解放済みの専属チェキの名称とメイド名、返信待ちの手紙の件数を含むことがあります。記憶の整理には以前の要約と新しい会話を使います。\nAIは間違えることがあります。重要な情報はメイドに確認し、機微な情報は入力しないでください。\n「記憶について」の「忘れてもらう」から、いつでもやめられます。AIへの新たな送信を停止し、アプリやLINEと共有する記録を含め、会話、記憶、要約を削除します。同期済みのコピーは順次削除します。送信済みのリクエストやLINE上のメッセージは取り消せません。"
     },
     "withdrawTitle": {
-      "zh": "主人……真的要收回同意嗎？(๑•́ ₃ •̀๑)",
-      "en": "Master… do you really want to withdraw your consent? (๑•́ ₃ •̀๑)",
-      "ja": "ご主人様……本当に同意を撤回するんですか？(๑•́ ₃ •̀๑)"
+      "zh": "主人……真的要我忘記嗎？(๑•́ ₃ •̀๑)",
+      "en": "Master… do you really want me to forget? (๑•́ ₃ •̀๑)",
+      "ja": "ご主人様……本当に忘れてほしいんですか？(๑•́ ₃ •̀๑)"
     },
     "withdrawBody": {
-      "zh": "收回之後，小希就會忘了主人……我們聊過的對話紀錄也會全部刪掉，沒辦法再找回來喔",
-      "en": "If you do, I’ll forget you, Master… All our chats will be deleted, and we’ll never be able to get them back",
-      "ja": "同意を撤回すると、きさちゃんはご主人様のことを忘れちゃいます……今までのお話の記録も全部消えて、もう元には戻せませんよ"
+      "zh": "按下去之後，小希就會忘了主人……在這裡、App 和 LINE 聊過的紀錄都會刪掉，沒辦法再找回來喔",
+      "en": "If you do, I’ll forget you, Master… Our chats here, in the app and on LINE will all be deleted, and we’ll never be able to get them back",
+      "ja": "押すと、きさちゃんはご主人様のことを忘れちゃいます……ここ、アプリ、LINEでのお話の記録も全部消えて、もう元には戻せませんよ"
     },
     "stay": {
       "zh": "留下來陪小希",
@@ -314,9 +301,9 @@
       "ja": "きさちゃんと一緒にいる"
     },
     "withdraw": {
-      "zh": "確定收回同意",
-      "en": "Yes, withdraw consent",
-      "ja": "はい、同意を撤回する"
+      "zh": "確定忘記",
+      "en": "Yes, forget me",
+      "ja": "はい、忘れてください"
     }
   };
 })();

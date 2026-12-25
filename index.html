@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <script>
+// 登入 LINE 回來的這次打開，音樂要接著播（下面的播放器讀）
+window.saLoginBack=/^#(chat|shop|meal)(code|err)=/.test(location.hash);
 // 從左上角對話登入 LINE 回來：授權碼先從網址清掉，再載入追蹤程式。
 if(/^#chat(code|err)=/.test(location.hash)){
   try{sessionStorage.setItem('sa.chat.return',location.hash)}catch{}
@@ -963,8 +965,8 @@ function init(cfg){
   let chatM=null,chatMLoad=null;
   function chatMember(){
     if(!chatMLoad)chatMLoad=new Promise((ok,no)=>{
-      const css=document.createElement('link');css.rel='stylesheet';css.href='css/xiaoxi-member.css?v=41b15304';document.head.append(css);
-      Promise.all([window.LineLogin||loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/xiaoxi-member.js?v=9c535b2f')]).then(()=>ok(chatM=window.XiaoxiMember({who:$('#chatWho'),log:chatLog,input:chatIn,sendBtn:chatSendBtn,add:chatAdd,notice:chatNotice,T,lang:()=>LANG,error:()=>ui('chatErr'),slow:()=>ui('chatSlow')})),no);
+      const css=document.createElement('link');css.rel='stylesheet';css.href='css/xiaoxi-member.css?v=5d9c201b';document.head.append(css);
+      Promise.all([window.LineLogin||loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/xiaoxi-member.js?v=3420bf01')]).then(()=>ok(chatM=window.XiaoxiMember({who:$('#chatWho'),log:chatLog,input:chatIn,sendBtn:chatSendBtn,add:chatAdd,notice:chatNotice,T,lang:()=>LANG,error:()=>ui('chatErr'),slow:()=>ui('chatSlow')})),no);
     }).catch(e=>{chatMLoad=null;throw e});
     return chatMLoad;
   }
@@ -3023,6 +3025,28 @@ window.FireFx = (function () {
   var a=document.getElementById('bgm'),btn=document.getElementById('bgmBtn'),S=window.SiteAssets;if(!a||!btn||!S)return;
   a.volume=0.45;
   var want=false,ready=false,job=null,primed=false;
+  // 去 LINE 登入前記下有沒有在播、哪一首、播到哪；回來接著播。瀏覽器不准自動出聲時，第一次碰畫面就接上。
+  // 在 LINE App 裡確認的登入不離開這一頁，音樂照放；被手機停掉或這一頁被收掉，回來也接得上。
+  var BACK='sa.bgm.back',LEFT='sa.bgm.left',back=null,left=false,gone=false;
+  try{gone=sessionStorage.getItem(LEFT)==='1';sessionStorage.removeItem(LEFT)}catch(e){}
+  if(window.saLoginBack||gone)try{back=JSON.parse(localStorage.getItem(BACK));localStorage.removeItem(BACK);if(!back||!(Date.now()-back.at<9e5))back=null}catch(e){back=null}
+  var muted=!!back&&!back.on;if(muted)back=null;
+  function keep(){try{localStorage.setItem(BACK,JSON.stringify({on:want,path:curPath,t:ready?a.currentTime:back?back.t:0,at:Date.now()}))}catch(e){}}
+  function toLine(e){var l=e.target&&e.target.closest&&e.target.closest('a[href^="https://access.line.me/"],a[href^="https://liff.line.me/"]');if(l){left=true;keep();try{sessionStorage.setItem(LEFT,'1')}catch(e){}}}
+  document.addEventListener('pointerdown',toLine);document.addEventListener('click',toLine);
+  addEventListener('pagehide',function(){if(left)keep()});
+  function here(){
+    if(!left||document.hidden)return;
+    left=false;try{sessionStorage.removeItem(LEFT);localStorage.removeItem(BACK)}catch(e){}
+    if(!want||!ready||!a.paused)return;
+    var p=a.play();if(p&&p.then)p.then(function(){btn.classList.remove('off')},function(){
+      btn.classList.add('off');evs.forEach(function(t){document.addEventListener(t,first,true)});
+    });
+  }
+  document.addEventListener('visibilitychange',here);
+  addEventListener('pageshow',function(e){if(e.persisted)here()});
+  // 原本的分頁可能還開著：這邊接手播了，那邊就停，不會兩邊一起響
+  addEventListener('storage',function(e){if(e.key==='sa.bgm.play'&&e.newValue&&left&&want)off()});
   var SILENT='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
   function play(){var p=a.play();if(p&&p.then)p.then(function(){btn.classList.remove('off')},function(){});else btn.classList.remove('off')}
   function load(fade){
@@ -3035,6 +3059,7 @@ window.FireFx = (function () {
         if(job!==pending)return;
         if(/^blob:/.test(a.src))URL.revokeObjectURL(a.src);
         a.loop=true;a.src=typeof src==='string'?src:URL.createObjectURL(src);ready=true;
+        if(back&&back.path===curPath){var at=back.t;if(at>0)a.addEventListener('loadedmetadata',function(){try{a.currentTime=at<a.duration?at:0}catch(e){}},{once:true})}
         if(want){play();if(fade)fadeTo(0.45,250)}
       }
       if(fade&&!a.paused&&a.volume>0.01)fadeTo(0,150,swap);else swap();
@@ -3048,21 +3073,25 @@ window.FireFx = (function () {
     if(e.type==='keydown'&&/^(Shift|Control|Alt|Meta|Tab|CapsLock)$/.test(e.key))return;
     if(e.type==='pointerup'&&e.pointerType==='mouse'&&e.button!==0)return;
     evs.forEach(function(t){document.removeEventListener(t,first,true)});
-    if(!(e.target&&e.target.closest&&e.target.closest('#bgmBtn')))on();
+    if(!muted&&!(e.target&&e.target.closest&&e.target.closest('#bgmBtn')))on();
   }
   evs.forEach(function(t){document.addEventListener(t,first,true)});
   btn.addEventListener('click',function(e){e.stopPropagation();if(want&&(ready?!a.paused:true))off();else on()});
   S.bgmLoad=load;
-  var curPath=S.BGM;
+  var curPath=back?back.path:S.BGM;
   var fadeTimer=null,fadeSeq=0;
   function fadeTo(target,dur,done){var id=++fadeSeq;if(fadeTimer)clearInterval(fadeTimer);var from=a.volume,t0=Date.now();if(dur<=0){a.volume=target;if(done)done();return}fadeTimer=setInterval(function(){if(id!==fadeSeq){clearInterval(fadeTimer);return}var k=Math.min(1,(Date.now()-t0)/dur);a.volume=from+(target-from)*k;if(k>=1){clearInterval(fadeTimer);fadeTimer=null;if(done)done()}},30)}
   function setPath(path,fromMap){
+    if(fromMap&&(back||path===curPath&&ready))return;
+    back=null;
     curPath=path;ready=false;job=null;
     if(fromMap&&!want)return;
     want=true;
     return load(true);
   }
   S.bgmSet=setPath;S.bgmPath=function(){return curPath};
+  a.addEventListener('playing',function(){if(!back||!ready)return;setTimeout(function(){back=null},4000);try{localStorage.setItem('sa.bgm.play',String(Date.now()))}catch(e){}});
+  if(back)load().then(function(){if(!ready||want)return;var p=a.play();if(p&&p.then)p.then(function(){want=true;btn.classList.remove('off')},function(){})});
 })();
 </script>
 <script src="https://sci-maid.moe/igfix.js" defer></script>
