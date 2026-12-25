@@ -1,0 +1,4 @@
+Contact: mailto:yume.verse.studio@gmail.com
+Expires: 2027-12-26T00:00:00.000Z
+Preferred-Languages: zh-Hant, en, ja
+Canonical: https://sci-maid.moe/.well-known/security.txt

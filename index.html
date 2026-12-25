@@ -2,6 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>
 // 登入 LINE 回來的這次打開，音樂要接著播（下面的播放器讀）
 window.saLoginBack=/^#(chat|shop|meal)(code|err)=/.test(location.hash);
@@ -708,6 +709,8 @@ const RM=false;
 const FINE=matchMedia('(hover:hover) and (pointer:fine)').matches; 
 const PAN=matchMedia('(max-width:640px)');                         
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const safeHref=u=>{const s=String(u==null?'':u).trim();if(!s||s==='#')return '#';if(s.startsWith('/')&&!s.startsWith('//'))return s;try{const url=new URL(s,location.href);if(url.protocol==='https:'||url.protocol==='http:')return url.href}catch(e){}return '#'};
+const safeFrame=u=>{try{const url=new URL(String(u||''),location.href);if(url.protocol==='https:'&&(url.hostname==='tally.so'||url.hostname.endsWith('.tally.so')))return url.href}catch(e){}return 'about:blank'};
 if(new URLSearchParams(location.search).has('debug'))document.body.classList.add('debug');
 
 let C,W,H,state='intro',busy=false,current=null;
@@ -1093,7 +1096,7 @@ function calRender(){const B=$('#calB');if(!B)return;const tp=calTodayParts(),y=
     let tail='';
     if(calState.sel<tp.str)tail=`<p class="sm">${esc(ui('calPastDay'))}</p>`;
     else if(calState.bookable&&!calState.bookable.has(calState.sel))tail=`<p class="sm">${esc(ui('calNotBookable'))}</p>`;
-    else if(calState.bookable)tail=`<a class="btn" href="https://sci-maid.moe/reservation?date=${calState.sel}&lang=${LANG}" target="_blank" rel="noopener">${esc(ui('calBookDay'))} →</a>`;
+    else if(calState.bookable)tail=`<a class="btn" href="https://sci-maid.moe/reservation?date=${/^\d{4}-\d{2}-\d{2}$/.test(calState.sel)?calState.sel:''}&lang=${LANG}" target="_blank" rel="noopener">${esc(ui('calBookDay'))} →</a>`;
     act=`<div class="rcal-act"><div class="sd">${esc(calDayLabel(calState.sel))}</div><div class="sm">${sm}</div>${tail}</div>`}
   B.innerHTML=mbar+wdRow+`<div class="rcal-grid">${cells}</div>`+act}
 function openCal(){const tp=calTodayParts();calState.y=tp.y;calState.m=tp.m;calState.sel=tp.str;
@@ -1976,7 +1979,7 @@ RV.show=function(id,from,tab){
   }
   const pn=$('#rvPn');pn.className='pn'+(panel.paper?' paper':'')+(panel.type==='menu'?' menu-pn':'');
   let title='',body='',foot='';
-  const acts=a=>a&&a.length?`<div class="pn-acts">${a.map(x=>x.soon?`<button class="btn ghost" disabled>${esc(T(x.label))}（${esc(U('soon'))}）</button>`:x.url?`<a class="btn" href="${esc(x.url+(x.url.includes('sci-maid.moe')&&!x.url.includes('lang=')?(x.url.includes('?')?'&':'?')+'lang='+LANG:''))}" target="_blank" rel="noopener">${esc(T(x.label))} ↗</a>`:x.vault?`<button class="btn" data-vault="1">${esc(T(x.label))}</button>`:x.go?`<button class="btn" data-act-go="${esc(x.go)}">${esc(T(x.label))} →</button>`:x.spot?`<button class="btn" data-act-spot="${esc(x.spot)}"${x.tab!=null?` data-tab="${x.tab}"`:''}>${esc(T(x.label))}</button>`:'').join('')}</div>`:'';
+  const acts=a=>a&&a.length?`<div class="pn-acts">${a.map(x=>x.soon?`<button class="btn ghost" disabled>${esc(T(x.label))}（${esc(U('soon'))}）</button>`:x.url?`<a class="btn" href="${esc(safeHref(x.url+(x.url.includes('sci-maid.moe')&&!x.url.includes('lang=')?(x.url.includes('?')?'&':'?')+'lang='+LANG:'')))}" target="_blank" rel="noopener">${esc(T(x.label))} ↗</a>`:x.vault?`<button class="btn" data-vault="1">${esc(T(x.label))}</button>`:x.go?`<button class="btn" data-act-go="${esc(x.go)}">${esc(T(x.label))} →</button>`:x.spot?`<button class="btn" data-act-spot="${esc(x.spot)}"${x.tab!=null?` data-tab="${x.tab}"`:''}>${esc(T(x.label))}</button>`:'').join('')}</div>`:'';
   const paras=a=>(a||[]).map(x=>`<p>${esc(T(x))}</p>`).join('');
   const list=a=>a&&a.length?`<ul>${a.map(x=>`<li${x&&x.hd?' class="hd"':x&&x.sub?' class="sub"':''}>${esc(T(x))}</li>`).join('')}</ul>`:'';
   const note=n=>n?`<p><span class="pn-note">${esc(T(n))}</span></p>`:'';
@@ -1993,7 +1996,7 @@ RV.show=function(id,from,tab){
       break}
     case 'calendar':{
       title=T(panel.title);const m0=new Date().getMonth();
-      body=`<p>${esc(U('pickMonth'))}</p><div class="cal">${MONTHS[LANG]?MONTHS[LANG].map((m,i)=>`<button data-mi="${i}" aria-current="${i===m0}">${panel.months[i]&&panel.months[i].img?`<img data-asset="${panel.months[i].img}" alt="">`:''}<span>${m}</span></button>`).join(''):''}</div><div class="cal-card" id="calC" aria-live="polite"></div>${note(panel.note)}`;
+      body=`<p>${esc(U('pickMonth'))}</p><div class="cal">${MONTHS[LANG]?MONTHS[LANG].map((m,i)=>`<button data-mi="${i}" aria-current="${i===m0}">${panel.months[i]&&panel.months[i].img?`<img data-asset="${esc(panel.months[i].img)}" alt="">`:''}<span>${m}</span></button>`).join(''):''}</div><div class="cal-card" id="calC" aria-live="polite"></div>${note(panel.note)}`;
       break}
     case 'profiles':{
       title=T({zh:'學院的大家',en:'People of the academy',ja:'学院のみんな'});
@@ -2023,24 +2026,24 @@ RV.show=function(id,from,tab){
     case 'form':{
       title=T(panel.title);
       const f=panel.fields.map(x=>{const L='<span>'+esc(T(x.label))+(x.required?' <span class="req">*</span>':'')+'</span>';
-        if(x.type==='select')return `<label>${L}<select name="${x.name}">${x.options.map(o=>`<option>${esc(T(o))}</option>`).join('')}</select></label>`;
-        if(x.type==='checks')return `<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:14px;margin-bottom:4px">${L}</legend><div class="ck">${x.options.map(o=>`<label><input type="checkbox" name="${x.name}">${esc(T(o))}</label>`).join('')}</div></fieldset>`;
-        if(x.type==='check')return `<label class="one"><input type="checkbox" name="${x.name}"${x.required?' data-req="1"':''}>${L}</label>`;
-        if(x.type==='textarea')return `<label>${L}<textarea name="${x.name}"></textarea></label>`;
-        return `<label>${L}<input type="${x.type}" name="${x.name}"${x.required?' data-req="1"':''} autocomplete="${x.type==='email'?'email':x.type==='tel'?'tel':'nickname'}"></label>`}).join('');
+        if(x.type==='select')return `<label>${L}<select name="${esc(x.name)}">${x.options.map(o=>`<option>${esc(T(o))}</option>`).join('')}</select></label>`;
+        if(x.type==='checks')return `<fieldset style="border:0;padding:0;margin:0"><legend style="font-weight:700;font-size:14px;margin-bottom:4px">${L}</legend><div class="ck">${x.options.map(o=>`<label><input type="checkbox" name="${esc(x.name)}">${esc(T(o))}</label>`).join('')}</div></fieldset>`;
+        if(x.type==='check')return `<label class="one"><input type="checkbox" name="${esc(x.name)}"${x.required?' data-req="1"':''}>${L}</label>`;
+        if(x.type==='textarea')return `<label>${L}<textarea name="${esc(x.name)}"></textarea></label>`;
+        return `<label>${L}<input type="${esc(x.type)}" name="${esc(x.name)}"${x.required?' data-req="1"':''} autocomplete="${x.type==='email'?'email':x.type==='tel'?'tel':'nickname'}"></label>`}).join('');
       body=`<p>${esc(T(panel.intro))}</p><form class="fm" id="rvForm" novalidate>${f}<p class="st" id="fmSt" role="status">${esc(U('formOff'))}</p><div><button class="btn" type="submit">${esc(U('submit'))}</button></div></form>`;
       break}
     case 'ig':{
       title=T({zh:'學院 Instagram',en:'Academy Instagram',ja:'学院の Instagram'})+(rd.ig.handle?'　'+rd.ig.handle:'');
-      body=`<div class="ig-stage" id="igStage"></div><p class="ig-cap" id="igCap" aria-live="polite"></p><div class="ig-full" id="igFull"></div>${rd.ig.posts.length>1?`<div class="ig">${rd.ig.posts.map((p,i)=>`<button data-ig="${i}" aria-current="${i===panel.index}" aria-label="${esc(T(p.cap))}">${p.img?`<span class="igt"><img data-asset="${esc(p.img)}" alt=""></span>`:`<span class="igt" style="background:linear-gradient(135deg,${esc((p.tint||['#34417A','#F4B3C8'])[0])},${esc((p.tint||['#34417A','#F4B3C8'])[1])})"></span>`}</button>`).join('')}</div>`:''}<div class="pn-acts" style="justify-content:center"><a class="btn" id="igPostLink" href="#" target="_blank" rel="noopener">${esc(T({zh:'在 Instagram 上看這則',en:'View this post on Instagram',ja:'Instagramでこの投稿を見る'}))} ↗</a>${rd.ig.url?`<a class="btn ghost" href="${esc(rd.ig.url)}" target="_blank" rel="noopener">${esc(U('igOpen'))} ↗</a>`:''}</div>`;
+      body=`<div class="ig-stage" id="igStage"></div><p class="ig-cap" id="igCap" aria-live="polite"></p><div class="ig-full" id="igFull"></div>${rd.ig.posts.length>1?`<div class="ig">${rd.ig.posts.map((p,i)=>`<button data-ig="${i}" aria-current="${i===panel.index}" aria-label="${esc(T(p.cap))}">${p.img?`<span class="igt"><img data-asset="${esc(p.img)}" alt=""></span>`:`<span class="igt" style="background:linear-gradient(135deg,${esc((p.tint||['#34417A','#F4B3C8'])[0])},${esc((p.tint||['#34417A','#F4B3C8'])[1])})"></span>`}</button>`).join('')}</div>`:''}<div class="pn-acts" style="justify-content:center"><a class="btn" id="igPostLink" href="#" target="_blank" rel="noopener">${esc(T({zh:'在 Instagram 上看這則',en:'View this post on Instagram',ja:'Instagramでこの投稿を見る'}))} ↗</a>${rd.ig.url?`<a class="btn ghost" href="${esc(safeHref(rd.ig.url))}" target="_blank" rel="noopener">${esc(U('igOpen'))} ↗</a>`:''}</div>`;
       break}
     case 'threads':{
       title=T(panel.title)+'　@'+panel.handle;
-      body=`<div id="thPaper"></div><div class="pn-acts" id="thMore"><a class="btn" href="https://www.threads.com/@${esc(panel.handle)}" target="_blank" rel="noopener">${esc(T({zh:'在 Threads 看更多',en:'See more on Threads',ja:'Threadsでもっと見る'}))} ↗</a></div>`;
+      body=`<div id="thPaper"></div><div class="pn-acts" id="thMore"><a class="btn" href="https://www.threads.com/@${esc(/^[A-Za-z0-9._]+$/.test(panel.handle||'')?panel.handle:'')}" target="_blank" rel="noopener">${esc(T({zh:'在 Threads 看更多',en:'See more on Threads',ja:'Threadsでもっと見る'}))} ↗</a></div>`;
       break}
     case 'embed':{
       title=T(panel.title);
-      body=`${paras(panel.body)}<div class="embed-wrap"><iframe src="${esc(panel.src.replace('7XKElL', LANG==='en'?'WJ51je':LANG==='ja'?'2jN7De':'7XKElL'))}" title="${esc(T(panel.title))}" loading="lazy"></iframe></div>`;
+      body=`${paras(panel.body)}<div class="embed-wrap"><iframe src="${esc(safeFrame(panel.src.replace('7XKElL', LANG==='en'?'WJ51je':LANG==='ja'?'2jN7De':'7XKElL')))}" title="${esc(T(panel.title))}" loading="lazy"></iframe></div>`;
       break}
     case 'block':{
       const k=panel.key,v=(lb.room&&lb.room[k])||[];
@@ -2099,7 +2102,7 @@ RV.show=function(id,from,tab){
     const M=rd.menu,page=$('#menuPage');
     const cycIdx=window.__cycIdx||(window.__cycIdx={});
     const draw=(k,anim)=>{const t=M.tabs.find(x=>x.key===k)||M.tabs[0];
-      page.innerHTML=`<h3 style="margin:0 0 4px;font:700 20px var(--serif);color:var(--navy)">${esc(T(t.label))}</h3>`+t.items.map(it=>{let src=it.img,cyc='';if(it.imgs&&it.imgs.length>1){const kk=it.imgs[0];if(cycIdx[kk]==null)cycIdx[kk]=Math.floor(Math.random()*it.imgs.length);src=it.imgs[cycIdx[kk]];cyc=` data-cyc="${esc(it.imgs.join('|'))}" data-cyc-k="${esc(kk)}" title="${esc(T({zh:'點一下換圖樣',en:'Tap to change the design',ja:'タップで絵柄を切り替え'}))}"`}return `<div class="it${it.img?' hasimg':''}">${it.img?`<img class="th${cyc?' cyc':''}"${cyc} data-asset="${src}" alt="">`:''}<b>${esc(T(it.name))}${it.tag?`<i>${esc(T(it.tag))}</i>`:''}</b><span class="pr">${esc(it.price?T(it.price):U('price'))}</span><span>${esc(T(it.desc))}</span></div>`}).join('');
+      page.innerHTML=`<h3 style="margin:0 0 4px;font:700 20px var(--serif);color:var(--navy)">${esc(T(t.label))}</h3>`+t.items.map(it=>{let src=it.img,cyc='';if(it.imgs&&it.imgs.length>1){const kk=it.imgs[0];if(cycIdx[kk]==null)cycIdx[kk]=Math.floor(Math.random()*it.imgs.length);src=it.imgs[cycIdx[kk]];cyc=` data-cyc="${esc(it.imgs.join('|'))}" data-cyc-k="${esc(kk)}" title="${esc(T({zh:'點一下換圖樣',en:'Tap to change the design',ja:'タップで絵柄を切り替え'}))}"`}return `<div class="it${it.img?' hasimg':''}">${it.img?`<img class="th${cyc?' cyc':''}"${cyc} data-asset="${esc(src)}" alt="">`:''}<b>${esc(T(it.name))}${it.tag?`<i>${esc(T(it.tag))}</i>`:''}</b><span class="pr">${esc(it.price?T(it.price):U('price'))}</span><span>${esc(T(it.desc))}</span></div>`}).join('');
       pn.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-current',x.dataset.tab===t.key));hydrate(page);
       page.querySelectorAll('img.cyc').forEach(img=>img.addEventListener('click',()=>{const arr=img.dataset.cyc.split('|'),kk=img.dataset.cycK;cycIdx[kk]=((cycIdx[kk]||0)+1)%arr.length;const S=window.SiteAssets;if(S&&S.asset)S.asset(arr[cycIdx[kk]]).then(u=>{img.src=u});if(!RM)gsap.fromTo(img,{scale:.9,opacity:.4},{scale:1,opacity:1,duration:.25,ease:'power2.out'})}));
       if(anim&&!RM)gsap.fromTo(page,{rotationY:-70,opacity:.2},{rotationY:0,opacity:1,duration:.4,ease:'power2.out'})};
@@ -2126,7 +2129,7 @@ RV.show=function(id,from,tab){
   }
   if(panel.type==='ig'){
     const cap=$('#igCap'),fullEl=$('#igFull'),postLink=$('#igPostLink'),stage=$('#igStage');
-    const draw=i=>{const p=rd.ig.posts[i];if(!p)return;cap.textContent=(p.date?p.date+'・':'')+T(p.cap);if(postLink)postLink.href=p.url||rd.ig.url||'#';if(fullEl)fullEl.textContent=T(p.full||p.cap);if(stage){stage.innerHTML=p.img?`<img data-asset="${esc(p.img)}" alt="">`:`<span style="display:block;padding-top:100%;background:linear-gradient(135deg,${esc((p.tint||['#34417A','#F4B3C8'])[0])},${esc((p.tint||['#34417A','#F4B3C8'])[1])})"></span>`;hydrate(stage)}pn.querySelectorAll('[data-ig]').forEach(x=>x.setAttribute('aria-current',+x.dataset.ig===i))};
+    const draw=i=>{const p=rd.ig.posts[i];if(!p)return;cap.textContent=(p.date?p.date+'・':'')+T(p.cap);if(postLink)postLink.href=safeHref(p.url||rd.ig.url||'#');if(fullEl)fullEl.textContent=T(p.full||p.cap);if(stage){stage.innerHTML=p.img?`<img data-asset="${esc(p.img)}" alt="">`:`<span style="display:block;padding-top:100%;background:linear-gradient(135deg,${esc((p.tint||['#34417A','#F4B3C8'])[0])},${esc((p.tint||['#34417A','#F4B3C8'])[1])})"></span>`;hydrate(stage)}pn.querySelectorAll('[data-ig]').forEach(x=>x.setAttribute('aria-current',+x.dataset.ig===i))};
     draw(panel.index||0);
     pn.querySelectorAll('[data-ig]').forEach(x=>x.addEventListener('click',()=>draw(+x.dataset.ig)));
   }
