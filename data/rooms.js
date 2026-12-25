@@ -47,6 +47,7 @@ window.SITE_ROOMS = {
   rooms: {
      
     vault: {
+      tourSpots: ['door', 'ledger', 'cab_l'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_key.webp', ar: 0.487, x: 420, y: 896, h: 600, from: 'l',
         line: { zh: '這裡是學院的金庫。帳簿跟鑰匙，都由小希保管喔。', en: 'This is the academy vault. Kisa-chan keeps the ledger — and the key.', ja: 'ここは学院の金庫。帳簿と鍵は、きさちゃんが預かっているよ。' },
@@ -81,6 +82,7 @@ window.SITE_ROOMS = {
 
      
     admission: {
+      tourSpots: ['box', 'papers', 'mannequin', 'brochure'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_letter.webp', ar: 0.500, x: 515, y: 900, h: 603, from: 'l',
         line: { zh: '這封邀請函給你——要不要一起加入學院？', en: 'This invitation is for you. Would you like to join the academy?', ja: 'この招待状、あなたに。いっしょに学院に入らない？' },
@@ -129,6 +131,7 @@ window.SITE_ROOMS = {
 
      
     discipline: {
+      tourSpots: ['n1', 'clock', 'hourglass', 'cabinet'],   // 學院導覽「這裡可以看」
       head: 'left',
       building: 'vault', base: [1671, 941],
       chars: [{ src: 'assets/img/maid_rulebook.webp', ar: 0.444, x: 1398, y: 896, h: 579, from: 'r',
@@ -200,6 +203,7 @@ window.SITE_ROOMS = {
 
      
     news: {
+      tourSpots: ['paper', 'camera', 'polaroid'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941], head: 'right',
       chars: [{ src: 'assets/img/maid_wink.webp', ar: 0.479, x: 300, y: 899, h: 642, from: 'l', bub: [150, 130],
         line: { zh: '最新消息都貼在牆上囉！', en: 'All the latest news is up on the wall!', ja: '最新ニュースは壁に貼ってあるよ！' },
@@ -248,6 +252,7 @@ window.SITE_ROOMS = {
 
      
     library: {
+      tourSpots: ['shelves', 'globe', 'banner', 'crystals'],   // 學院導覽「這裡可以看」
       building: 'library', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_book.webp', ar: 0.514, x: 1085, y: 887, h: 559, bub: [90, 120], from: 'r',
         line: { zh: '哇、書頁飛走了……！設定資料在左邊的書架上！', en: 'Whoa, the pages are flying…! The lore books are on the left shelves!', ja: 'わわっ、ページが…！設定資料は左の本棚だよ！' },
@@ -283,6 +288,7 @@ window.SITE_ROOMS = {
 
      
     canteen: {
+      tourSpots: ['table_m', 'table_l', 'table_r'],   // 學院導覽「這裡可以看」
       building: 'canteen', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_wave.webp', ar: 0.518, x: 1042, y: 829, h: 471, from: 'r',
         line: { zh: '歡迎光臨！今天想吃點什麼呢？', en: 'Welcome home! What would you like today?', ja: 'お帰りなさいませ！今日は何にしますか？' },
@@ -346,6 +352,7 @@ window.SITE_ROOMS = {
 
      
     club: {
+      tourSpots: ['table_r', 'table_l', 'window'],   // 學院導覽「這裡可以看」
       building: 'club', base: [1671, 941],
       chars: [{ src: 'assets/img/maid_curtsy.webp', ar: 0.557, x: 735, y: 905, h: 563, from: 'l',
         line: { zh: '歡迎回來，主人。放學後辛苦了。', en: 'Welcome home, Master. You must be tired after school.', ja: 'お帰りなさいませ、ご主人様・お嬢様。放課後おつかれさまです。' },
@@ -372,6 +379,7 @@ window.SITE_ROOMS = {
 
      
     events: {
+      tourSpots: ['calendar', 'stage', 'piano', 'chairs'],   // 學院導覽「這裡可以看」
       building: 'events', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_run.webp', ar: 0.604, x: 820, y: 897, h: 520, from: 'r',
         line: { zh: '活動快開始了！要看看今年的行程嗎？', en: 'The event is about to start! Want to see this year’s schedule?', ja: 'もうすぐイベント！今年の予定、見てみる？' },
@@ -405,6 +413,7 @@ window.SITE_ROOMS = {
 
      
     lounge: {
+      tourSpots: ['frames_l', 'chess', 'piano'],   // 學院導覽「這裡可以看」
       building: 'lounge', base: [1675, 939],
       chars: [{ src: 'assets/img/maid_teatray.webp', ar: 0.454, x: 1198, y: 926, h: 540, from: 'r',
         line: { zh: '茶泡好了。要不要先認識一下學院的大家？', en: 'The tea is ready. Shall we meet everyone in the academy?', ja: 'お茶が入ったよ。学院のみんなを紹介しようか。' },

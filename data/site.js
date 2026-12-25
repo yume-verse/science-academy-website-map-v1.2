@@ -284,14 +284,14 @@ window.SITE_CONFIG = {
   },
   "tour": {
     "title": "第一次來？跟著導覽走一圈",
-    "time": "約 60–90 秒",
+    "time": "約 75 秒",
     "stops": [
       "vault",
       "library",
-      "canteen",
       "club",
       "events",
-      "lounge"
+      "lounge",
+      "canteen"
     ]
   },
   "i18n": {
@@ -492,7 +492,7 @@ window.SITE_CONFIG = {
     },
     "tour": {
       "title": "First time here? Take the guided tour",
-      "time": "about 60–90 seconds"
+      "time": "about 75 seconds"
     }
   },
   "ja": {
@@ -692,7 +692,7 @@ window.SITE_CONFIG = {
     },
     "tour": {
       "title": "初めての方へ。ツアーで学院を一周しよう",
-      "time": "約60〜90秒"
+      "time": "約75秒"
     }
   }
 }
