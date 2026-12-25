@@ -1191,12 +1191,41 @@ function findShopMembers(raw) {
   const n = normalizeMemberInput(raw); if (n.length < 8) return [];
   return shopMembers().filter(m => m.id === n || m.phone === n).sort((a, b) => cmp(a.id, b.id));
 }
-/** 座位收款的會員欄：none＝沒填、typing＝還沒打完、ok＝找到一位（id）、pick＝這支電話有好幾位要選、bad＝找不到 */
+/** 座位收款的會員欄：none＝沒填、typing＝還沒打完、checking＝本地名單查不到、正在向後台重抓確認、ok＝找到一位（id）、pick＝這支電話有好幾位要選、bad＝找不到 */
+const MEMBER_CODE_SEEN = {};    // 編號 → 第一次本地查不到的時間（去抖：打完停手 900ms 才向後台重抓，避免把電話打到一半誤觸）
+const MEMBER_CODE_RECHECK = {}; // 編號 → { st: 'loading'|'done', at }（30 秒內不重複重抓）
+function currentMemberInputCode() {
+  const sh = U.sheet; if (!sh || typeof sh.member !== 'string') return '';
+  return normalizeMemberInput(sh.member);
+}
+async function startMemberCodeRecheck(n) {
+  const cur = MEMBER_CODE_RECHECK[n];
+  if (cur && (cur.st === 'loading' || nowMs() - cur.at <= 30000)) return;
+  MEMBER_CODE_RECHECK[n] = { st: 'loading', at: nowMs() };
+  render();
+  try { await liveRefresh(true); } catch (e) { /* 重抓失敗就照原名單判定，不擋操作 */ }
+  MEMBER_CODE_RECHECK[n] = { st: 'done', at: nowMs() };
+  render();
+}
 function seatMemberLookup(raw, picked) {
   const n = normalizeMemberInput(raw); if (!n) return { st: 'none', id: null, list: [] };
   const list = findShopMembers(n);
-  if (list.length === 1) return { st: 'ok', id: list[0].id, list };
-  if (list.length > 1) { const p = list.find(m => m.id === picked); return { st: p ? 'ok' : 'pick', id: p?.id ?? null, list }; }
+  if (list.length === 1) { delete MEMBER_CODE_SEEN[n]; return { st: 'ok', id: list[0].id, list }; }
+  if (list.length > 1) { delete MEMBER_CODE_SEEN[n]; const p = list.find(m => m.id === picked); return { st: p ? 'ok' : 'pick', id: p?.id ?? null, list }; }
+  // 2026-12-25 Kevin 拍板（選項 1）：編號格式合格、但本地名單查不到時，先強制向後台重抓一次最新名單再查一次，
+  // 重抓後還是沒有才顯示找不到。修「客人剛註冊約 2 分鐘、現場頁面名單還沒更新到就誤判找不到」的缺口。
+  if (isMemberCodeShape(n) && LIVE?.token) {
+    const rc = MEMBER_CODE_RECHECK[n];
+    if (rc?.st === 'loading') return { st: 'checking', id: null, list: [] };
+    if (!rc || nowMs() - rc.at > 30000) {
+      if (!MEMBER_CODE_SEEN[n]) {
+        MEMBER_CODE_SEEN[n] = nowMs();
+        setTimeout(() => { delete MEMBER_CODE_SEEN[n]; if (currentMemberInputCode() === n) startMemberCodeRecheck(n); }, 900);
+      }
+      // L 碼不可能是電話的前半段，可以直接顯示確認中；數字 8 碼可能是電話打到一半，重抓啟動前先照舊提示。
+      if (/^L\d{7}$/.test(n)) return { st: 'checking', id: null, list: [] };
+    }
+  }
   // L 碼打完 8 字元還查不到就是真的沒有這個編號（L 碼不會是電話的前半段，不照數字版留在 typing）
   if (/^L\d{7}$/.test(n)) return { st: 'bad', id: null, list, notNumber: n };
   return { st: n.length < 10 ? 'typing' : 'bad', id: null, list, notNumber: n.length === 8 ? n : null };
@@ -6979,6 +7008,7 @@ function seatMemberField(sh, pickAction, required = false) {
   if (look.st === 'ok') { const m = shopMemberByID(look.id); hint = `<div class="row g8 cap bold" id="member-no-ok" style="color:var(--green-deep)">${icon('heart', 14)}會員：${esc(m.name || '（沒有稱呼）')}${contactBadge(m.id)}・${esc(memberNoText(m.id))}</div>`; }
   if (look.st === 'pick' || (look.st === 'ok' && look.list.length > 1)) hint += `<div class="stack g8" id="member-pick"><div class="cap bold soft">這支電話有 ${look.list.length} 位會員，請選一位：</div>${look.list.map(m => `<button class="paybtn${look.id === m.id ? ' on' : ''}" id="member-pick-${m.id}" style="--fg:var(--pink-deep)"${act(pickAction, m.id)} aria-pressed="${look.id === m.id}">${icon('heart', 18)}${esc(m.name || '（沒有稱呼）')}${contactBadge(m.id)}・${esc(birthdayText(m.birthday))}生・${esc(memberNoText(m.id))}</button>`).join('')}</div>`;
   if (look.st === 'bad') hint = `<div class="cap bold" id="member-no-bad" style="color:var(--danger)">找不到這支電話或會員編號的會員。還不是會員的話，可以先到「會員」登記。</div>`;
+  if (look.st === 'checking') hint = `<div class="cap soft" id="member-no-checking">本地名單還沒有這位，正在向後台確認最新會員名單…</div>`;
   if (look.st === 'typing') hint = look.notNumber ? `<div class="cap bold" id="member-no-typing8" style="color:var(--orange-deep)">找不到會員編號 ${esc(memberNoText(look.notNumber))}；如果是電話，請繼續輸入完整號碼。</div>` : `<div class="cap soft">請輸入完整的電話（或會員編號：8 碼數字或 L＋7 碼）。</div>`;
   // 2026-12-12：這個欄位不能再用 num（打字當下會把 L 削掉，L 碼會員永遠輸入不了）；格式交給 seatMemberLookup 的 normalizeMemberInput 把關
   return `<div class="field"><label for="f-sheet-member">會員（${required ? '必填' : '選填'}，輸入電話或會員編號）</label>${inp('sheet.member', { ph: '例如 0912345089 或 L0000001', upper: true, cls: look.st === 'bad' ? 'bad' : '' })}${sh.type === 'seatPay' && !isReviewStaff() ? memberScanBlock(sh) : ''}${hint}</div>`;
