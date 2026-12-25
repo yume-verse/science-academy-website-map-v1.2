@@ -1,0 +1,20 @@
+/* 新聞室的 Threads 報紙 */
+.th-mast{text-align:center;color:var(--ink);border-top:4px double var(--ink);border-bottom:4px double var(--ink);padding:10px 0 8px;margin-bottom:16px}
+.th-name{display:block;font:900 clamp(24px,5vw,38px)/1.25 var(--serif);letter-spacing:.12em;text-indent:.12em}
+.th-line{display:flex;justify-content:space-between;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid #22295a55;font-size:13px;line-height:1.4}
+.th-cols{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.th-art{min-width:0;border-top:1px solid #22295a55;padding-top:14px}
+.th-art:first-child{border-top:0;padding-top:0}
+.th-art h3{margin:0;font:700 18px/1.45 var(--serif);color:var(--ink);text-wrap:balance}
+.th-art>time{display:block;margin:2px 0 10px;font-size:13px;color:var(--navy)}
+#room .th-slot blockquote{box-sizing:border-box;margin:0;padding:26px 16px;border:1.5px dashed #22295a66;border-radius:12px;background:#fff8;text-align:center}
+#room .th-slot .th-msg{margin:0 0 12px;font-size:14px}
+.th-slot iframe{display:block;border-radius:12px;color-scheme:light}
+#room .th-slot .btn{font-size:14px;min-height:44px;text-decoration:none}
+#thMore{justify-content:center;margin-top:20px}
+@media (min-width:700px){
+  .th-cols{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:33px;row-gap:24px}
+  .th-art:nth-child(2){border-top:0;padding-top:0}
+  .th-art:nth-child(even){position:relative}
+  .th-art:nth-child(even)::before{content:"";position:absolute;left:-17px;top:0;bottom:0;border-left:1px solid #22295a55}
+}

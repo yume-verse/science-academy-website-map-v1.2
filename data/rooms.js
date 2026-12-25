@@ -232,13 +232,13 @@ window.SITE_ROOMS = {
       },
       spots: [
         { id: 'paper', r: [793, 563, 168, 78], label: { zh: '報紙：最新消息', en: 'Newspaper: latest news', ja: '新聞：お知らせ' },
-          panel: { type: 'doc', paper: true, title: { zh: '最新消息', en: 'Latest news', ja: 'お知らせ' },
-            news: [
-              { date: '2026.12.14', t: { zh: '放課後女僕研究社・試營運開始', en: 'After-School Maid Club: trial opening begins', ja: '放課後メイド研究会・プレオープン開始' } },
-              { date: '2026.12.09', t: { zh: '女僕招募・第二批面試', en: 'Maid recruitment: second-round interviews', ja: 'メイド募集・第二回面接' } },
-              { date: '2026.12.08', t: { zh: '女僕招募・投單截止', en: 'Maid recruitment: applications close', ja: 'メイド募集・応募締切' } },
-              { date: '2026.12.03', t: { zh: '學院官網・互動地圖公開', en: 'The academy website and interactive map are live', ja: '学院公式サイト・インタラクティブマップ公開' } },
-              { date: '2026.11.19', t: { zh: '女僕招募中：招生處開放投單', en: 'Now recruiting maids — admissions are open', ja: 'メイド募集中：入学受付で応募受付中' } }
+          panel: { type: 'threads', paper: true, handle: 'sci.maid', title: { zh: 'Threads 報紙', en: 'The Threads paper', ja: 'Threads 新聞' },
+            // 新貼文放最前面，最多 6 則；code 是貼文網址 /post/ 後面那串
+            posts: [
+              { code: 'DhWx0SQjzJw', date: '2026.12.25', t: { zh: '學院的大家：はか，貓貓的反差感', en: 'Everyone at the Academy: Haka, cool with a catlike twist', ja: '学院のみんな：はか、猫のようなギャップ' } },
+              { code: 'DhUQg3diQW6', date: '2026.12.24', t: { zh: '風紀委員會：讓女僕不舒服的言行，零容忍', en: 'Discipline Office: zero tolerance for making maids uncomfortable', ja: '風紀委員会：メイドが嫌がる言動はゼロ・トレランス' } },
+              { code: 'DhUMa5OCQwJ', date: '2026.12.24', t: { zh: '學院的大家：りりか，陪伴傾聽型的女僕', en: 'Everyone at the Academy: Ririka, a gentle listener', ja: '学院のみんな：りりか、寄り添う聞き上手' } },
+              { code: 'DhRn1GoDLkl', date: '2026.12.23', t: { zh: '學院的大家：りんね，活潑開朗的占卜系女僕', en: 'Everyone at the Academy: Rinne, a cheerful fortune-teller', ja: '学院のみんな：りんね、明るく活発な占い系メイド' } }
             ] } },
         { id: 'camera', r: [450, 550, 95, 75], label: { zh: '相機', en: 'Camera', ja: 'カメラ' },
           panel: { type: 'doc', title: { zh: '採訪與合作', en: 'Press & collaborations', ja: '取材・コラボ' },
