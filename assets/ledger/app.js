@@ -7,6 +7,16 @@ const HOST_MODE = !DEVICE;
 
 // ================= 共用小工具 =================
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeMediaUrl = u => {
+  const s = String(u ?? '').trim();
+  if (!s) return '';
+  try {
+    const url = new URL(s, location.href);
+    if (url.protocol === 'https:' || url.protocol === 'blob:' || url.protocol === 'data:') return url.href;
+    if (url.origin === location.origin && (url.protocol === 'http:' || url.protocol === 'https:')) return url.href;
+  } catch {}
+  return '';
+};
 const pad = n => String(n).padStart(2, '0');
 const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 const dayDate = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
@@ -7823,7 +7833,7 @@ function sheetMenuCurrency(sh) {
 }
 
 // ----- 合約照片（名冊檢視用；「登記新 Coser」表單已於 2026-12-05 移除，改由後台直接建立） -----
-const photoPages = (srcs, delAct) => srcs.length ? `<div class="pages">${srcs.map((x, i) => `<div class="cpage"><img src="${x.src}" alt="合約第 ${i + 1} 頁">${delAct ? `<button class="del"${act(delAct, x.id)} aria-label="刪除第 ${i + 1} 頁">${icon('x', 16, 3)}</button>` : ''}<span class="cap bold soft">第 ${i + 1} 頁</span></div>`).join('')}</div>` : '';
+const photoPages = (srcs, delAct) => srcs.length ? `<div class="pages">${srcs.map((x, i) => `<div class="cpage"><img src="${esc(safeMediaUrl(x.src))}" alt="合約第 ${i + 1} 頁">${delAct ? `<button class="del"${act(delAct, x.id)} aria-label="刪除第 ${i + 1} 頁">${icon('x', 16, 3)}</button>` : ''}<span class="cap bold soft">第 ${i + 1} 頁</span></div>`).join('')}</div>` : '';
 const photoButtons = target => `<div class="row g8 wrap"><label class="cbtn filebtn">${icon('camera', 16)}拍照<input type="file" accept="image/*" capture="environment" data-photos="${target}"></label><label class="cbtn ghost filebtn">${icon('image', 16)}從相簿選<input type="file" accept="image/*" multiple data-photos="${target}"></label></div>`;
 function sheetProfile(sh) {
   const r = rosterProfile(sh.id); if (!r) return sheetFrame({ title: 'Coser 資料', left: tb('關閉', 'closeSheet'), body: empty('search', '找不到這位 Coser') });
@@ -13253,7 +13263,7 @@ function claimCard(c, review) {
   let h = `<div class="row"><b class="grow">${review ? esc(c.cosName || '') + '・' : ''}${esc(timeText(Date.parse(c.createdAt) || nowMs()))}</b>${claimStatusPill(c.status)}</div>` + items + HR
     + `<div class="row"><b class="grow">合計</b><b class="num" style="color:var(--pink-deep)">${money(c.total)}</b></div>`
     + (c.note ? `<div class="cap soft">備註：${esc(c.note)}</div>` : '')
-    + (c.receipts?.length ? `<div class="claim-receipts">${c.receipts.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="單據"></a>`).join('')}</div>` : '')
+    + (c.receipts?.length ? `<div class="claim-receipts">${c.receipts.map(u => { const href = safeMediaUrl(u); return href ? `<a href="${esc(href)}" target="_blank" rel="noopener"><img src="${esc(href)}" alt="單據"></a>` : ''; }).join('')}</div>` : '')
     + (c.status === '退回' && c.rejectReason ? `<div class="sub bold" style="color:var(--danger)">退回理由：${esc(c.rejectReason)}</div>` : '');
   if (review) {
     if (c.status === '待審核') h += `<div class="row g8">${btn('通過', 'claimApprove', c.id, { ic: 'check' })}${btn('退回', 'claimRejectOpen', c.id, { kind: 'secondary', ic: 'circle-x' })}</div>`;
@@ -13285,7 +13295,7 @@ function sheetClaimForm(sh) {
     + `<div class="field"><label for="f-sheet-note">備註</label>${inp('sheet.note', { ph: '備註（可不填）', area: true })}</div>`
     + `<div class="cap soft">單據照片（可不附，最多 10 張）</div>`
     + `<div class="row g8 wrap"><label class="cbtn ghost filebtn">${icon('image', 16)}<span>上傳單據照片</span><input type="file" accept="image/*" multiple data-photos="claimReceipt" hidden></label>`
-    + sh.receipts.map((u, i) => `<span class="claim-thumb"><img src="${esc(u)}" alt="單據"><button class="claim-del"${act('claimReceiptDel', i)} aria-label="移除單據">${icon('x', 12, 3)}</button></span>`).join('') + `</div>`
+    + sh.receipts.map((u, i) => { const src = safeMediaUrl(u); return src ? `<span class="claim-thumb"><img src="${esc(src)}" alt="單據"><button class="claim-del"${act('claimReceiptDel', i)} aria-label="移除單據">${icon('x', 12, 3)}</button></span>` : ''; }).join('') + `</div>`
     + (sh.error ? `<div class="sub bold" style="color:var(--danger)">${esc(sh.error)}</div>` : '')
     + btn(sh.busy ? '送出中…' : '送出請款', 'claimSubmit', null, { ic: 'check', dis: sh.busy }));
   return sheetFrame({ title: '新增請款', left: tb('取消', 'closeSheet'), body });

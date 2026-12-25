@@ -43,7 +43,8 @@
     const cart = new Map();
     // 名稱、說明的英日文沿用食堂菜單，價格一律用伺服器給的。
     const page = new Map(menu.tabs.flatMap(t => t.items.map(i => [i.img, i])));
-    const dish = i => page.get('assets/img/' + i.art + '.webp');
+    const artName = a => /^[A-Za-z0-9_-]+$/.test(a || '') ? a : '';
+    const dish = i => { const a = artName(i.art); return a ? page.get('assets/img/' + a + '.webp') : null; };
     const nameOf = i => { const d = dish(items.find(x => x.code === i.code) || i); return d ? window.SA.T(d.name) : i.name; };
     const tabName = key => window.SA.T(menu.tabs.find(t => t.key === key).label);
     const count = () => [...cart.values()].reduce((a, b) => a + b, 0);
@@ -336,7 +337,8 @@
       const d = dish(i), box = group('it hasimg');
       const img = el('img', 'th');
       img.alt = '';
-      window.SiteAssets.asset('assets/img/' + i.art + '.webp').then(src => { img.src = src; }, () => {});
+      const art = artName(i.art);
+      if (art) window.SiteAssets.asset('assets/img/' + art + '.webp').then(src => { img.src = src; }, () => {});
       const desc = el('span', '', d ? window.SA.T(d.desc) : '');
       box.append(img, el('b', '', nameOf(i)), el('div', 'pr', money(i.price)), desc, stepper(i, change));
       return box;
