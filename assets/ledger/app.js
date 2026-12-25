@@ -1767,7 +1767,7 @@ const shiftStart = (day, p) => { const d = dayDate(day); d.setMinutes(PERIOD_MIN
 const shiftEnd = (day, p) => { const d = dayDate(day); d.setMinutes(PERIOD_MIN[p][1]); return d.getTime(); };
 const monthDays = mk => { const [y, m] = mk.split('-').map(Number); return Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => `${mk}-${pad(i + 1)}`); };
 /** 這個月的可上班時段幾點截止：上個月 25 日 23:59:59 */
-const schedDeadline = mk => { const [y, m] = mk.split('-').map(Number); return new Date(y, m - 2, SCHED.deadlineDay, 23, 59, 59).getTime(); };
+const schedDeadline = mk => { if (mk === '2027-01') return new Date(2026, 11, 28, 23, 59, 59).getTime(); const [y, m] = mk.split('-').map(Number); return new Date(y, m - 2, SCHED.deadlineDay, 23, 59, 59).getTime(); }; // 2027-01 特例：截止延至 2026-12-28 23:59:59（Yume 2026-12-25 定案）
 /** 現在可以填哪個月：還沒過截止的最近一個月 */
 const fillMonth = (now = nowMs()) => { let mk = shiftMonth(dayKey(new Date(now)).slice(0, 7), 1); if (now > schedDeadline(mk)) mk = shiftMonth(mk, 1); return mk; };
 const isScheduleManager = u => u?.role === 'maidManager' || u?.role === 'shopManager';
