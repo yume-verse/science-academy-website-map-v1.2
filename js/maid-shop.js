@@ -200,6 +200,12 @@
     // 商店專用一次性授權，按鈕共用 js/line-login.js。跨分頁只留驗證用亂數，用過或過期就移除。
     const lineLogin = how => window.LineLogin({...how, otherCls: 'ms-link',
       request: async challenge => (await api('/auth/line/start', {challenge}, null)).url,
+      app: {
+        key: MS + 'app',
+        start: challenge => api('/auth/app/start', {challenge}, null),
+        claim: data => api('/auth/app/claim', data, null),
+        done: result => run(() => accept(result), true)
+      },
       save(proof) {
         put('verifier', proof, true);
         setTimeout(() => {

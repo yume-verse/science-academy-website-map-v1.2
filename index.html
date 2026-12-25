@@ -964,7 +964,7 @@ function init(cfg){
   function chatMember(){
     if(!chatMLoad)chatMLoad=new Promise((ok,no)=>{
       const css=document.createElement('link');css.rel='stylesheet';css.href='css/xiaoxi-member.css?v=41b15304';document.head.append(css);
-      Promise.all([window.LineLogin||loadScript('js/line-login.js?v=5e018999'),loadScript('js/xiaoxi-member.js?v=948e32b8')]).then(()=>ok(chatM=window.XiaoxiMember({who:$('#chatWho'),log:chatLog,input:chatIn,sendBtn:chatSendBtn,add:chatAdd,notice:chatNotice,T,lang:()=>LANG,error:()=>ui('chatErr'),slow:()=>ui('chatSlow')})),no);
+      Promise.all([window.LineLogin||loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/xiaoxi-member.js?v=9c535b2f')]).then(()=>ok(chatM=window.XiaoxiMember({who:$('#chatWho'),log:chatLog,input:chatIn,sendBtn:chatSendBtn,add:chatAdd,notice:chatNotice,T,lang:()=>LANG,error:()=>ui('chatErr'),slow:()=>ui('chatSlow')})),no);
     }).catch(e=>{chatMLoad=null;throw e});
     return chatMLoad;
   }
@@ -1900,7 +1900,7 @@ function showShop(sp,from){
     if(!shopFiles){
       const css=document.createElement('link');css.rel='stylesheet';css.href='css/maid-shop.css?v=ea4e0e31';
       const style=new Promise((ok,no)=>{css.onload=ok;css.onerror=no;document.head.append(css)});
-      shopFiles=Promise.all([style,loadScript('js/line-login.js?v=5e018999'),loadScript('js/maid-shop.js?v=6f338f5b')]).catch(e=>{css.remove();shopFiles=null;throw e});
+      shopFiles=Promise.all([style,loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/maid-shop.js?v=d5671d91')]).catch(e=>{css.remove();shopFiles=null;throw e});
     }
     shopFiles.then(()=>{if(d.open)window.MaidShop(d)}).catch(()=>{
       const retry=document.createElement('button');retry.className='btn';retry.onclick=load;
@@ -1927,7 +1927,7 @@ function showOrder(sp,from){
     if(!orderFiles){
       const css=document.createElement('link');css.rel='stylesheet';css.href='css/canteen-order.css?v=a07985d9';
       const style=new Promise((ok,no)=>{css.onload=ok;css.onerror=no;document.head.append(css)});
-      orderFiles=Promise.all([style,window.LineLogin||loadScript('js/line-login.js?v=5e018999'),loadScript('js/canteen-order.js?v=1a78ac66')]).catch(e=>{css.remove();orderFiles=null;throw e});
+      orderFiles=Promise.all([style,window.LineLogin||loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/canteen-order.js?v=452e7481')]).catch(e=>{css.remove();orderFiles=null;throw e});
     }
     orderFiles.then(()=>{if(d.open)window.CanteenOrder(d,{menu,browse(){RV.close();RV.menuNext=true;go('canteen')}})}).catch(()=>{
       const retry=document.createElement('button');retry.className='btn';retry.onclick=load;

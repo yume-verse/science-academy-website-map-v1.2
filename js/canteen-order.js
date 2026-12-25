@@ -143,6 +143,15 @@
     // 按鈕共用 js/line-login.js：是真正的連結，手機才會直接打開 LINE App。
     const lineLogin = how => window.LineLogin({...how, otherCls: 'co-link',
       request: async challenge => (await api('/web-shop/auth/line/start', {challenge, room: 'meal'}, null)).url,
+      app: {
+        key: 'sa.meal.app',
+        start: challenge => api('/web-shop/auth/app/start', {challenge, room: 'meal'}, null),
+        claim: data => api('/web-shop/auth/app/claim', data, null),
+        done: r => run(async () => {
+          save({session: r.session, stage: r.stage, nickname: r.nickname});
+          await enter((await api('/web-canteen/config', undefined, null)).open);
+        }, true)
+      },
       save(proof) {
         put(localStorage, PROOF, proof);
         setTimeout(() => { if (get(localStorage, PROOF)?.until === proof.until) put(localStorage, PROOF, null); }, proof.until - Date.now());

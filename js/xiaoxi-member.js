@@ -74,6 +74,12 @@
         sign = window.LineLogin({
           ...how, cls: 'cw-login', otherCls: 'cw-link',
           request: async challenge => (await call('/web-shop/auth/line/start', { challenge, from: 'chat' }, null)).url,
+          app: {
+            key: KEY + 'chatapp',
+            start: challenge => call('/web-shop/auth/app/start', { challenge, from: 'chat' }, null),
+            claim: data => call('/web-shop/auth/app/claim', data, null),
+            done: r => { write('auth', { session: r.session, stage: r.stage, nickname: r.nickname }); return enter(); },
+          },
           save: proof => { if (!write('verifier', proof)) throw { error: 'storage' }; },
           fail: e => { note.textContent = e ? say('登入這邊沒接上，再按一次好嗎？', 'Sign-in isn’t responding. Please try again.', 'ログインにつながりません。もう一度押してくださいね') : hint; },
         });
