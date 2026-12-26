@@ -2197,7 +2197,7 @@ RV.show=function(id,from,tab){
     }
   }
   body+=acts(panel.actions);
-  pn.innerHTML=`<div class="pn-h"><h2 id="pnT">${esc(title)}</h2>${panel.type==='player'&&panel.loop?`<button class="pn-loop" data-loopmode="single" type="button"><span class="pl-ic">↻</span><span class="pl-st">${esc(T({zh:'單曲循環',en:'Loop one',ja:'1曲ループ'}))}</span></button><button class="pn-loop" data-loopmode="all" type="button"><span class="pl-ic">⇄</span><span class="pl-st">${esc(T({zh:'全部循環',en:'Loop all',ja:'全曲ループ'}))}</span></button>`:''}<button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
+  pn.innerHTML=`<div class="pn-h${panel.type==='player'&&panel.loop?' has-loop':''}"><h2 id="pnT">${esc(title)}</h2>${panel.type==='player'&&panel.loop?`<button class="pn-loop" data-loopmode="single" type="button"><span class="pl-ic">↻</span><span class="pl-st">${esc(T({zh:'單曲循環',en:'Loop one',ja:'1曲ループ'}))}</span></button><button class="pn-loop" data-loopmode="all" type="button"><span class="pl-ic">⇄</span><span class="pl-st">${esc(T({zh:'全部循環',en:'Loop all',ja:'全曲ループ'}))}</span></button>`:''}<button class="pn-x" id="pnX" aria-label="${esc(U('close'))}">×</button></div><div class="pn-b">${body}</div>${foot}`;
   hydrate(pn);
   const pop=$('#rvPop');
   const reveal=()=>{pop.hidden=false;gsap.fromTo(pn,{opacity:0,y:16,scale:.97},{opacity:1,y:0,scale:1,duration:RM?.01:.28,ease:'power2.out'});$('#pnX').focus({preventScroll:true});if(panel.type==='threads')showThreads(pn,panel)};
@@ -2402,6 +2402,7 @@ window.SitePlayer = {
         const on = m === 'single' ? this._mode === 'single'
           : (this._mode === 'all' && !!this._loop && this._loop.tracks === panel.tracks);
         lb.classList.toggle('on', on);
+        lb.setAttribute('aria-pressed', on);
       });
     };
     pn.querySelectorAll('[data-tr]').forEach(b => b.addEventListener('click', () => {
@@ -3505,9 +3506,6 @@ body.sa-night .chat-msg.notice{border:1.5px dashed #d6ab588c;color:#c8cbe2}
 body.sa-night .chat-msg .chat-tail a{color:#fbf6ee}
 body.sa-night .chat-bar{background:#18224a}
 body.sa-night .chat-bar input{border:2px solid #d6ab588c;background:#1f2b56}
-body.sa-night .pn-loop{border:2px dashed #d6ab588c;background:#1f2b56;color:#fbf6ee}
-body.sa-night .pn-loop .pl-ic{color:#f3d999}
-body.sa-night .pn-loop.on{background:#18224a;border-color:#d6ab588c}
 body.sa-night #room .pn-b li.sub::before{color:#f3d999}
 body.sa-night #room .pn-b ul.news li{border-bottom:1px dashed #d6ab584c}
 body.sa-night .pn-note{border:1.5px dashed #d6ab58cc}
@@ -3597,7 +3595,6 @@ body.sa-night .pn-b,body.sa-night .ch-status{color:#FBF6EE!important}
 body.sa-night .pn.paper .pn-b{background:#141d3e}
 body.sa-night .pn .btn,body.sa-night .cw-login{background:linear-gradient(180deg,#E5C172 0%,#C6953B 100%);border-color:#F4DBA0;color:#172040;box-shadow:0 3px 0 #0a1128}
 body.sa-night .pn .btn.ghost{background:#1f2b56;border-color:#d6ab588c;color:#FBF6EE}
-body.sa-night .pn-loop{color:#F3D999}
 body.sa-night .pn input,body.sa-night .pn select,body.sa-night .pn textarea{color:#FBF6EE}
 body.sa-night .pn ::placeholder{color:#a9aecb}
 body.sa-night .menu .it i{color:#571a33;background:#F4B3C8}
@@ -3631,6 +3628,17 @@ body.sa-night #academyInfo{--ink:#FBF6EE;--navy:#F3D999;--paper:#141d3e;backgrou
 body.sa-night .cal button img{filter:brightness(1.7)}
 body.sa-night .rcal-cell.sel{background:#2b3a70}
 body.sa-night .rcal-cell.blank{background:none;border:0}
+/* 循環按鈕：關＝外框，開＝實心金底；手機上標題自成一行，按鈕排在下面 */
+.pn-loop{border:2px solid #B98A1F;background:transparent;color:#22295a}
+.pn-loop .pl-ic{color:inherit}
+body.sa-night .pn-loop{border-color:#d6ab58b3;color:#F3D999}
+.pn-loop.on,body.sa-night .pn-loop.on{border-color:#22295a;background:#E2B95C;color:#172040;box-shadow:0 2px 0 #22295a}
+body.sa-night .pn-loop.on{border-color:#FFE9B5;box-shadow:0 0 0 3px #e2b95c4d}
+@media(max-width:640px){
+.pn-h.has-loop{flex-wrap:wrap;gap:10px}
+.pn-h.has-loop h2{flex:1 1 calc(100% - 60px)}
+.pn-h.has-loop .pn-loop{order:1;flex:1 1 0;justify-content:center;min-height:44px;margin:0;padding:6px 8px}
+}
 </style>
 <script id="sa-skin-js">
 (() => {
