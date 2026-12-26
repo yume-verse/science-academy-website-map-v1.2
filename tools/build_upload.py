@@ -276,6 +276,8 @@ FIXED = {
     'assets/audio/lightmusic-06-yosomi-kinshi.mp3': 'song8',
     'assets/audio/lightmusic-07-gogo-no-akari.mp3': 'song9',
     'assets/audio/lightmusic-08-madamada-oyasumi-shinaide.mp3': 'song10',
+    'assets/audio/watashi-dake-no-boukentan-piano.mp3': 'song7p', 'assets/audio/watashi-dake-no-boukentan-violin.mp3': 'song7v',
+    'assets/audio/lightmusic-07-gogo-no-akari-piano.mp3': 'song9p', 'assets/audio/lightmusic-07-gogo-no-akari-violin.mp3': 'song9v',
     'assets/audio/lightmusic-01-bell-ga-hirari-natte-piano.mp3': 'song1p', 'assets/audio/lightmusic-02-haneru-kokoro-de-piano.mp3': 'song2p',
     'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3': 'song3p',
     'assets/audio/kirakira-monogatari-piano.mp3': 'song4p', 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3': 'song5p',

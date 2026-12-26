@@ -510,6 +510,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3', title: { zh: '當門扉開啟時（鋼琴版）', en: 'Tobira ga Hiraitara (Piano version)', ja: '扉が開いたら（ピアノ版）' } },
               { src: 'assets/audio/kirakira-monogatari-piano.mp3', title: { zh: '閃亮亮的故事（鋼琴版）', en: 'Kirakira Monogatari (Piano version)', ja: 'きらきら物語（ピアノ版）' } },
               { src: 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3', title: { zh: '輕輕響起的小聲音（鋼琴版）', en: 'Hirari to Hibiku Chiisana Oto (Piano version)', ja: 'ひらりと響く小さな音（ピアノ版）' } },
+              { src: 'assets/audio/watashi-dake-no-boukentan-piano.mp3', title: { zh: '只屬於我的冒險譚（鋼琴版）', en: 'Watashi Dake no Boukentan (Piano version)', ja: '私だけの冒険譚（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari-piano.mp3', title: { zh: '午後的燈光（鋼琴版）', en: 'Afternoon Light (Piano version)', ja: '午後の灯り（ピアノ版）' } },
               { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
             ] } },
         { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
@@ -538,6 +540,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-04-kirakira-monogatari-violin.mp3', title: { zh: '閃亮亮的故事（純音樂）', en: 'Kirakira Monogatari (Instrumental)', ja: 'きらきら物語（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto-violin.mp3', title: { zh: '輕輕響起的小聲音（純音樂）', en: 'Hirari to Hibiku Chiisana Oto (Instrumental)', ja: 'ひらりと響く小さな音（インストゥルメンタル）' } },
               { src: 'assets/audio/yume-no-hane-violin.mp3', title: { zh: '夢的羽翼（純音樂）', en: 'Yume no Hane (Instrumental)', ja: '夢の羽根（インストゥルメンタル）' } },
+              { src: 'assets/audio/watashi-dake-no-boukentan-violin.mp3', title: { zh: '只屬於我的冒險譚（純音樂）', en: 'Watashi Dake no Boukentan (Instrumental)', ja: '私だけの冒険譚（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari-violin.mp3', title: { zh: '午後的燈光（純音樂）', en: 'Afternoon Light (Instrumental)', ja: '午後の灯り（インストゥルメンタル）' } },
               { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
             ] } },
         { id: 'stand', r: [618, 330, 90, 200], label: { zh: '譜架：輕音部的歌詞', en: 'Music stand: song lyrics', ja: '譜面台：軽音部の歌詞' },
