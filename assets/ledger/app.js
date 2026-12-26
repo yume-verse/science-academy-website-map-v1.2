@@ -1762,8 +1762,8 @@ const SHIFT_ACTIVE = ['草稿', '已排班', '已確認出勤', '已報到', '�
 const CREDIT_KINDS = ['臨時請假（24 小時內）', '臨時請假（4 小時內）', '未到', '預約放鳥', '更正'];
 const SCHED = { version: '2026-12-23 v3（暫行：業績 60%＋信用 40%；每班上限平日 2 人、週六 3 人、週日早・中 3 人、晚 2 人）', credit: 100, leave24: -5, leave4: -10, wPerf: 0.6, wCredit: 0.4, lookback: 90, k: 7, early: 30 * SEAT_MIN, noShowAfter: 30 * SEAT_MIN, deadlineDay: 25, perfKinds: ['polaroidSolo', 'polaroidDuo', 'digitalSolo', 'digitalDuo', 'drawingPlate', 'magicSpell', 'polaroid', 'digitalPhoto'] };
 const schedule = () => (S.schedule ||= { availability: [], shifts: [], credits: [] });
-/** 帶班主管（Yume 2026-12-26 名單，以 CoserID 對照）：みねっと（小白）・ゆい・やき・ここ・りんね・みゆ（餘曦）・あやね（立羽）・あゆ（小悠） */
-const SCHED_SUPERVISORS = new Set(['xiaobai', 'youyi', 'mochi', 'chiao', '01', 'yuxi', 'liyu', 'xiaoyuu']);
+/** 帶班主管（Yume 2026-12-26 名單、12-27 補塔塔共 9 人，以 CoserID 對照）：みねっと（小白）・ゆい・やき・ここ・りんね・みゆ（餘曦）・あやね（立羽）・あゆ（小悠）・いずみ（塔塔）。每時段至少一位主管＝要有能開門的人 */
+const SCHED_SUPERVISORS = new Set(['xiaobai', 'youyi', 'mochi', 'chiao', '01', 'yuxi', 'liyu', 'xiaoyuu', 'tata']);
 const isSupervisorCoser = id => !!id && SCHED_SUPERVISORS.has(String(id).toLowerCase());
 const supPill = '<span class="pill" style="background:#3B322C;color:#F5C542">主管</span>';
 const availID = a => `${a.maidID}|${a.day}|${a.period}`;
@@ -4715,7 +4715,7 @@ function sheetSlot(sh) {
     if (['草稿', '已排班', '已確認出勤'].includes(x.status) && now < en) b.push(`<button class="cbtn ghost" id="slot-cancel-${esc(x.id)}"${act('askCancelShift', x.id)}>取消</button>`);
     return b.length ? `<div class="row g8 wrap" style="justify-content:flex-end">${b.join('')}</div>` : '';
   };
-  let body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p).length}/${schedMax(day, p)}</b></div>${slotMembers(day, p).length && !slotHasSupervisor(day, p) ? '<div class="cap" style="color:var(--danger);margin-top:6px">這一班還沒有主管，請至少排一位主管。</div>' : ''}`
+  let body = card(`<div class="row"><b class="grow">${esc(dayText(day))} ${p} ${periodTime(p)}</b><b class="num">${slotMembers(day, p).length}/${schedMax(day, p)}</b></div>${slotMembers(day, p).length && !slotHasSupervisor(day, p) ? '<div class="cap" style="color:var(--danger);margin-top:6px">這一班還沒有主管（沒人能開門），請至少排一位主管。</div>' : ''}`
     + (mem.length ? mem.map(x => `<div class="stack g8" id="slot-member-${esc(x.id)}"><div class="row"><span class="grow stack" style="gap:2px"><span class="row g8"><b>${esc(x.maidName)}</b>${isSupervisorCoser(x.coserID) ? supPill : ''}</span><span class="cap soft">${[x.checkInAt ? `報到 ${clockText(x.checkInAt)}` : '', x.checkOutAt ? `下班 ${clockText(x.checkOutAt)}` : '', x.leaveReason ? `請假：${x.leaveReason}` : '', x.substituteFor ? '補班' : ''].filter(Boolean).map(esc).join('・') || esc(x.reason || '')}</span></span>${creditPill(x.coserID)}${statusPill(x.status)}</div>${acts(x)}</div>`).join(HR) : empty('user-round', '這一班還沒有人')));
   const cands = slotCandidates(day, p, now), full = !openSeats(day, p);
   body += card(stitle(sh.replacing ? '找人補班（有填這一班可以的人）' : '可以排的人（有填這一班可以）', cands.length) + (cands.length ? cands.map((c, i) => `<div class="row" id="cand-${esc(c.maid.id)}"><span class="grow stack" style="gap:2px"><span class="row g8"><b>${i + 1}. ${esc(c.maid.name)}</b>${c.preferred ? '<span class="pill" style="background:#F5C542;color:#5C4300">優先希望</span>' : ''}${isSupervisorCoser(c.maid.coserID) ? supPill : ''}</span><span class="cap soft">分數 ${c.score.toFixed(2)}・業績每小時 ${money(Math.round(c.rate))}・信用 ${c.credit}・這個月 ${c.assigned} 班</span></span><button class="cbtn green" id="assign-${esc(c.maid.id)}"${act('slotAssign', c.maid.id)}${full || now >= en ? ' disabled' : ''}>排入</button></div>`).join(HR) : empty('user-round', '沒有其他人填這一班可以')) + (full ? `<div class="cap" style="color:var(--orange-deep)">這一班已經 ${schedMax(day, p)} 個人了。</div>` : ''));
