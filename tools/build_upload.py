@@ -246,7 +246,16 @@ MIME = {'.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg
 DEFAULT_SITE_URL = 'https://sci-maid.moe/'
 
 # 開場馬上要用、直接內嵌在 index.html 的檔案
-INLINE = ['assets/img/crest-emblem.webp', 'assets/img/crest-name.webp', 'assets/img/crest-en.webp']
+# 首屏圖改實體檔（2026-12-26 效能優化）：校徽、大門與全景圖不再內嵌/打包，
+# 改放實體檔並列進 manifest 的 filesDirect；index.html 的 asset()/nightPath() 已對應處理
+# （認 filesDirect 清單、直接回傳路徑）。重建上傳版時必須用含該邏輯的製作版 index.html。
+INLINE = []
+FILE_DIRECT = ['assets/img/crest-emblem.webp', 'assets/img/crest-name.webp', 'assets/img/crest-en.webp',
+    'assets/img/gate_open_bg.webp', 'assets/img/gate_open_bg-night.webp', 'assets/img/gate_leaf_l.webp', 'assets/img/gate_leaf_r.webp',
+    'assets/img/gate_leaf_l-night.webp', 'assets/img/gate_leaf_r-night.webp', 'assets/img/gate_main_l.webp', 'assets/img/gate_main_r.webp',
+    'assets/img/gate_main_l-night.webp', 'assets/img/gate_main_r-night.webp', 'assets/img/gate_fold_l.webp', 'assets/img/gate_fold_r.webp',
+    'assets/img/gate_fold_l-night.webp', 'assets/img/gate_fold_r-night.webp',
+    'assets/img/map-2560.webp', 'assets/img/map-2560-night.webp']
 # 固定分包（其餘依檔名自動歸類，見 pack_of）
 FIXED = {
     'assets/img/gate_open_bg.webp': 'gate', 'assets/img/gate_open_bg-night.webp': 'gate', 'assets/img/gate_leaf_l.webp': 'gate', 'assets/img/gate_leaf_r.webp': 'gate',
@@ -328,7 +337,7 @@ def main():
         return 'misc'
 
     for rel in files:
-        if rel in SKIP or rel in INLINE:
+        if rel in SKIP or rel in INLINE or rel in FILE_DIRECT:
             continue
         m = re.match(r'(.*/room_[A-Za-z0-9]+(?:-lit|-tiltl|-tiltr)?)-1280\.webp$', rel)
         if m and (m.group(1) + '.webp') in files:      # 小圖 → 指到原圖
@@ -337,7 +346,8 @@ def main():
         packs.setdefault(pack_of(rel), []).append(rel)
 
     # ── 2. 產生 pack 檔 ──
-    manifest = {'packs': {}, 'files': {}, 'alias': alias}
+    manifest = {'packs': {}, 'files': {}, 'alias': alias,
+                'filesDirect': sorted(r for r in FILE_DIRECT if os.path.isfile(os.path.join(SRC, r)))}
     report, check = [], {}
     for name in sorted(packs):
         segs = []                                         # (路徑, 一段文字)
@@ -406,10 +416,10 @@ def main():
     elif _chtml != html:
         print('警告：index.html 去註解後語法檢查失敗，改用原樣')
     open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8', newline='\n').write(html)
-    report.insert(0, ('index.html', len(html.encode('utf8')), '網頁本體＋素材清單＋校徽'))
+    report.insert(0, ('index.html', len(html.encode('utf8')), '網頁本體＋素材清單'))
 
     # ── 4. 其餘檔案照原樣複製 ──
-    for rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'README.md', '.nojekyll', 'assets/og.jpg']:
+    for rel in ['data/site.js', 'data/rooms.js', 'data/sfx.js', 'README.md', '.nojekyll', 'assets/og.jpg'] + manifest['filesDirect']:
         p = os.path.join(SRC, rel)
         if os.path.isfile(p):
             os.makedirs(os.path.dirname(os.path.join(OUT, rel)), exist_ok=True)
