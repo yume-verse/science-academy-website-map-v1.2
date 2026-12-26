@@ -221,6 +221,37 @@ alt=""></noscript>
   .comic img{
     display:block; width:100%; height:auto;
   }
+  .comic-full{display:block; width:100%; height:auto;}
+  .slices{display:none;}
+  html.reveal-on .comic-full{opacity:0;}
+  html.reveal-on .slices{display:block; position:absolute; inset:0;}
+  .slice{
+    position:absolute;
+    overflow:hidden;
+    opacity:0;
+    transform:translateY(22px);
+    transition:opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay:var(--stagger, 0ms);
+  }
+  .slice.is-in{opacity:1; transform:none;}
+  .slice img{
+    position:absolute;
+    display:block;
+    max-width:none;
+    width:calc(100% * 100 / var(--w));
+    height:calc(100% * 100 / var(--h));
+    left:calc(-1 * var(--x) * 100% / var(--w));
+    top:calc(-1 * var(--y) * 100% / var(--h));
+  }
+  html.reveal-on .hotspot{opacity:0; pointer-events:none; transition:opacity 280ms ease;}
+  html.reveal-on .hotspot.is-ready{opacity:1; pointer-events:auto;}
+  @media (prefers-reduced-motion: reduce){
+    html.reveal-on .comic-full{opacity:1;}
+    html.reveal-on .slices{display:none;}
+    html.reveal-on .hotspot{opacity:1; pointer-events:auto;}
+    .slice{transition:none; opacity:1; transform:none;}
+  }
+
   .hotspot{
     position:absolute;
     transform:translate(-50%,-50%);
@@ -422,9 +453,23 @@ alt=""></noscript>
 <main class="webtoon" id="comic">
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-01.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 1 頁：歡迎回來，主人！學院位在台中科博館對面，每日 13:00–22:00 全年無休" loading="eager" fetchpriority="high">
-      <button class="hotspot" type="button" style="left:8%; top:62%;" data-modal="place" aria-label="地點與交通">📍</button>
-      <button class="hotspot" type="button" style="left:90%; top:91%;" data-modal="hours" aria-label="營業時間">🕐</button>
+      <img class="comic-full" src="./images/panel-01.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 1 頁：歡迎回來，主人！學院位在台中科博館對面，每日 13:00–22:00 全年無休" loading="eager" fetchpriority="high">
+      <div class="slices" aria-hidden="true">
+      <div class="slice is-in" data-panel="p1-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.0964; left:0.0000%; top:0.0000%; width:100.0000%; height:7.0964%; --stagger:0ms;">
+        <img src="./images/panel-01.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice is-in" data-panel="p1-a" style="--x:0.0000; --y:7.0964; --w:100.0000; --h:43.5547; left:0.0000%; top:7.0964%; width:100.0000%; height:43.5547%; --stagger:0ms;">
+        <img src="./images/panel-01.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p1-b" style="--x:0.0000; --y:50.6510; --w:100.0000; --h:20.7682; left:0.0000%; top:50.6510%; width:100.0000%; height:20.7682%; --stagger:0ms;">
+        <img src="./images/panel-01.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p1-c" style="--x:0.0000; --y:71.4193; --w:100.0000; --h:28.5807; left:0.0000%; top:71.4193%; width:100.0000%; height:28.5807%; --stagger:0ms;">
+        <img src="./images/panel-01.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p1-b" type="button" style="left:8%; top:62%;" data-modal="place" aria-label="地點與交通">📍</button>
+      <button class="hotspot" data-panel="p1-c" type="button" style="left:90%; top:91%;" data-modal="hours" aria-label="營業時間">🕐</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="place">📍 地點與交通</button>
@@ -435,9 +480,26 @@ alt=""></noscript>
 
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-02.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 2 頁：入場四步驟——線上預約免訂金、到店報到由女僕帶位、免費預包裝飲料招待、每次入座 90 分鐘" loading="lazy">
-      <button class="hotspot" type="button" style="left:10%; top:28%;" data-modal="booking" aria-label="預約須知">📅</button>
-      <button class="hotspot" type="button" style="left:90%; top:46%;" data-modal="seat" aria-label="入座招待與 WiFi">☕</button>
+      <img class="comic-full" src="./images/panel-02.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 2 頁：入場四步驟——線上預約免訂金、到店報到由女僕帶位、免費預包裝飲料招待、每次入座 90 分鐘" loading="lazy">
+      <div class="slices" aria-hidden="true">
+      <div class="slice" data-panel="p2-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.2266; left:0.0000%; top:0.0000%; width:100.0000%; height:7.2266%; --stagger:0ms;">
+        <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p2-1" style="--x:0.0000; --y:7.2266; --w:49.9023; --h:46.9401; left:0.0000%; top:7.2266%; width:49.9023%; height:46.9401%; --stagger:0ms;">
+        <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p2-2" style="--x:49.9023; --y:7.2266; --w:50.0977; --h:46.9401; left:49.9023%; top:7.2266%; width:50.0977%; height:46.9401%; --stagger:110ms;">
+        <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p2-3" style="--x:0.0000; --y:54.1667; --w:49.9023; --h:45.8333; left:0.0000%; top:54.1667%; width:49.9023%; height:45.8333%; --stagger:0ms;">
+        <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p2-4" style="--x:49.9023; --y:54.1667; --w:50.0977; --h:45.8333; left:49.9023%; top:54.1667%; width:50.0977%; height:45.8333%; --stagger:110ms;">
+        <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p2-1" type="button" style="left:10%; top:28%;" data-modal="booking" aria-label="預約須知">📅</button>
+      <button class="hotspot" data-panel="p2-2" type="button" style="left:90%; top:46%;" data-modal="seat" aria-label="入座招待與 WiFi">☕</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="booking">📅 預約須知</button>
@@ -448,8 +510,16 @@ alt=""></noscript>
 
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-03.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 3 頁：收費方式說明——沒有另外低消，一般座位 NT$200／90 分鐘、女僕套餐 NT$520／90 分鐘、續坐 NT$200／90 分鐘" loading="lazy">
-      <button class="hotspot" type="button" style="left:10%; top:30%;" data-modal="plans" aria-label="座位 vs 女僕套餐">💰</button>
+      <img class="comic-full" src="./images/panel-03.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 3 頁：收費方式說明——沒有另外低消，一般座位 NT$200／90 分鐘、女僕套餐 NT$520／90 分鐘、續坐 NT$200／90 分鐘" loading="lazy">
+      <div class="slices" aria-hidden="true">
+      <div class="slice" data-panel="p3-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.0312; left:0.0000%; top:0.0000%; width:100.0000%; height:7.0312%; --stagger:0ms;">
+        <img src="./images/panel-03.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p3-splash" style="--x:0.0000; --y:7.0312; --w:100.0000; --h:92.9688; left:0.0000%; top:7.0312%; width:100.0000%; height:92.9688%; --stagger:0ms;">
+        <img src="./images/panel-03.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p3-splash" type="button" style="left:10%; top:30%;" data-modal="plans" aria-label="座位 vs 女僕套餐">💰</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="plans">💰 座位 vs 女僕套餐</button>
@@ -459,9 +529,26 @@ alt=""></noscript>
 
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-04.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 4 頁：入座後的小魔法——施魔法 NT$50、畫盤 NT$150、拍立得 NT$200、可自帶外食不收清潔費、女僕表演暫未開放" loading="lazy">
-      <button class="hotspot" type="button" style="left:12%; top:8%;" data-modal="addons" aria-label="完整加購價目">✨</button>
-      <button class="hotspot" type="button" style="left:90%; top:78%;" data-modal="food" aria-label="外食規定">🍱</button>
+      <img class="comic-full" src="./images/panel-04.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 4 頁：入座後的小魔法——施魔法 NT$50、畫盤 NT$150、拍立得 NT$200、可自帶外食不收清潔費、女僕表演暫未開放" loading="lazy">
+      <div class="slices" aria-hidden="true">
+      <div class="slice" data-panel="p4-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.0964; left:0.0000%; top:0.0000%; width:100.0000%; height:7.0964%; --stagger:0ms;">
+        <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p4-1" style="--x:0.0000; --y:7.0964; --w:49.9023; --h:49.6094; left:0.0000%; top:7.0964%; width:49.9023%; height:49.6094%; --stagger:0ms;">
+        <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p4-2" style="--x:49.9023; --y:7.0964; --w:50.0977; --h:49.6094; left:49.9023%; top:7.0964%; width:50.0977%; height:49.6094%; --stagger:110ms;">
+        <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p4-3" style="--x:0.0000; --y:56.7057; --w:49.9023; --h:43.2943; left:0.0000%; top:56.7057%; width:49.9023%; height:43.2943%; --stagger:0ms;">
+        <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p4-4" style="--x:49.9023; --y:56.7057; --w:50.0977; --h:43.2943; left:49.9023%; top:56.7057%; width:50.0977%; height:43.2943%; --stagger:110ms;">
+        <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p4-1" type="button" style="left:12%; top:8%;" data-modal="addons" aria-label="完整加購價目">✨</button>
+      <button class="hotspot" data-panel="p4-4" type="button" style="left:90%; top:78%;" data-modal="food" aria-label="外食規定">🍱</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="addons">✨ 完整加購價目</button>
@@ -471,9 +558,23 @@ alt=""></noscript>
 
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-05.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 5 頁：拍照與校規重點——可拍餐點與店內佈置，社員與其他客人禁止用手機或相機拍攝，合照請使用拍立得" loading="lazy">
-      <button class="hotspot" type="button" style="left:10%; top:54%;" data-modal="photo" aria-label="拍照規範">📷</button>
-      <button class="hotspot" type="button" style="left:90%; top:88%;" data-modal="rules" aria-label="12 條完整校規">📜</button>
+      <img class="comic-full" src="./images/panel-05.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 5 頁：拍照與校規重點——可拍餐點與店內佈置，社員與其他客人禁止用手機或相機拍攝，合照請使用拍立得" loading="lazy">
+      <div class="slices" aria-hidden="true">
+      <div class="slice" data-panel="p5-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.0312; left:0.0000%; top:0.0000%; width:100.0000%; height:7.0312%; --stagger:0ms;">
+        <img src="./images/panel-05.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p5-a" style="--x:0.0000; --y:7.0312; --w:100.0000; --h:32.7474; left:0.0000%; top:7.0312%; width:100.0000%; height:32.7474%; --stagger:0ms;">
+        <img src="./images/panel-05.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p5-b" style="--x:0.0000; --y:39.7786; --w:100.0000; --h:29.2318; left:0.0000%; top:39.7786%; width:100.0000%; height:29.2318%; --stagger:0ms;">
+        <img src="./images/panel-05.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p5-c" style="--x:0.0000; --y:69.0104; --w:100.0000; --h:30.9896; left:0.0000%; top:69.0104%; width:100.0000%; height:30.9896%; --stagger:0ms;">
+        <img src="./images/panel-05.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p5-b" type="button" style="left:10%; top:54%;" data-modal="photo" aria-label="拍照規範">📷</button>
+      <button class="hotspot" data-panel="p5-c" type="button" style="left:90%; top:88%;" data-modal="rules" aria-label="12 條完整校規">📜</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="photo">📷 拍照規範</button>
@@ -483,8 +584,19 @@ alt=""></noscript>
 
   <article class="page">
     <figure class="comic">
-      <img src="./images/panel-06.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 6 頁：第一次來預算參考——只入場 NT$200、完整體驗約 NT$500–1,000，點擊下方預約即可造訪學院" loading="lazy">
-      <button class="hotspot" type="button" style="left:90%; top:38%;" data-modal="budget" aria-label="新手預算試算">🧮</button>
+      <img class="comic-full" src="./images/panel-06.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 6 頁：第一次來預算參考——只入場 NT$200、完整體驗約 NT$500–1,000，點擊下方預約即可造訪學院" loading="lazy">
+      <div class="slices" aria-hidden="true">
+      <div class="slice" data-panel="p6-title" style="--x:0.0000; --y:0.0000; --w:100.0000; --h:7.0312; left:0.0000%; top:0.0000%; width:100.0000%; height:7.0312%; --stagger:0ms;">
+        <img src="./images/panel-06.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p6-a" style="--x:0.0000; --y:7.0312; --w:100.0000; --h:41.0807; left:0.0000%; top:7.0312%; width:100.0000%; height:41.0807%; --stagger:0ms;">
+        <img src="./images/panel-06.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      <div class="slice" data-panel="p6-b" style="--x:0.0000; --y:48.1120; --w:100.0000; --h:51.8880; left:0.0000%; top:48.1120%; width:100.0000%; height:51.8880%; --stagger:0ms;">
+        <img src="./images/panel-06.webp" alt="" width="1024" height="1536" decoding="async">
+      </div>
+      </div>
+      <button class="hotspot" data-panel="p6-a" type="button" style="left:90%; top:38%;" data-modal="budget" aria-label="新手預算試算">🧮</button>
     </figure>
     <div class="pills">
       <button class="pill" type="button" data-modal="budget">🧮 新手預算試算</button>
@@ -783,6 +895,37 @@ alt=""></noscript>
       link_url: el.getAttribute('href') || ''
     });
   });
+
+
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function readyHotspots(panelId){
+    document.querySelectorAll('.hotspot[data-panel="' + panelId + '"]').forEach(function(pin){
+      pin.classList.add('is-ready');
+    });
+  }
+  function revealSlice(slice){
+    if(slice.classList.contains('is-in')){
+      readyHotspots(slice.getAttribute('data-panel'));
+      return;
+    }
+    slice.classList.add('is-in');
+    readyHotspots(slice.getAttribute('data-panel'));
+  }
+  if(!reduceMotion && 'IntersectionObserver' in window){
+    document.documentElement.classList.add('reveal-on');
+    document.querySelectorAll('.slice.is-in').forEach(revealSlice);
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          revealSlice(entry.target);
+          io.unobserve(entry.target);
+        }
+      });
+    }, {threshold: 0.28, rootMargin: '0px 0px -8% 0px'});
+    document.querySelectorAll('.slice:not(.is-in)').forEach(function(slice){ io.observe(slice); });
+  } else {
+    document.querySelectorAll('.hotspot').forEach(function(pin){ pin.classList.add('is-ready'); });
+  }
 
   var hintToggle = document.getElementById('hintToggle');
   hintToggle.addEventListener('click', function(){
