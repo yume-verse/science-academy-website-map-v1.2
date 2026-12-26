@@ -212,7 +212,9 @@ alt=""></noscript>
   .comic{
     position:relative;
     margin:0;
-    background:var(--navy);
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    background: var(--ivory);
     border:1px solid var(--comic-gold);
     outline:3px double var(--gold-l);
     outline-offset:3px;
@@ -228,9 +230,10 @@ alt=""></noscript>
   .slice{
     position:absolute;
     overflow:hidden;
-    opacity:0;
-    transform:translateY(22px);
-    transition:opacity 520ms cubic-bezier(0.22, 1, 0.36, 1), transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0;
+    transform: translateY(42px) scale(0.96);
+    will-change: opacity, transform;
+    transition: opacity 680ms cubic-bezier(0.16, 1, 0.3, 1), transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
     transition-delay:var(--stagger, 0ms);
   }
   .slice.is-in{opacity:1; transform:none;}
@@ -488,13 +491,13 @@ alt=""></noscript>
       <div class="slice" data-panel="p2-1" style="--x:0.0000; --y:7.2266; --w:49.9023; --h:46.9401; left:0.0000%; top:7.2266%; width:49.9023%; height:46.9401%; --stagger:0ms;">
         <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
-      <div class="slice" data-panel="p2-2" style="--x:49.9023; --y:7.2266; --w:50.0977; --h:46.9401; left:49.9023%; top:7.2266%; width:50.0977%; height:46.9401%; --stagger:110ms;">
+      <div class="slice" data-panel="p2-2" style="--x:49.9023; --y:7.2266; --w:50.0977; --h:46.9401; left:49.9023%; top:7.2266%; width:50.0977%; height:46.9401%; --stagger:220ms;">
         <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
       <div class="slice" data-panel="p2-3" style="--x:0.0000; --y:54.1667; --w:49.9023; --h:45.8333; left:0.0000%; top:54.1667%; width:49.9023%; height:45.8333%; --stagger:0ms;">
         <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
-      <div class="slice" data-panel="p2-4" style="--x:49.9023; --y:54.1667; --w:50.0977; --h:45.8333; left:49.9023%; top:54.1667%; width:50.0977%; height:45.8333%; --stagger:110ms;">
+      <div class="slice" data-panel="p2-4" style="--x:49.9023; --y:54.1667; --w:50.0977; --h:45.8333; left:49.9023%; top:54.1667%; width:50.0977%; height:45.8333%; --stagger:220ms;">
         <img src="./images/panel-02.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
       </div>
@@ -537,13 +540,13 @@ alt=""></noscript>
       <div class="slice" data-panel="p4-1" style="--x:0.0000; --y:7.0964; --w:49.9023; --h:49.6094; left:0.0000%; top:7.0964%; width:49.9023%; height:49.6094%; --stagger:0ms;">
         <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
-      <div class="slice" data-panel="p4-2" style="--x:49.9023; --y:7.0964; --w:50.0977; --h:49.6094; left:49.9023%; top:7.0964%; width:50.0977%; height:49.6094%; --stagger:110ms;">
+      <div class="slice" data-panel="p4-2" style="--x:49.9023; --y:7.0964; --w:50.0977; --h:49.6094; left:49.9023%; top:7.0964%; width:50.0977%; height:49.6094%; --stagger:220ms;">
         <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
       <div class="slice" data-panel="p4-3" style="--x:0.0000; --y:56.7057; --w:49.9023; --h:43.2943; left:0.0000%; top:56.7057%; width:49.9023%; height:43.2943%; --stagger:0ms;">
         <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
-      <div class="slice" data-panel="p4-4" style="--x:49.9023; --y:56.7057; --w:50.0977; --h:43.2943; left:49.9023%; top:56.7057%; width:50.0977%; height:43.2943%; --stagger:110ms;">
+      <div class="slice" data-panel="p4-4" style="--x:49.9023; --y:56.7057; --w:50.0977; --h:43.2943; left:49.9023%; top:56.7057%; width:50.0977%; height:43.2943%; --stagger:220ms;">
         <img src="./images/panel-04.webp" alt="" width="1024" height="1536" decoding="async">
       </div>
       </div>
@@ -921,7 +924,7 @@ alt=""></noscript>
           io.unobserve(entry.target);
         }
       });
-    }, {threshold: 0.28, rootMargin: '0px 0px -8% 0px'});
+    }, {threshold: 0.22, rootMargin: '0px 0px -18% 0px'});
     document.querySelectorAll('.slice:not(.is-in)').forEach(function(slice){ io.observe(slice); });
   } else {
     document.querySelectorAll('.hotspot').forEach(function(pin){ pin.classList.add('is-ready'); });
