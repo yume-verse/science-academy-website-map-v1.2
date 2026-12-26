@@ -1786,7 +1786,7 @@ function renderRV(b,rid){
   
   $('#rvCv').addEventListener('click',e=>{
     const a=e.target.closest('.bub [data-act-spot]');if(a){RV.bub(null);RV.show(a.dataset.actSpot);return}
-    const h=e.target.closest('.chr-hit');if(h){RV.bub(+h.dataset.ci,'toggle');return}
+    const h=e.target.closest('.chr-hit');if(h){RV.bub(+h.dataset.ci,'show');return}
     const s=e.target.closest('.spot');if(s){RV.show(s.dataset.spot,s);return}
     if(!e.target.closest('.bub'))RV.bub(null)});
   if(CH.length){
