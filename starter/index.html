@@ -147,6 +147,7 @@ alt=""></noscript>
     --ink:#33302A;
     --gray:#5A5344;
     --comic-gold:#C0A062;
+    --bar:50px;
   }
   *{margin:0; padding:0; box-sizing:border-box;}
   html{scroll-behavior:smooth;}
@@ -157,135 +158,152 @@ alt=""></noscript>
     -webkit-font-smoothing:antialiased;
     line-height:1.8;
   }
+  body.modal-open{overflow:hidden;}
   a{color:var(--navy);}
-  .wrap{max-width:720px; margin:0 auto; padding:36px 16px 48px;}
-  .kicker{
-    text-align:center;
-    font-family:Cinzel,"Noto Serif TC",serif;
-    font-size:12px;
-    letter-spacing:.42em;
-    color:var(--gold);
-    text-indent:.42em;
+  .sr-only{
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
   }
-  h1{
-    text-align:center;
-    color:var(--navy);
-    font-size:28px;
-    font-weight:900;
-    letter-spacing:.12em;
-    text-indent:.12em;
-    margin-top:14px;
-    line-height:1.45;
-  }
-  .rule{display:flex; align-items:center; gap:12px; margin:22px auto 0; max-width:420px;}
-  .rule::before,.rule::after{content:""; flex:1; border-top:1px solid var(--gold-l);}
-  .rule span{color:var(--gold); font-size:11px;}
-  .lead{
-    text-align:center;
-    margin-top:22px;
-    font-size:15px;
-    line-height:2.05;
-  }
-  .lead .sub{display:block; margin-top:8px; font-size:13.5px; color:var(--gray);}
-  nav.toc{
-    margin-top:22px;
-    display:flex;
-    flex-wrap:wrap;
+  .topbar{
+    position:sticky; top:0; z-index:40;
+    height:var(--bar);
+    display:flex; align-items:center; justify-content:space-between;
     gap:8px;
-    justify-content:center;
+    padding:0 10px;
+    background:rgba(6,30,58,.96);
+    border-bottom:1px solid var(--comic-gold);
+    color:#F9E6B8;
   }
-  nav.toc a{
-    font-size:12.5px;
-    text-decoration:none;
-    color:var(--navy);
-    border:1px solid var(--gold-l);
-    background:var(--card);
-    padding:6px 10px;
+  .brand{
+    color:#F9E6B8; text-decoration:none;
+    font-weight:900; font-size:13px; letter-spacing:.08em;
+    white-space:nowrap;
+  }
+  .top-actions{display:flex; align-items:center; gap:6px; min-width:0;}
+  .hint-toggle{
+    display:flex; align-items:center; gap:6px;
+    background:transparent; border:1px solid rgba(192,160,98,.7);
+    color:#F9E6B8; border-radius:999px;
+    padding:4px 8px 4px 6px; cursor:pointer;
+    font:inherit; font-size:12px; font-weight:700;
+  }
+  .hint-toggle .knob{
+    width:28px; height:16px; border-radius:999px;
+    background:#3a4d66; position:relative; flex:none;
+  }
+  .hint-toggle .knob::after{
+    content:""; position:absolute; top:2px; left:2px;
+    width:12px; height:12px; border-radius:50%;
+    background:#FDF7EB; transition:left .18s ease;
+  }
+  .hint-toggle[aria-pressed="true"] .knob{background:var(--comic-gold);}
+  .hint-toggle[aria-pressed="true"] .knob::after{left:14px;}
+  .top-link, .top-cta{
+    text-decoration:none; font-size:12px; font-weight:800;
+    border-radius:999px; padding:5px 9px; white-space:nowrap;
+  }
+  .top-link{color:#F9E6B8; border:1px solid rgba(192,160,98,.55);}
+  .top-cta{background:#F9E6B8; color:var(--navy);}
+  .webtoon{
+    max-width:580px; margin:0 auto;
+    padding:10px 10px 8px;
+  }
+  .page{margin:0 0 14px;}
+  .comic{
+    position:relative;
+    margin:0;
+    background:var(--navy);
+    border:1px solid var(--comic-gold);
+    outline:3px double var(--gold-l);
+    outline-offset:3px;
+    box-shadow:0 10px 28px rgba(6,30,58,.14);
+  }
+  .comic img{
+    display:block; width:100%; height:auto;
+  }
+  .hotspot{
+    position:absolute;
+    transform:translate(-50%,-50%);
+    border:0; cursor:pointer;
+    min-width:28px; height:28px;
+    padding:0 8px;
     border-radius:999px;
+    background:rgba(6,30,58,.88);
+    color:#F9E6B8;
+    border:1px solid var(--comic-gold);
+    font:inherit; font-size:11px; font-weight:800;
+    box-shadow:0 0 0 0 rgba(192,160,98,.55);
+    animation:pulse 2.2s ease-out infinite;
+    white-space:nowrap;
   }
-  section, .hero-card{
-    margin-top:28px;
+  body.hints-off .hotspot{display:none;}
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(192,160,98,.5);}
+    70%{box-shadow:0 0 0 10px rgba(192,160,98,0);}
+    100%{box-shadow:0 0 0 0 rgba(192,160,98,0);}
+  }
+  .pills{
+    display:flex; flex-wrap:wrap; gap:6px;
+    margin-top:10px;
+  }
+  .pill{
+    appearance:none; border:1px solid var(--gold-l);
+    background:var(--card); color:var(--navy);
+    border-radius:999px; padding:6px 10px;
+    font:inherit; font-size:12.5px; font-weight:800;
+    text-decoration:none; cursor:pointer;
+  }
+  .cta-card, .guide section{
     background:var(--card);
     border:1px solid var(--gold-l);
     outline:3px double var(--gold-l);
     outline-offset:-7px;
-    padding:26px 18px 20px;
+    padding:22px 16px 18px;
   }
-  h2{
-    color:var(--navy);
-    font-size:18px;
-    font-weight:900;
-    letter-spacing:.14em;
-    border-bottom:1px solid var(--gold-l);
-    padding-bottom:10px;
-    margin-bottom:12px;
+  .cta-card{margin:8px 0 28px;}
+  .cta-card h2, .guide h2{
+    color:var(--navy); font-size:18px; font-weight:900;
+    letter-spacing:.12em; border-bottom:1px solid var(--gold-l);
+    padding-bottom:8px; margin-bottom:12px;
   }
-  h3{
-    color:var(--navy);
-    font-size:16px;
-    font-weight:700;
-    margin:16px 0 6px;
-  }
-  p, li{font-size:15px; line-height:1.95;}
-  .muted{color:var(--gray); font-size:13.5px; line-height:1.85;}
-  .facts{list-style:none;}
-  .facts li{
-    padding:11px 2px;
-    border-bottom:1px dotted #D8C9A3;
-  }
-  .facts li:last-child{border-bottom:none;}
-  .facts b{color:var(--navy);}
   .cta{
-    display:grid;
-    grid-template-columns:1fr;
-    gap:10px;
-    margin-top:18px;
+    display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px;
   }
-  .cta-top{margin-top:20px;}
   .btn{
-    display:block;
-    text-align:center;
-    text-decoration:none;
-    padding:13px 14px;
-    border-radius:6px;
-    font-weight:900;
-    letter-spacing:.08em;
-    font-size:15px;
+    display:block; text-align:center; text-decoration:none;
+    padding:12px 14px; border-radius:6px;
+    font-weight:900; letter-spacing:.06em; font-size:15px;
   }
   .btn-primary{background:var(--navy); color:#F9E6B8;}
-  .btn-secondary{
-    background:var(--card);
-    color:var(--navy);
-    border:1.5px solid var(--gold);
+  .btn-secondary{background:var(--card); color:var(--navy); border:1.5px solid var(--gold);}
+  .guide{max-width:720px; margin:0 auto; padding:8px 16px 48px; scroll-margin-top:62px;}
+  .guide section, .cta-card, .webtoon{scroll-margin-top:62px;}
+  .guide .lead{
+    text-align:center; margin:8px 0 18px; font-size:15px; line-height:2;
   }
+  .guide section{margin-top:22px;}
+  .guide h3{color:var(--navy); font-size:16px; font-weight:700; margin:16px 0 6px;}
+  .guide p, .guide li{font-size:15px; line-height:1.95;}
+  .muted{color:var(--gray); font-size:13.5px; line-height:1.85;}
+  .facts{list-style:none;}
+  .facts li{padding:11px 2px; border-bottom:1px dotted #D8C9A3;}
+  .facts li:last-child{border-bottom:none;}
+  .facts b{color:var(--navy);}
   .steps{list-style:none; counter-reset:step;}
   .steps li{
-    position:relative;
-    padding:12px 2px 12px 42px;
-    border-bottom:1px dotted #D8C9A3;
-    counter-increment:step;
+    position:relative; padding:12px 2px 12px 42px;
+    border-bottom:1px dotted #D8C9A3; counter-increment:step;
   }
   .steps li:last-child{border-bottom:none;}
   .steps li::before{
-    content:counter(step);
-    position:absolute;
-    left:0; top:12px;
-    width:28px; height:28px;
-    border-radius:50%;
-    background:var(--navy);
-    color:#F9E6B8;
-    font-weight:900;
-    font-size:14px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
+    content:counter(step); position:absolute; left:0; top:12px;
+    width:28px; height:28px; border-radius:50%;
+    background:var(--navy); color:#F9E6B8; font-weight:900; font-size:14px;
+    display:flex; align-items:center; justify-content:center;
   }
   .item{
-    display:flex;
-    align-items:baseline;
-    gap:12px;
-    padding:13px 2px;
-    border-bottom:1px dotted #D8C9A3;
+    display:flex; align-items:baseline; gap:12px;
+    padding:13px 2px; border-bottom:1px dotted #D8C9A3;
   }
   .item:last-child{border-bottom:none;}
   .item .name{font-size:16px; font-weight:700; color:var(--navy); white-space:nowrap;}
@@ -294,126 +312,208 @@ alt=""></noscript>
   .item .price.long{white-space:normal; text-align:right; font-size:14px; line-height:1.5;}
   .item .price small{font-size:12px; font-weight:700; color:var(--gold); margin-right:2px;}
   .note-box{
-    margin-top:14px;
-    padding:12px 12px 10px;
-    background:#FBF3DF;
-    border:1px solid var(--gold-l);
-    font-size:14px;
-    line-height:1.9;
+    margin-top:14px; padding:12px 12px 10px;
+    background:#FBF3DF; border:1px solid var(--gold-l);
+    font-size:14px; line-height:1.9;
   }
   .rules{padding-left:1.2em;}
   .rules li{margin:8px 0;}
-  .faq dt{
-    color:var(--navy);
-    font-weight:900;
-    font-size:15.5px;
-    margin-top:16px;
-  }
+  .faq dt{color:var(--navy); font-weight:900; font-size:15.5px; margin-top:16px;}
   .faq dt:first-child{margin-top:4px;}
-  .faq dd{margin:6px 0 0; color:var(--ink);}
-  .links{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px 14px;
-    margin-top:10px;
-  }
+  .faq dd{margin:6px 0 0;}
+  .links{display:flex; flex-wrap:wrap; gap:8px 14px; margin-top:10px;}
   .links a{font-weight:700; font-size:14px;}
-  .comic{
-    margin:16px auto 18px;
-    max-width:570px;
-    text-align:center;
+  .closing{margin-top:24px; text-align:center; color:var(--navy);}
+  footer{margin-top:36px; text-align:center;}
+  footer img{width:118px; height:auto;}
+  .school{margin-top:12px; color:var(--navy); font-size:17px; font-weight:900; letter-spacing:.3em; text-indent:.3em;}
+  .school-en{margin-top:6px; font-family:Cinzel,serif; font-size:10px; letter-spacing:.38em; text-indent:.38em; color:var(--gold);}
+  .club{margin-top:14px; font-size:12px; color:var(--gray); letter-spacing:.18em;}
+  .op{margin-top:10px; font-size:13px; color:var(--gray);}
+  .op a{color:var(--gold); text-decoration:none;}
+  .modal-root[hidden]{display:none;}
+  .modal-root{
+    position:fixed; inset:0; z-index:60;
+    display:flex; align-items:center; justify-content:center;
+    padding:18px;
   }
-  .comic img{
-    display:block;
-    width:100%;
-    height:auto;
-    max-width:570px;
-    margin:0 auto;
-    background:var(--navy);
+  .modal-backdrop{position:absolute; inset:0; background:rgba(6,30,58,.55);}
+  .modal{
+    position:relative; z-index:1;
+    width:min(520px,100%);
+    max-height:min(82vh,720px);
+    overflow:auto;
+    background:var(--card);
     border:1px solid var(--comic-gold);
     outline:3px double var(--gold-l);
-    outline-offset:3px;
-    box-shadow:0 10px 28px rgba(6,30,58,.14);
+    outline-offset:-7px;
+    padding:22px 18px 18px;
+    box-shadow:0 18px 40px rgba(6,30,58,.28);
   }
-  .closing{
-    margin-top:28px;
-    text-align:center;
-    font-size:15px;
-    line-height:2;
-    color:var(--navy);
+  .modal h2{color:var(--navy); font-size:18px; margin:0 28px 10px 0;}
+  .modal p, .modal li{font-size:14.5px; line-height:1.85;}
+  .modal-close{
+    position:absolute; top:10px; right:10px;
+    width:32px; height:32px; border-radius:50%;
+    border:1px solid var(--gold-l); background:var(--ivory);
+    color:var(--navy); font-size:20px; cursor:pointer;
   }
-  footer{margin-top:46px; text-align:center;}
-  footer img{width:118px; height:auto;}
-  .school{
-    margin-top:12px;
-    color:var(--navy);
-    font-size:17px;
-    font-weight:900;
-    letter-spacing:.3em;
-    text-indent:.3em;
+  .modal .cta{margin-top:14px;}
+  .calc-row{
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; padding:10px 0; border-bottom:1px dotted #D8C9A3;
   }
-  .school-en{
-    margin-top:6px;
-    font-family:Cinzel,serif;
-    font-size:10px;
-    letter-spacing:.38em;
-    text-indent:.38em;
-    color:var(--gold);
+  .calc-row label{font-weight:700; color:var(--navy);}
+  .switch{
+    width:42px; height:24px; border-radius:999px; border:0;
+    background:#cfc3a8; position:relative; cursor:pointer; flex:none;
   }
-  .club{margin-top:14px; font-size:12px; color:var(--gray); letter-spacing:.18em;}
-  .op{margin-top:10px; font-size:13px; color:var(--gray); line-height:1.9;}
-  .op a{color:var(--gold); text-decoration:none;}
+  .switch[aria-pressed="true"]{background:var(--navy);}
+  .switch::after{
+    content:""; position:absolute; top:3px; left:3px;
+    width:18px; height:18px; border-radius:50%; background:#fff;
+    transition:left .16s ease;
+  }
+  .switch[aria-pressed="true"]::after{left:21px;}
+  .stepper{display:flex; align-items:center; gap:8px;}
+  .stepper button{
+    width:28px; height:28px; border-radius:50%;
+    border:1px solid var(--gold); background:var(--ivory);
+    color:var(--navy); font-weight:900; cursor:pointer;
+  }
+  .total{
+    margin-top:14px; padding:12px;
+    background:#FBF3DF; border:1px solid var(--gold-l);
+    color:var(--navy); font-weight:900; font-size:18px;
+  }
   @media (min-width:560px){
-    .wrap{padding:56px 22px 56px;}
-    h1{font-size:32px;}
-    h2{font-size:19px; letter-spacing:.18em;}
-    section, .hero-card{padding:26px 24px 20px;}
     .cta{grid-template-columns:1fr 1fr;}
-    .comic{margin:18px auto 22px; max-width:600px;}
-    .comic img{max-width:600px;}
+    .brand{font-size:14px;}
   }
   @media (max-width:480px){
     .item{flex-wrap:wrap; gap:4px 12px;}
     .item .desc{flex-basis:100%; order:3;}
-    h1{letter-spacing:.08em; text-indent:.08em;}
-    .comic{margin:14px auto 16px; max-width:100%;}
-    .comic img{outline-offset:2px;}
+    .brand{font-size:12px; letter-spacing:.04em;}
+    .hint-toggle span.label{display:none;}
+    .modal-root{align-items:flex-end; padding:0;}
+    .modal{
+      width:100%; max-height:86vh;
+      border-radius:16px 16px 0 0;
+      padding-bottom:22px;
+    }
   }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="kicker">SCIENCE ACADEMY</div>
-    <h1>新手來店攻略</h1>
-    <div class="rule"><span>◆</span></div>
-    <p class="lead">
-      歡迎回來，主人♡<br>
-      這裡是位在台中科博館對面的學院風女僕咖啡／女僕咖啡廳。第一次來也不知道從哪裡開始嗎？入場流程、收費方式、預約、拍照與學院約定，我都細心整理在這一頁裡了，請慢慢瀏覽喔。
-      <span class="sub">官網與客人 App 皆支援中／英／日文。</span>
-    </p>
-    <div class="cta cta-top">
+<h1 class="sr-only">新手來店攻略｜私立希恩絲學院</h1>
+
+<header class="topbar">
+  <a class="brand" href="https://sci-maid.moe/">私立希恩絲學院</a>
+  <div class="top-actions">
+    <button class="hint-toggle" id="hintToggle" type="button" aria-pressed="true" aria-label="互動提示">
+      <span class="knob" aria-hidden="true"></span>
+      <span class="label">互動提示</span>
+    </button>
+    <a class="top-link" href="#full-guide">文字攻略</a>
+    <a class="top-cta" href="https://sci-maid.moe/reservation" data-track="reservation">立即預約</a>
+  </div>
+</header>
+
+<main class="webtoon" id="comic">
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-01.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 1 頁：歡迎回來，主人！學院位在台中科博館對面，每日 13:00–22:00 全年無休" loading="eager" fetchpriority="high">
+      <button class="hotspot" type="button" style="left:8%; top:62%;" data-modal="place" aria-label="地點與交通">📍</button>
+      <button class="hotspot" type="button" style="left:90%; top:91%;" data-modal="hours" aria-label="營業時間">🕐</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="place">📍 地點與交通</button>
+      <button class="pill" type="button" data-modal="hours">🕐 營業時間</button>
+      <a class="pill" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">LINE 官方帳號</a>
+    </div>
+  </article>
+
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-02.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 2 頁：入場四步驟——線上預約免訂金、到店報到由女僕帶位、免費預包裝飲料招待、每次入座 90 分鐘" loading="lazy">
+      <button class="hotspot" type="button" style="left:10%; top:28%;" data-modal="booking" aria-label="預約須知">📅</button>
+      <button class="hotspot" type="button" style="left:90%; top:46%;" data-modal="seat" aria-label="入座招待與 WiFi">☕</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="booking">📅 預約須知</button>
+      <button class="pill" type="button" data-modal="seat">☕ 入座招待與 WiFi</button>
+      <a class="pill" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
+    </div>
+  </article>
+
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-03.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 3 頁：收費方式說明——沒有另外低消，一般座位 NT$200／90 分鐘、女僕套餐 NT$520／90 分鐘、續坐 NT$200／90 分鐘" loading="lazy">
+      <button class="hotspot" type="button" style="left:10%; top:30%;" data-modal="plans" aria-label="座位 vs 女僕套餐">💰</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="plans">💰 座位 vs 女僕套餐</button>
+      <a class="pill" href="https://sci-maid.moe/shop" data-track="shop">查看商品與價格</a>
+    </div>
+  </article>
+
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-04.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 4 頁：入座後的小魔法——施魔法 NT$50、畫盤 NT$150、拍立得 NT$200、可自帶外食不收清潔費、女僕表演暫未開放" loading="lazy">
+      <button class="hotspot" type="button" style="left:12%; top:8%;" data-modal="addons" aria-label="完整加購價目">✨</button>
+      <button class="hotspot" type="button" style="left:90%; top:78%;" data-modal="food" aria-label="外食規定">🍱</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="addons">✨ 完整加購價目</button>
+      <button class="pill" type="button" data-modal="food">🍱 外食規定</button>
+    </div>
+  </article>
+
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-05.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 5 頁：拍照與校規重點——可拍餐點與店內佈置，社員與其他客人禁止用手機或相機拍攝，合照請使用拍立得" loading="lazy">
+      <button class="hotspot" type="button" style="left:10%; top:54%;" data-modal="photo" aria-label="拍照規範">📷</button>
+      <button class="hotspot" type="button" style="left:90%; top:88%;" data-modal="rules" aria-label="12 條完整校規">📜</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="photo">📷 拍照規範</button>
+      <button class="pill" type="button" data-modal="rules">📜 12 條完整校規</button>
+    </div>
+  </article>
+
+  <article class="page">
+    <figure class="comic">
+      <img src="./images/panel-06.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 6 頁：第一次來預算參考——只入場 NT$200、完整體驗約 NT$500–1,000，點擊下方預約即可造訪學院" loading="lazy">
+      <button class="hotspot" type="button" style="left:90%; top:38%;" data-modal="budget" aria-label="新手預算試算">🧮</button>
+    </figure>
+    <div class="pills">
+      <button class="pill" type="button" data-modal="budget">🧮 新手預算試算</button>
+      <a class="pill" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
+    </div>
+  </article>
+
+  <section class="cta-card" id="after-comic">
+    <h2>點下方的預約就能來找我喔</h2>
+    <p class="muted">放課後的茶已經替主人泡好了，我在學院靜候主人回來♡</p>
+    <div class="cta">
       <a class="btn btn-primary" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
       <a class="btn btn-secondary" href="https://sci-maid.moe/shop" data-track="shop">查看商品與價格</a>
       <a class="btn btn-secondary" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">LINE 官方帳號</a>
+      <a class="btn btn-secondary" href="https://www.instagram.com/sci.maid/" data-track="ig" target="_blank" rel="noopener">IG 私訊預約</a>
       <a class="btn btn-secondary" href="https://www.google.com/maps/place/%E5%B8%8C%E6%81%A9%E7%B5%B2%E5%AD%B8%E9%99%A2+%E5%A5%B3%E5%83%95%E7%A0%94%E7%A9%B6%E7%A4%BE+Science+Academy+Maid+Club/data=!4m2!3m1!1s0x34693d862d44c899:0x1babf0672b9468d9" data-track="maps" target="_blank" rel="noopener">Google 地圖</a>
     </div>
-    <nav class="toc" aria-label="本頁導覽">
-      <a href="#visit">快速摘要</a>
-      <a href="#flow">入場流程</a>
-      <a href="#price">收費價目</a>
-      <a href="#reserve">預約須知</a>
-      <a href="#rules">拍照與校規</a>
-      <a href="#access">交通地點</a>
-      <a href="#faq">常見問題</a>
-    </nav>
-  </header>
+  </section>
+</main>
 
-  <section class="hero-card" id="visit">
+<div class="guide" id="full-guide">
+  <p class="lead">
+    歡迎回來，主人♡<br>
+    這裡是位在台中科博館對面的學院風女僕咖啡／女僕咖啡廳。第一次來也不知道從哪裡開始嗎？入場流程、收費方式、預約、拍照與學院約定，我都細心整理在這一頁裡了，請慢慢瀏覽喔。
+    <span class="muted" style="display:block; margin-top:8px;">官網與客人 App 皆支援中／英／日文。</span>
+  </p>
+
+  <section id="visit">
     <h2>來店快速摘要</h2>
-    <figure class="comic">
-      <img src="./images/panel-01.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 1 頁：歡迎回來，主人！學院位在台中科博館對面，每日 13:00–22:00 全年無休" loading="eager" fetchpriority="high">
-    </figure>
     <ul class="facts">
       <li><b>定位</b>：台中科博館對面的學院風女僕咖啡／女僕咖啡廳。私立希恩絲學院，Science Academy Maid Club，放課後女僕研究社。</li>
       <li><b>地址</b>：台中市北區博館路88號6樓之3（科博館對面）</li>
@@ -421,19 +521,10 @@ alt=""></noscript>
       <li><b>電話</b>：<a href="tel:0423294752">04-23294752</a></li>
       <li><b>入場方式</b>：沒有另外的低消喔，座位費就是基本消費，NT$200 起（每次 90 分鐘）</li>
     </ul>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
-      <a class="btn btn-secondary" href="https://sci-maid.moe/shop" data-track="shop">查看商品與價格</a>
-      <a class="btn btn-secondary" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">LINE 官方帳號</a>
-      <a class="btn btn-secondary" href="https://www.google.com/maps/place/%E5%B8%8C%E6%81%A9%E7%B5%B2%E5%AD%B8%E9%99%A2+%E5%A5%B3%E5%83%95%E7%A0%94%E7%A9%B6%E7%A4%BE+Science+Academy+Maid+Club/data=!4m2!3m1!1s0x34693d862d44c899:0x1babf0672b9468d9" data-track="maps" target="_blank" rel="noopener">Google 地圖</a>
-    </div>
   </section>
 
   <section id="flow">
     <h2>第一次來女僕咖啡廳怎麼玩</h2>
-    <figure class="comic">
-      <img src="./images/panel-02.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 2 頁：入場四步驟——線上預約免訂金、到店報到由女僕帶位、免費預包裝飲料招待、每次入座 90 分鐘" loading="lazy">
-    </figure>
     <p class="muted">入場流程分成四個步驟，照著走，第一次造訪也能安心享受放課後時光呢。</p>
     <ol class="steps">
       <li>先在線上預約就可以了喔。不用預付訂金，到店再結帳也比較安心呢。</li>
@@ -445,72 +536,20 @@ alt=""></noscript>
 
   <section id="price">
     <h2>收費方式與價目表</h2>
-    <figure class="comic">
-      <img src="./images/panel-03.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 3 頁：收費方式說明——沒有另外低消，一般座位 NT$200／90 分鐘、女僕套餐 NT$520／90 分鐘、續坐 NT$200／90 分鐘" loading="lazy">
-    </figure>
     <p class="muted">這裡沒有另外的低消喔，座位費就是基本消費，帳簿上都寫得很清楚呢。想要單純坐著喝茶，還是選擇女僕套餐，都能依主人今天的心情決定喔♡</p>
-    <div class="item">
-      <div class="name">一般座位</div>
-      <div class="desc">場地費／每次 90 分鐘，含免費預包裝飲料自取</div>
-      <div class="price"><small>NT$</small>200</div>
-    </div>
-    <div class="item">
-      <div class="name">女僕套餐</div>
-      <div class="desc">含場地費、拍立得一張、畫盤與施魔法。單項合計 NT$600，每次 90 分鐘</div>
-      <div class="price"><small>NT$</small>520</div>
-    </div>
-    <div class="item">
-      <div class="name">續坐</div>
-      <div class="desc">每次 90 分鐘，一般座位與套餐同價</div>
-      <div class="price"><small>NT$</small>200</div>
-    </div>
-
+    <div class="item"><div class="name">一般座位</div><div class="desc">場地費／每次 90 分鐘，含免費預包裝飲料自取</div><div class="price"><small>NT$</small>200</div></div>
+    <div class="item"><div class="name">女僕套餐</div><div class="desc">含場地費、拍立得一張、畫盤與施魔法。單項合計 NT$600，每次 90 分鐘</div><div class="price"><small>NT$</small>520</div></div>
+    <div class="item"><div class="name">續坐</div><div class="desc">每次 90 分鐘，一般座位與套餐同價</div><div class="price"><small>NT$</small>200</div></div>
     <h3>入座後可加購</h3>
-    <figure class="comic">
-      <img src="./images/panel-04.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 4 頁：入座後的小魔法——施魔法 NT$50、畫盤 NT$150、拍立得 NT$200、可自帶外食不收清潔費、女僕表演暫未開放" loading="lazy">
-    </figure>
     <p class="muted">加購的項目，還請在離店前使用完畢喔。</p>
-    <div class="item">
-      <div class="name">施魔法</div>
-      <div class="desc">女僕為餐點施展美味魔法</div>
-      <div class="price"><small>NT$</small>50</div>
-    </div>
-    <div class="item">
-      <div class="name">畫盤</div>
-      <div class="desc">女僕在餐盤上手繪圖案</div>
-      <div class="price"><small>NT$</small>150</div>
-    </div>
-    <div class="item">
-      <div class="name">手機拍立得</div>
-      <div class="desc">可選獨照或合照，一次可拍 1–10 張</div>
-      <div class="price"><small>NT$</small>200</div>
-    </div>
-    <div class="item">
-      <div class="name">實體拍立得</div>
-      <div class="desc">可選獨照或合照，一次可拍 1–10 張</div>
-      <div class="price"><small>NT$</small>200</div>
-    </div>
-    <div class="item">
-      <div class="name">信紙</div>
-      <div class="desc">女僕親手寫給主人的實體信紙</div>
-      <div class="price"><small>NT$</small>500</div>
-    </div>
-    <div class="item">
-      <div class="name">告白信紙</div>
-      <div class="desc">好感度累積到一定程度才開放</div>
-      <div class="price"><small>NT$</small>3,000</div>
-    </div>
-    <div class="item">
-      <div class="name">App 儲值</div>
-      <div class="desc">學院官方 App 儲值面額</div>
-      <div class="price long">NT$1,000／3,000／5,000／10,000</div>
-    </div>
-    <div class="item">
-      <div class="name">女僕表演</div>
-      <div class="desc">女僕表演暫未開放</div>
-      <div class="price" style="font-size:13px; font-weight:700; color:var(--gray);">暫未開放</div>
-    </div>
-
+    <div class="item"><div class="name">施魔法</div><div class="desc">女僕為餐點施展美味魔法</div><div class="price"><small>NT$</small>50</div></div>
+    <div class="item"><div class="name">畫盤</div><div class="desc">女僕在餐盤上手繪圖案</div><div class="price"><small>NT$</small>150</div></div>
+    <div class="item"><div class="name">手機拍立得</div><div class="desc">可選獨照或合照，一次可拍 1–10 張</div><div class="price"><small>NT$</small>200</div></div>
+    <div class="item"><div class="name">實體拍立得</div><div class="desc">可選獨照或合照，一次可拍 1–10 張</div><div class="price"><small>NT$</small>200</div></div>
+    <div class="item"><div class="name">信紙</div><div class="desc">女僕親手寫給主人的實體信紙</div><div class="price"><small>NT$</small>500</div></div>
+    <div class="item"><div class="name">告白信紙</div><div class="desc">好感度累積到一定程度才開放</div><div class="price"><small>NT$</small>3,000</div></div>
+    <div class="item"><div class="name">App 儲值</div><div class="desc">學院官方 App 儲值面額</div><div class="price long">NT$1,000／3,000／5,000／10,000</div></div>
+    <div class="item"><div class="name">女僕表演</div><div class="desc">女僕表演暫未開放</div><div class="price" style="font-size:13px; font-weight:700; color:var(--gray);">暫未開放</div></div>
     <div class="note-box">
       預算參考：只入場體驗是 NT$200，一般完整體驗大約在 NT$500–1,000 左右喔。<br>
       外食與飲料：學院裡沒有廚房，備有免費的預包裝飲料；主人可以自備喜歡的外食過來，不收清潔費喔（酒類與味道過重的食物還請避免攜帶呢）。完整品項請見 <a href="https://sci-maid.moe/shop" data-track="shop">商品與價格</a>。
@@ -526,17 +565,10 @@ alt=""></noscript>
       <li><b>人數</b>：同時在店人數上限 12 位。4 人（含）以上屬於待確認的特殊多人預約，會由女僕長為主人確認喔。</li>
       <li><b>試營運期間</b>：預約時請填寫公開、且已開啟陌生訊息的 Instagram 帳號（同一帳號最多預約 3 筆、同一天限 1 筆），送出後學院會透過 IG 私訊與主人確認呢。</li>
     </ul>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
-      <a class="btn btn-secondary" href="https://www.instagram.com/sci.maid/" data-track="ig" target="_blank" rel="noopener">IG 私訊預約</a>
-    </div>
   </section>
 
   <section id="rules">
     <h2>拍照與校規重點</h2>
-    <figure class="comic">
-      <img src="./images/panel-05.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 5 頁：拍照與校規重點——可拍餐點與店內佈置，社員與其他客人禁止用手機或相機拍攝，合照請使用拍立得" loading="lazy">
-    </figure>
     <p class="muted">這裡有幾條小小的學院約定，我都照順序整理在下面了，入座前稍微確認一下就可以了呢。</p>
     <ol class="rules">
       <li>互動由女僕主動，請勿觸碰。</li>
@@ -564,17 +596,10 @@ alt=""></noscript>
       <li><b>交通</b>：搭公車到「科博館站」，再步行一小段就能抵達囉。</li>
       <li><b>電話</b>：<a href="tel:0423294752">04-23294752</a></li>
     </ul>
-    <div class="cta">
-      <a class="btn btn-primary" href="https://www.google.com/maps/place/%E5%B8%8C%E6%81%A9%E7%B5%B2%E5%AD%B8%E9%99%A2+%E5%A5%B3%E5%83%95%E7%A0%94%E7%A9%B6%E7%A4%BE+Science+Academy+Maid+Club/data=!4m2!3m1!1s0x34693d862d44c899:0x1babf0672b9468d9" data-track="maps" target="_blank" rel="noopener">Google 地圖</a>
-      <a class="btn btn-secondary" href="tel:0423294752">撥打電話</a>
-    </div>
   </section>
 
   <section id="faq">
     <h2>常見問題 FAQ</h2>
-    <figure class="comic">
-      <img src="./images/panel-06.webp" width="1024" height="1536" alt="私立希恩絲學院新手來店攻略漫畫第 6 頁：第一次來預算參考——只入場 NT$200、完整體驗約 NT$500–1,000，點擊下方預約即可造訪學院" loading="lazy">
-    </figure>
     <dl class="faq">
       <dt>台中女僕咖啡廳有沒有低消？第一次來大概花多少？</dt>
       <dd>沒有另外的低消喔，座位費就是基本消費，NT$200 起（每次 90 分鐘）。只入場體驗是 NT$200，一般完整體驗大約 NT$500–1,000 左右，照這樣準備就能好好享受放課後時光了呢。</dd>
@@ -617,30 +642,230 @@ alt=""></noscript>
   </footer>
 </div>
 
+<div class="modal-root" id="modalRoot" hidden>
+  <div class="modal-backdrop" data-close-modal></div>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <button class="modal-close" type="button" data-close-modal aria-label="關閉">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<template id="tpl-place">
+  <h2 id="modalTitle">📍 地點與交通</h2>
+  <p>地址是台中市北區博館路88號6樓之3（科博館對面）。搭公車到「科博館站」，再步行一小段就能抵達囉。電話是 04-23294752。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://www.google.com/maps/place/%E5%B8%8C%E6%81%A9%E7%B5%B2%E5%AD%B8%E9%99%A2+%E5%A5%B3%E5%83%95%E7%A0%94%E7%A9%B6%E7%A4%BE+Science+Academy+Maid+Club/data=!4m2!3m1!1s0x34693d862d44c899:0x1babf0672b9468d9" data-track="maps" target="_blank" rel="noopener">開啟 Google 地圖</a>
+    <a class="btn btn-secondary" href="tel:0423294752">撥打電話</a>
+  </div>
+</template>
+
+<template id="tpl-hours">
+  <h2 id="modalTitle">🕐 營業時間</h2>
+  <p>每日 13:00–22:00（全年無休）。每 30 分鐘一個開始時段，最後開始時段 20:30。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/">回官網首頁</a>
+    <a class="btn btn-secondary" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">加入 LINE 官方帳號</a>
+  </div>
+</template>
+
+<template id="tpl-booking">
+  <h2 id="modalTitle">📅 預約須知</h2>
+  <p>可以透過官網線上預約、IG 私訊 @sci.maid、LINE 官方帳號 @sci-maid 或學院官方 App 預約喔。預約不用預付訂金，到店再結帳即可。</p>
+  <p>每 30 分鐘一個開始時段，入座 90 分鐘（最後開始時段 20:30）。同時在店人數上限 12 位。4 人（含）以上屬於待確認的特殊多人預約，會由女僕長為主人確認喔。</p>
+  <p>試營運期間，預約需填寫公開且已開啟陌生訊息的 Instagram 帳號（同一帳號最多預約 3 筆、同一天限 1 筆），送出後學院會透過 IG 私訊確認。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
+    <a class="btn btn-secondary" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">LINE 官方帳號</a>
+    <a class="btn btn-secondary" href="https://www.instagram.com/sci.maid/" data-track="ig" target="_blank" rel="noopener">IG 私訊預約</a>
+  </div>
+</template>
+
+<template id="tpl-seat">
+  <h2 id="modalTitle">☕ 入座招待與 WiFi</h2>
+  <p>店內備有免費 WiFi，穿著平常舒服的衣服過來就可以了喔。歡迎穿 Cosplay，大型道具請寄放門口。</p>
+  <p>桌上備有免費招待的預包裝飲料。每次入座為 90 分鐘，時間快到時女僕會先輕聲提醒，想要續坐或離店都能自由選擇呢。</p>
+</template>
+
+<template id="tpl-plans">
+  <h2 id="modalTitle">💰 座位 vs 女僕套餐</h2>
+  <p>沒有另外的低消喔，座位費就是基本消費。</p>
+  <p><b>一般座位</b>：NT$200／90 分鐘，含免費預包裝飲料自取。</p>
+  <p><b>女僕套餐</b>：NT$520／90 分鐘，含場地費、拍立得一張、畫盤與施魔法，單項合計 NT$600。</p>
+  <p><b>續坐</b>：NT$200／90 分鐘，一般座位與套餐同價。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/shop" data-track="shop">前往官網查看完整商品與價格</a>
+  </div>
+</template>
+
+<template id="tpl-addons">
+  <h2 id="modalTitle">✨ 完整加購價目</h2>
+  <p>施魔法 NT$50、畫盤 NT$150、手機拍立得 NT$200、實體拍立得 NT$200、信紙 NT$500、告白信紙 NT$3,000、App 儲值 NT$1,000／3,000／5,000／10,000。女僕表演暫未開放。</p>
+  <p>加購項目請於離店前使用完畢。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/shop" data-track="shop">完整商品與價格</a>
+  </div>
+</template>
+
+<template id="tpl-food">
+  <h2 id="modalTitle">🍱 外食規定</h2>
+  <p>學院沒有廚房，備有免費招待的預包裝飲料。主人可以自備喜歡的外食過來，不收清潔費喔。酒類與味道過重的食物請勿攜帶。</p>
+</template>
+
+<template id="tpl-photo">
+  <h2 id="modalTitle">📷 拍照規範</h2>
+  <p>桌上的餐點和學院裡的佈置都可以拍照喔。社員與其他客人禁止用手機或相機拍攝，想留合照的話請使用拍立得呢。</p>
+  <p>閃光燈、補光燈與腳架皆不能使用，也禁止錄影、錄音或直播，手機請記得調成靜音喔。</p>
+</template>
+
+<template id="tpl-rules">
+  <h2 id="modalTitle">📜 12 條完整校規</h2>
+  <ol class="rules">
+    <li>互動由女僕主動，請勿觸碰。</li>
+    <li>不問私事。</li>
+    <li>禁止私約。</li>
+    <li>禁止在店外等候或跟隨。</li>
+    <li>可拍餐點與店內佈置。</li>
+    <li>禁止拍攝社員及其他客人；合照請使用拍立得。</li>
+    <li>禁止使用閃光燈、補光燈與腳架。</li>
+    <li>禁止錄影、錄音與直播，手機請調靜音。</li>
+    <li>不收現金、禮券與貴重禮物。</li>
+    <li>歡迎穿 Cosplay，大型道具請寄放門口。</li>
+    <li>可自帶外食，禁止酒類與味道過重的食物。</li>
+    <li>請彼此尊重。</li>
+  </ol>
+  <p>曾遭其他店家禁止入場的客人，學院也會謝絕入場。若認為是被誤列，可前往特別許可申訴申請特別許可。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/appeal">特別許可申訴</a>
+  </div>
+</template>
+
+<template id="tpl-budget">
+  <h2 id="modalTitle">🧮 新手預算試算</h2>
+  <div class="calc-row">
+    <label><input type="radio" name="plan" value="200" checked> 一般座位 NT$200</label>
+  </div>
+  <div class="calc-row">
+    <label><input type="radio" name="plan" value="520"> 女僕套餐 NT$520</label>
+  </div>
+  <div class="calc-row"><span>＋ 施魔法 NT$50</span><button class="switch" type="button" data-addon="magic" aria-pressed="false" aria-label="施魔法"></button></div>
+  <div class="calc-row"><span>＋ 畫盤 NT$150</span><button class="switch" type="button" data-addon="plate" aria-pressed="false" aria-label="畫盤"></button></div>
+  <div class="calc-row">
+    <span>＋ 拍立得 NT$200</span>
+    <div class="stepper">
+      <button type="button" data-step="-1" aria-label="減少拍立得">−</button>
+      <span id="polaroidCount">0</span>
+      <button type="button" data-step="1" aria-label="增加拍立得">＋</button>
+    </div>
+  </div>
+  <div class="calc-row"><span>＋ 信紙 NT$500</span><button class="switch" type="button" data-addon="letter" aria-pressed="false" aria-label="信紙"></button></div>
+  <div class="calc-row"><span>＋ 續坐 90 分鐘 NT$200</span><button class="switch" type="button" data-addon="extend" aria-pressed="false" aria-label="續坐"></button></div>
+  <div class="total" id="budgetTotal">預估金額 NT$200</div>
+  <p class="muted" style="margin-top:10px;">沒有另外的低消喔，預約不用預付訂金，到店再結帳即可。</p>
+  <div class="cta">
+    <a class="btn btn-primary" href="https://sci-maid.moe/reservation" data-track="reservation">立即線上預約</a>
+    <a class="btn btn-secondary" href="https://line.me/R/ti/p/@sci-maid" data-track="line" target="_blank" rel="noopener">LINE 官方帳號</a>
+  </div>
+</template>
+
 <script>
 (function(){
   function trackClick(name, params){
-    try{
-      if(typeof gtag === 'function'){
-        gtag('event', name, params || {});
-      }
-    }catch(e){}
-    try{
-      if(typeof fbq === 'function'){
-        fbq('trackCustom', name, params || {});
-      }
-    }catch(e){}
+    try{ if(typeof gtag === 'function') gtag('event', name, params || {}); }catch(e){}
+    try{ if(typeof fbq === 'function') fbq('trackCustom', name, params || {}); }catch(e){}
   }
   document.addEventListener('click', function(ev){
     var el = ev.target.closest('[data-track]');
     if(!el) return;
     var kind = el.getAttribute('data-track');
-    var href = el.getAttribute('href') || '';
     trackClick('starter_' + kind + '_click', {
       event_category: 'starter',
       event_label: kind,
-      link_url: href
+      link_url: el.getAttribute('href') || ''
     });
+  });
+
+  var hintToggle = document.getElementById('hintToggle');
+  hintToggle.addEventListener('click', function(){
+    var on = hintToggle.getAttribute('aria-pressed') !== 'true';
+    hintToggle.setAttribute('aria-pressed', on ? 'true' : 'false');
+    document.body.classList.toggle('hints-off', !on);
+  });
+
+  var root = document.getElementById('modalRoot');
+  var body = document.getElementById('modalBody');
+  var lastFocus = null;
+  var polaroid = 0;
+  var addons = {magic:false, plate:false, letter:false, extend:false};
+
+  function calcTotal(){
+    var plan = document.querySelector('input[name="plan"]:checked');
+    var total = plan ? Number(plan.value) : 200;
+    if(addons.magic) total += 50;
+    if(addons.plate) total += 150;
+    total += polaroid * 200;
+    if(addons.letter) total += 500;
+    if(addons.extend) total += 200;
+    var out = document.getElementById('budgetTotal');
+    var count = document.getElementById('polaroidCount');
+    if(out) out.textContent = '預估金額 NT$' + total.toLocaleString('en-US');
+    if(count) count.textContent = String(polaroid);
+  }
+
+  function bindBudget(){
+    polaroid = 0;
+    addons = {magic:false, plate:false, letter:false, extend:false};
+    body.querySelectorAll('input[name="plan"]').forEach(function(el){
+      el.addEventListener('change', calcTotal);
+    });
+    body.querySelectorAll('.switch').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var key = btn.getAttribute('data-addon');
+        addons[key] = !addons[key];
+        btn.setAttribute('aria-pressed', addons[key] ? 'true' : 'false');
+        calcTotal();
+      });
+    });
+    body.querySelectorAll('[data-step]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        polaroid = Math.max(0, Math.min(10, polaroid + Number(btn.getAttribute('data-step'))));
+        calcTotal();
+      });
+    });
+    calcTotal();
+  }
+
+  function openModal(id){
+    var tpl = document.getElementById('tpl-' + id);
+    if(!tpl) return;
+    lastFocus = document.activeElement;
+    body.innerHTML = '';
+    body.appendChild(tpl.content.cloneNode(true));
+    if(id === 'budget') bindBudget();
+    root.hidden = false;
+    document.body.classList.add('modal-open');
+    var closeBtn = root.querySelector('.modal-close');
+    if(closeBtn) closeBtn.focus();
+  }
+
+  function closeModal(){
+    if(root.hidden) return;
+    root.hidden = true;
+    document.body.classList.remove('modal-open');
+    body.innerHTML = '';
+    if(lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  document.addEventListener('click', function(ev){
+    var opener = ev.target.closest('[data-modal]');
+    if(opener){
+      ev.preventDefault();
+      openModal(opener.getAttribute('data-modal'));
+      return;
+    }
+    if(ev.target.closest('[data-close-modal]')) closeModal();
+  });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape') closeModal();
   });
 })();
 </script>
