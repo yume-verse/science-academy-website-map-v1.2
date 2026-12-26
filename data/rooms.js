@@ -47,6 +47,7 @@ window.SITE_ROOMS = {
   rooms: {
      
     vault: {
+      tourSpots: ['door', 'ledger', 'cab_l'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_key.webp', ar: 0.487, x: 420, y: 896, h: 600, from: 'l',
         line: { zh: '這裡是學院的金庫。帳簿跟鑰匙，都由小希保管喔。', en: 'This is the academy vault. Kisa-chan keeps the ledger — and the key.', ja: 'ここは学院の金庫。帳簿と鍵は、きさちゃんが預かっているよ。' },
@@ -81,6 +82,7 @@ window.SITE_ROOMS = {
 
      
     admission: {
+      tourSpots: ['box', 'papers', 'mannequin', 'brochure'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_letter.webp', ar: 0.500, x: 515, y: 900, h: 603, from: 'l',
         line: { zh: '這封邀請函給你——要不要一起加入學院？', en: 'This invitation is for you. Would you like to join the academy?', ja: 'この招待状、あなたに。いっしょに学院に入らない？' },
@@ -129,6 +131,7 @@ window.SITE_ROOMS = {
 
      
     discipline: {
+      tourSpots: ['n1', 'clock', 'hourglass', 'cabinet'],   // 學院導覽「這裡可以看」
       head: 'left',
       building: 'vault', base: [1671, 941],
       chars: [{ src: 'assets/img/maid_rulebook.webp', ar: 0.444, x: 1398, y: 896, h: 579, from: 'r',
@@ -200,6 +203,7 @@ window.SITE_ROOMS = {
 
      
     news: {
+      tourSpots: ['paper', 'camera', 'polaroid'],   // 學院導覽「這裡可以看」
       building: 'vault', base: [1672, 941], head: 'right',
       chars: [{ src: 'assets/img/maid_wink.webp', ar: 0.479, x: 300, y: 899, h: 642, from: 'l', bub: [150, 130],
         line: { zh: '最新消息都貼在牆上囉！', en: 'All the latest news is up on the wall!', ja: '最新ニュースは壁に貼ってあるよ！' },
@@ -228,13 +232,13 @@ window.SITE_ROOMS = {
       },
       spots: [
         { id: 'paper', r: [793, 563, 168, 78], label: { zh: '報紙：最新消息', en: 'Newspaper: latest news', ja: '新聞：お知らせ' },
-          panel: { type: 'doc', paper: true, title: { zh: '最新消息', en: 'Latest news', ja: 'お知らせ' },
-            news: [
-              { date: '2026.12.14', t: { zh: '放課後女僕研究社・試營運開始', en: 'After-School Maid Club: trial opening begins', ja: '放課後メイド研究会・プレオープン開始' } },
-              { date: '2026.12.09', t: { zh: '女僕招募・第二批面試', en: 'Maid recruitment: second-round interviews', ja: 'メイド募集・第二回面接' } },
-              { date: '2026.12.08', t: { zh: '女僕招募・投單截止', en: 'Maid recruitment: applications close', ja: 'メイド募集・応募締切' } },
-              { date: '2026.12.03', t: { zh: '學院官網・互動地圖公開', en: 'The academy website and interactive map are live', ja: '学院公式サイト・インタラクティブマップ公開' } },
-              { date: '2026.11.19', t: { zh: '女僕招募中：招生處開放投單', en: 'Now recruiting maids — admissions are open', ja: 'メイド募集中：入学受付で応募受付中' } }
+          panel: { type: 'threads', paper: true, handle: 'sci.maid', title: { zh: 'Threads 報紙', en: 'The Threads paper', ja: 'Threads 新聞' },
+            // 新貼文放最前面，最多 6 則；code 是貼文網址 /post/ 後面那串
+            posts: [
+              { code: 'DhWx0SQjzJw', date: '2026.12.25', t: { zh: '學院的大家：はか，貓貓的反差感', en: 'Everyone at the Academy: Haka, cool with a catlike twist', ja: '学院のみんな：はか、猫のようなギャップ' } },
+              { code: 'DhUQg3diQW6', date: '2026.12.24', t: { zh: '風紀委員會：讓女僕不舒服的言行，零容忍', en: 'Discipline Office: zero tolerance for making maids uncomfortable', ja: '風紀委員会：メイドが嫌がる言動はゼロ・トレランス' } },
+              { code: 'DhUMa5OCQwJ', date: '2026.12.24', t: { zh: '學院的大家：りりか，陪伴傾聽型的女僕', en: 'Everyone at the Academy: Ririka, a gentle listener', ja: '学院のみんな：りりか、寄り添う聞き上手' } },
+              { code: 'DhRn1GoDLkl', date: '2026.12.23', t: { zh: '學院的大家：りんね，活潑開朗的占卜系女僕', en: 'Everyone at the Academy: Rinne, a cheerful fortune-teller', ja: '学院のみんな：りんね、明るく活発な占い系メイド' } }
             ] } },
         { id: 'camera', r: [450, 550, 95, 75], label: { zh: '相機', en: 'Camera', ja: 'カメラ' },
           panel: { type: 'doc', title: { zh: '採訪與合作', en: 'Press & collaborations', ja: '取材・コラボ' },
@@ -248,6 +252,7 @@ window.SITE_ROOMS = {
 
      
     library: {
+      tourSpots: ['shelves', 'globe', 'banner', 'crystals'],   // 學院導覽「這裡可以看」
       building: 'library', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_book.webp', ar: 0.514, x: 1085, y: 887, h: 559, bub: [90, 120], from: 'r',
         line: { zh: '哇、書頁飛走了……！設定資料在左邊的書架上！', en: 'Whoa, the pages are flying…! The lore books are on the left shelves!', ja: 'わわっ、ページが…！設定資料は左の本棚だよ！' },
@@ -283,6 +288,7 @@ window.SITE_ROOMS = {
 
      
     canteen: {
+      tourSpots: ['table_m', 'table_l', 'table_r'],   // 學院導覽「這裡可以看」
       building: 'canteen', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_wave.webp', ar: 0.518, x: 1042, y: 829, h: 471, from: 'r',
         line: { zh: '歡迎光臨！今天想吃點什麼呢？', en: 'Welcome home! What would you like today?', ja: 'お帰りなさいませ！今日は何にしますか？' },
@@ -295,32 +301,32 @@ window.SITE_ROOMS = {
         note: null,
         tabs: [
           { key: 'main', label: { zh: '主餐', en: 'Mains', ja: 'メイン' }, items: [
-            { name: { zh: '海南舒肥雞胸', en: 'Hainan sous-vide chicken breast', ja: '海南スービエ鶏むね' }, img: 'assets/img/dish-01.webp', desc: { zh: '鮮嫩舒肥雞胸搭配鹹香蔥油醬，清爽順口，每一口都吃得到蔥香。', en: 'Tender sous-vide chicken breast with savoury scallion oil — light and full of flavour.', ja: 'しっとりスービエ鶏むねに香りよいネギ油ソース。あっさり爽やか。' }, price: 'NT$209', tag: { zh: '人氣', en: 'Popular', ja: '人気' } },
-            { name: { zh: '口水舒肥雞胸', en: 'Sous-vide chicken breast, mouth-watering style', ja: 'よだれ鶏むね（スービエ）' }, img: 'assets/img/dish-02.webp', desc: { zh: '鮮嫩舒肥雞胸淋上香辣口水醬，微麻帶勁、香氣十足，開胃又下飯。', en: 'Sous-vide chicken breast under a spicy, gently numbing sauce — very appetising.', ja: 'スービエ鶏むねに香辣ダレ。ほのかなシビれが食欲をそそります。' }, price: 'NT$209' },
-            { name: { zh: '泰式檸香舒肥雞胸', en: 'Thai lemon sous-vide chicken breast', ja: 'タイ風レモン鶏むね（スービエ）' }, img: 'assets/img/dish-03.webp', desc: { zh: '舒肥雞肉鮮嫩多汁，搭配泰式檸香，酸香清爽。※ 含香菜。', en: 'Juicy sous-vide chicken with Thai lemon — bright and refreshing. *Contains coriander.', ja: 'タイ風レモンの酸味が爽やか。※パクチー入り。' }, price: 'NT$209' },
-            { name: { zh: '簡單素餐盒', en: 'Simple vegetarian box', ja: 'シンプルベジタブルボックス' }, img: 'assets/img/dish-04.webp', desc: { zh: '以時蔬與半顆蛋為主的素餐盒，簡單清爽。', en: 'A simple vegetarian box with seasonal vegetables and half an egg.', ja: '旬の野菜と半分の卵の、シンプルなベジボックス。' }, price: 'NT$209' },
-            { name: { zh: '蔥油海南雞', en: 'Hainan chicken with scallion oil', ja: 'ネギ油の海南チキン' }, img: 'assets/img/dish-05.webp', desc: { zh: '使用新鮮雞腿肉舒肥，搭配經典蔥油醬，清爽油嫩多汁。', en: 'Sous-vide chicken leg with classic scallion oil — juicy and light.', ja: 'スービエ鶏ももに定番のネギ油。ジューシーで爽やか。' }, price: 'NT$229' },
-            { name: { zh: '香辣口水雞', en: 'Spicy mouth-watering chicken', ja: '香辣よだれ鶏' }, img: 'assets/img/dish-06.webp', desc: { zh: '使用新鮮雞腿肉舒肥，搭配自製獨門口水醬，香而微辣。', en: 'Sous-vide chicken leg with the house spicy sauce — fragrant with a gentle kick.', ja: 'スービエ鶏ももに自家製の香辣ダレ。香り高く、ほどよい辛さ。' }, price: 'NT$229' },
-            { name: { zh: '泰式檸香舒肥雞', en: 'Thai lemon sous-vide chicken', ja: 'タイ風レモンチキン（スービエ）' }, img: 'assets/img/dish-07.webp', desc: { zh: '舒肥雞肉鮮嫩多汁，搭配泰式檸香風味，酸香清爽、開胃順口。※ 含香菜。', en: 'Juicy sous-vide chicken leg with Thai lemon. *Contains coriander.', ja: 'タイ風レモンの酸味が爽やか。※パクチー入り。' }, price: 'NT$229' },
-            { name: { zh: '義式香料爐烤雞', en: 'Italian-spiced roast chicken', ja: 'イタリアンスパイスのローストチキン' }, img: 'assets/img/dish-08.webp', desc: { zh: '選用去骨雞腿肉，以義式香料醃製爐烤。', en: 'Boneless chicken leg marinated in Italian spices and roasted.', ja: '骨なし鶏ももをイタリアンスパイスで漬け込み、炉焼きに。' }, price: 'NT$239' },
-            { name: { zh: '香蒜雞腿排', en: 'Garlic chicken leg steak', ja: 'ガーリックチキンステーキ' }, img: 'assets/img/dish-09.webp', desc: { zh: '選用去骨雞腿肉，拌入新鮮蒜頭及椒鹽，經典台味。', en: 'Boneless chicken leg with fresh garlic and pepper salt — a classic Taiwanese flavour.', ja: '骨なし鶏ももに生ニンニクと椒塩。定番の台湾の味。' }, price: 'NT$239', tag: { zh: '人氣', en: 'Popular', ja: '人気' } },
-            { name: { zh: '醬香照燒雞', en: 'Teriyaki-glazed chicken', ja: '照り焼きチキン' }, img: 'assets/img/dish-10.webp', desc: { zh: '去骨雞腿裹上醬香照燒醬，鹹甜下飯。', en: 'Boneless chicken leg in a savoury-sweet teriyaki glaze.', ja: '骨なし鶏ももに照り焼きソース。甘辛くてごはんが進みます。' }, price: 'NT$239' },
-            { name: { zh: '義式香料蝦', en: 'Italian-spiced prawns', ja: 'イタリアンスパイス海老' }, img: 'assets/img/dish-11.webp', desc: { zh: '去殼鮮蝦以匈牙利紅椒與義式香料醃製，鮮甜彈牙，無需剝殼。', en: 'Peeled prawns marinated with Hungarian paprika and Italian spices — sweet and springy.', ja: '殻むき海老をパプリカとイタリアンスパイスで。甘くてぷりぷり、殻むき不要。' }, price: 'NT$270' },
-            { name: { zh: '檸檬椒鹽鮭魚', en: 'Lemon pepper-salt salmon', ja: 'レモン椒塩サーモン' }, img: 'assets/img/dish-12.webp', desc: { zh: '鮮嫩鮭魚搭配檸檬清香與椒鹽提味，清爽不失鮮美。', en: 'Tender salmon with lemon and pepper salt — fresh and delicate.', ja: '柔らかなサーモンにレモンの香りと椒塩。爽やかで旨みたっぷり。' }, price: 'NT$270' },
-            { name: { zh: '檸香慢蒸鱸魚', en: 'Lemon slow-steamed sea bass', ja: 'レモンの慢蒸スズキ' }, img: 'assets/img/dish-13.webp', desc: { zh: '選用新鮮鱸魚低溫慢蒸，保留細嫩口感，搭配自製香檸醬，清爽滑嫩。※ 含香菜。', en: 'Fresh sea bass slow-steamed with a house lemon sauce. *Contains coriander.', ja: '新鮮なスズキを低温でじっくり蒸し、自家製レモンソースで。※パクチー入り。' }, price: 'NT$270' },
-            { name: { zh: '黑胡椒骰牛', en: 'Black-pepper diced beef', ja: '黒胡椒サイコロ牛' }, img: 'assets/img/dish-14.webp', desc: { zh: '選用美國 Choice 板腱舒肥，骰子牛撒上特選粗黑胡椒鹽。', en: 'US Choice flat-iron sous-vide, diced and dusted with coarse black-pepper salt.', ja: 'アメリカ産Choice板腱のスービエをサイコロ状に。粗挽き黒胡椒塩で。' }, price: 'NT$280' },
+            { name: { zh: '海南舒肥雞胸', en: 'Hainan sous-vide chicken breast', ja: '海南スービエ鶏むね' }, img: 'assets/img/dish-01.webp', desc: { zh: '鮮嫩舒肥雞胸搭配鹹香蔥油醬，清爽順口，每一口都吃得到蔥香。', en: 'Tender sous-vide chicken breast with savoury scallion oil — light and full of flavour.', ja: 'しっとりスービエ鶏むねに香りよいネギ油ソース。あっさり爽やか。' }, price: 'NT$169', tag: { zh: '人氣', en: 'Popular', ja: '人気' } },
+            { name: { zh: '口水舒肥雞胸', en: 'Sous-vide chicken breast, mouth-watering style', ja: 'よだれ鶏むね（スービエ）' }, img: 'assets/img/dish-02.webp', desc: { zh: '鮮嫩舒肥雞胸淋上香辣口水醬，微麻帶勁、香氣十足，開胃又下飯。', en: 'Sous-vide chicken breast under a spicy, gently numbing sauce — very appetising.', ja: 'スービエ鶏むねに香辣ダレ。ほのかなシビれが食欲をそそります。' }, price: 'NT$169' },
+            { name: { zh: '泰式檸香舒肥雞胸', en: 'Thai lemon sous-vide chicken breast', ja: 'タイ風レモン鶏むね（スービエ）' }, img: 'assets/img/dish-03.webp', desc: { zh: '舒肥雞肉鮮嫩多汁，搭配泰式檸香，酸香清爽。※ 含香菜。', en: 'Juicy sous-vide chicken with Thai lemon — bright and refreshing. *Contains coriander.', ja: 'タイ風レモンの酸味が爽やか。※パクチー入り。' }, price: 'NT$169' },
+            { name: { zh: '簡單素餐盒', en: 'Simple vegetarian box', ja: 'シンプルベジタブルボックス' }, img: 'assets/img/dish-04.webp', desc: { zh: '以時蔬與半顆蛋為主的素餐盒，簡單清爽。', en: 'A simple vegetarian box with seasonal vegetables and half an egg.', ja: '旬の野菜と半分の卵の、シンプルなベジボックス。' }, price: 'NT$169' },
+            { name: { zh: '蔥油海南雞', en: 'Hainan chicken with scallion oil', ja: 'ネギ油の海南チキン' }, img: 'assets/img/dish-05.webp', desc: { zh: '使用新鮮雞腿肉舒肥，搭配經典蔥油醬，清爽油嫩多汁。', en: 'Sous-vide chicken leg with classic scallion oil — juicy and light.', ja: 'スービエ鶏ももに定番のネギ油。ジューシーで爽やか。' }, price: 'NT$189' },
+            { name: { zh: '香辣口水雞', en: 'Spicy mouth-watering chicken', ja: '香辣よだれ鶏' }, img: 'assets/img/dish-06.webp', desc: { zh: '使用新鮮雞腿肉舒肥，搭配自製獨門口水醬，香而微辣。', en: 'Sous-vide chicken leg with the house spicy sauce — fragrant with a gentle kick.', ja: 'スービエ鶏ももに自家製の香辣ダレ。香り高く、ほどよい辛さ。' }, price: 'NT$189' },
+            { name: { zh: '泰式檸香舒肥雞', en: 'Thai lemon sous-vide chicken', ja: 'タイ風レモンチキン（スービエ）' }, img: 'assets/img/dish-07.webp', desc: { zh: '舒肥雞肉鮮嫩多汁，搭配泰式檸香風味，酸香清爽、開胃順口。※ 含香菜。', en: 'Juicy sous-vide chicken leg with Thai lemon. *Contains coriander.', ja: 'タイ風レモンの酸味が爽やか。※パクチー入り。' }, price: 'NT$189' },
+            { name: { zh: '義式香料爐烤雞', en: 'Italian-spiced roast chicken', ja: 'イタリアンスパイスのローストチキン' }, img: 'assets/img/dish-08.webp', desc: { zh: '選用去骨雞腿肉，以義式香料醃製爐烤。', en: 'Boneless chicken leg marinated in Italian spices and roasted.', ja: '骨なし鶏ももをイタリアンスパイスで漬け込み、炉焼きに。' }, price: 'NT$199' },
+            { name: { zh: '香蒜雞腿排', en: 'Garlic chicken leg steak', ja: 'ガーリックチキンステーキ' }, img: 'assets/img/dish-09.webp', desc: { zh: '選用去骨雞腿肉，拌入新鮮蒜頭及椒鹽，經典台味。', en: 'Boneless chicken leg with fresh garlic and pepper salt — a classic Taiwanese flavour.', ja: '骨なし鶏ももに生ニンニクと椒塩。定番の台湾の味。' }, price: 'NT$199', tag: { zh: '人氣', en: 'Popular', ja: '人気' } },
+            { name: { zh: '醬香照燒雞', en: 'Teriyaki-glazed chicken', ja: '照り焼きチキン' }, img: 'assets/img/dish-10.webp', desc: { zh: '去骨雞腿裹上醬香照燒醬，鹹甜下飯。', en: 'Boneless chicken leg in a savoury-sweet teriyaki glaze.', ja: '骨なし鶏ももに照り焼きソース。甘辛くてごはんが進みます。' }, price: 'NT$199' },
+            { name: { zh: '義式香料蝦', en: 'Italian-spiced prawns', ja: 'イタリアンスパイス海老' }, img: 'assets/img/dish-11.webp', desc: { zh: '去殼鮮蝦以匈牙利紅椒與義式香料醃製，鮮甜彈牙，無需剝殼。', en: 'Peeled prawns marinated with Hungarian paprika and Italian spices — sweet and springy.', ja: '殻むき海老をパプリカとイタリアンスパイスで。甘くてぷりぷり、殻むき不要。' }, price: 'NT$230' },
+            { name: { zh: '檸檬椒鹽鮭魚', en: 'Lemon pepper-salt salmon', ja: 'レモン椒塩サーモン' }, img: 'assets/img/dish-12.webp', desc: { zh: '鮮嫩鮭魚搭配檸檬清香與椒鹽提味，清爽不失鮮美。', en: 'Tender salmon with lemon and pepper salt — fresh and delicate.', ja: '柔らかなサーモンにレモンの香りと椒塩。爽やかで旨みたっぷり。' }, price: 'NT$230' },
+            { name: { zh: '檸香慢蒸鱸魚', en: 'Lemon slow-steamed sea bass', ja: 'レモンの慢蒸スズキ' }, img: 'assets/img/dish-13.webp', desc: { zh: '選用新鮮鱸魚低溫慢蒸，保留細嫩口感，搭配自製香檸醬，清爽滑嫩。※ 含香菜。', en: 'Fresh sea bass slow-steamed with a house lemon sauce. *Contains coriander.', ja: '新鮮なスズキを低温でじっくり蒸し、自家製レモンソースで。※パクチー入り。' }, price: 'NT$230' },
+            { name: { zh: '黑胡椒骰牛', en: 'Black-pepper diced beef', ja: '黒胡椒サイコロ牛' }, img: 'assets/img/dish-14.webp', desc: { zh: '選用美國 Choice 板腱舒肥，骰子牛撒上特選粗黑胡椒鹽。', en: 'US Choice flat-iron sous-vide, diced and dusted with coarse black-pepper salt.', ja: 'アメリカ産Choice板腱のスービエをサイコロ状に。粗挽き黒胡椒塩で。' }, price: 'NT$240' },
             { name: { zh: '老饕嫩牛', en: 'Gourmet tender beef', ja: '老饕嫩牛' }, img: 'assets/img/dish-15.webp', desc: { zh: '精選嫩牛肉，口感軟嫩，專為懂吃的客人準備。', en: 'Selected tender beef, soft and rich — for those who know.', ja: '厳選した嫩牛肉。柔らかく、味わい深く。' }, price: 'NT$240' },
-            { name: { zh: '海南雞拼骰牛', en: 'Hainan chicken & diced beef', ja: '海南雞拼骰牛' }, img: 'assets/img/dish-16.webp', desc: { zh: '招牌蔥油海南雞配上一整份美國 Choice 板腱舒肥骰子牛，一次滿足想吃雞與牛的慾望。', en: 'Signature Hainan chicken plus a full portion of diced beef.', ja: '看板の海南チキンとサイコロ牛の盛り合わせ。' }, price: 'NT$320' },
-            { name: { zh: '海南雞拼義式蝦', en: 'Hainan chicken & Italian prawns', ja: '海南雞拼義式蝦' }, img: 'assets/img/dish-17.webp', desc: { zh: '蔥油海南雞＋義式香料蝦，雞肉與海鮮一次滿足。', en: 'Hainan chicken + Italian-spiced prawns.', ja: '海南チキン＋イタリアンスパイス海老。' }, price: 'NT$320' },
-            { name: { zh: '口水雞拼骰牛', en: 'Mouth-watering chicken & diced beef', ja: '口水雞拼骰牛' }, img: 'assets/img/dish-18.webp', desc: { zh: '獨門香辣口水雞，配上一整份美國 Choice 板腱骰子牛。', en: 'Spicy mouth-watering chicken + diced beef.', ja: '香辣よだれ鶏＋サイコロ牛。' }, price: 'NT$320' },
-            { name: { zh: '口水雞拼義式蝦', en: 'Mouth-watering chicken & Italian prawns', ja: '口水雞拼義式蝦' }, img: 'assets/img/dish-19.webp', desc: { zh: '香辣口水雞＋義式香料蝦，香辣與鮮甜。', en: 'Spicy chicken + Italian-spiced prawns.', ja: '香辣よだれ鶏＋イタリアンスパイス海老。' }, price: 'NT$320' },
-            { name: { zh: '爐烤雞拼骰牛', en: 'Roast chicken & diced beef', ja: '爐烤雞拼骰牛' }, img: 'assets/img/dish-20.webp', desc: { zh: '義式香料爐烤雞＋骰子牛。', en: 'Italian roast chicken + diced beef.', ja: 'イタリアンローストチキン＋サイコロ牛。' }, price: 'NT$320' },
-            { name: { zh: '爐烤雞拼義式蝦', en: 'Roast chicken & Italian prawns', ja: '爐烤雞拼義式蝦' }, img: 'assets/img/dish-21.webp', desc: { zh: '義式香料爐烤雞＋義式香料蝦。', en: 'Italian roast chicken + Italian-spiced prawns.', ja: 'イタリアンローストチキン＋イタリアンスパイス海老。' }, price: 'NT$320' },
-            { name: { zh: '香蒜雞拼骰牛', en: 'Garlic chicken & diced beef', ja: '香蒜雞拼骰牛' }, img: 'assets/img/dish-22.webp', desc: { zh: '香蒜雞腿排＋骰子牛，蒜香與肉香。', en: 'Garlic chicken + diced beef.', ja: 'ガーリックチキン＋サイコロ牛。' }, price: 'NT$320' },
-            { name: { zh: '香蒜雞拼義式蝦', en: 'Garlic chicken & Italian prawns', ja: '香蒜雞拼義式蝦' }, img: 'assets/img/dish-23.webp', desc: { zh: '香蒜雞腿排＋義式香料蝦。', en: 'Garlic chicken + Italian-spiced prawns.', ja: 'ガーリックチキン＋イタリアンスパイス海老。' }, price: 'NT$320' },
-            { name: { zh: '義式蝦拼骰牛', en: 'Italian prawns & diced beef', ja: '義式蝦拼骰牛' }, img: 'assets/img/dish-24.webp', desc: { zh: '義式香料蝦＋骰子牛，海陸雙拼。', en: 'Italian-spiced prawns + diced beef — surf and turf.', ja: 'イタリアンスパイス海老＋サイコロ牛の海陸盛り。' }, price: 'NT$340' },
-            { name: { zh: '檸檬鮭魚拼義式蝦', en: 'Lemon salmon & Italian prawns', ja: '檸檬鮭魚拼義式蝦' }, img: 'assets/img/dish-25.webp', desc: { zh: '檸檬椒鹽鮭魚＋義式香料蝦，海鮮雙拼。', en: 'Lemon salmon + Italian-spiced prawns — a seafood duo.', ja: 'レモンサーモン＋イタリアンスパイス海老の海鮮盛り。' }, price: 'NT$340' },
-            { name: { zh: '檸檬鮭魚拼骰牛', en: 'Lemon salmon & diced beef', ja: '檸檬鮭魚拼骰牛' }, img: 'assets/img/dish-26.webp', desc: { zh: '一整份檸檬椒鹽鮭魚配上美國 Choice 板腱牛，豪華享受，營養和蛋白質爆表。', en: 'A whole lemon salmon with US Choice beef — the deluxe choice.', ja: 'レモンサーモンと板腱牛の豪華な盛り合わせ。' }, price: 'NT$360' }
+            { name: { zh: '海南雞拼骰牛', en: 'Hainan chicken & diced beef', ja: '海南雞拼骰牛' }, img: 'assets/img/dish-16.webp', desc: { zh: '招牌蔥油海南雞配上一整份美國 Choice 板腱舒肥骰子牛，一次滿足想吃雞與牛的慾望。', en: 'Signature Hainan chicken plus a full portion of diced beef.', ja: '看板の海南チキンとサイコロ牛の盛り合わせ。' }, price: 'NT$280' },
+            { name: { zh: '海南雞拼義式蝦', en: 'Hainan chicken & Italian prawns', ja: '海南雞拼義式蝦' }, img: 'assets/img/dish-17.webp', desc: { zh: '蔥油海南雞＋義式香料蝦，雞肉與海鮮一次滿足。', en: 'Hainan chicken + Italian-spiced prawns.', ja: '海南チキン＋イタリアンスパイス海老。' }, price: 'NT$280' },
+            { name: { zh: '口水雞拼骰牛', en: 'Mouth-watering chicken & diced beef', ja: '口水雞拼骰牛' }, img: 'assets/img/dish-18.webp', desc: { zh: '獨門香辣口水雞，配上一整份美國 Choice 板腱骰子牛。', en: 'Spicy mouth-watering chicken + diced beef.', ja: '香辣よだれ鶏＋サイコロ牛。' }, price: 'NT$280' },
+            { name: { zh: '口水雞拼義式蝦', en: 'Mouth-watering chicken & Italian prawns', ja: '口水雞拼義式蝦' }, img: 'assets/img/dish-19.webp', desc: { zh: '香辣口水雞＋義式香料蝦，香辣與鮮甜。', en: 'Spicy chicken + Italian-spiced prawns.', ja: '香辣よだれ鶏＋イタリアンスパイス海老。' }, price: 'NT$280' },
+            { name: { zh: '爐烤雞拼骰牛', en: 'Roast chicken & diced beef', ja: '爐烤雞拼骰牛' }, img: 'assets/img/dish-20.webp', desc: { zh: '義式香料爐烤雞＋骰子牛。', en: 'Italian roast chicken + diced beef.', ja: 'イタリアンローストチキン＋サイコロ牛。' }, price: 'NT$280' },
+            { name: { zh: '爐烤雞拼義式蝦', en: 'Roast chicken & Italian prawns', ja: '爐烤雞拼義式蝦' }, img: 'assets/img/dish-21.webp', desc: { zh: '義式香料爐烤雞＋義式香料蝦。', en: 'Italian roast chicken + Italian-spiced prawns.', ja: 'イタリアンローストチキン＋イタリアンスパイス海老。' }, price: 'NT$280' },
+            { name: { zh: '香蒜雞拼骰牛', en: 'Garlic chicken & diced beef', ja: '香蒜雞拼骰牛' }, img: 'assets/img/dish-22.webp', desc: { zh: '香蒜雞腿排＋骰子牛，蒜香與肉香。', en: 'Garlic chicken + diced beef.', ja: 'ガーリックチキン＋サイコロ牛。' }, price: 'NT$280' },
+            { name: { zh: '香蒜雞拼義式蝦', en: 'Garlic chicken & Italian prawns', ja: '香蒜雞拼義式蝦' }, img: 'assets/img/dish-23.webp', desc: { zh: '香蒜雞腿排＋義式香料蝦。', en: 'Garlic chicken + Italian-spiced prawns.', ja: 'ガーリックチキン＋イタリアンスパイス海老。' }, price: 'NT$280' },
+            { name: { zh: '義式蝦拼骰牛', en: 'Italian prawns & diced beef', ja: '義式蝦拼骰牛' }, img: 'assets/img/dish-24.webp', desc: { zh: '義式香料蝦＋骰子牛，海陸雙拼。', en: 'Italian-spiced prawns + diced beef — surf and turf.', ja: 'イタリアンスパイス海老＋サイコロ牛の海陸盛り。' }, price: 'NT$300' },
+            { name: { zh: '檸檬鮭魚拼義式蝦', en: 'Lemon salmon & Italian prawns', ja: '檸檬鮭魚拼義式蝦' }, img: 'assets/img/dish-25.webp', desc: { zh: '檸檬椒鹽鮭魚＋義式香料蝦，海鮮雙拼。', en: 'Lemon salmon + Italian-spiced prawns — a seafood duo.', ja: 'レモンサーモン＋イタリアンスパイス海老の海鮮盛り。' }, price: 'NT$300' },
+            { name: { zh: '檸檬鮭魚拼骰牛', en: 'Lemon salmon & diced beef', ja: '檸檬鮭魚拼骰牛' }, img: 'assets/img/dish-26.webp', desc: { zh: '一整份檸檬椒鹽鮭魚配上美國 Choice 板腱牛，豪華享受，營養和蛋白質爆表。', en: 'A whole lemon salmon with US Choice beef — the deluxe choice.', ja: 'レモンサーモンと板腱牛の豪華な盛り合わせ。' }, price: 'NT$320' }
           ] },
           { key: 'set', label: { zh: '套餐服務', en: 'Set services', ja: 'セットサービス' }, items: [
             { img: 'assets/img/dish-27.webp', imgs: ['assets/img/dish-27.webp', 'assets/img/dish-27b.webp', 'assets/img/dish-27c.webp'], name: { zh: '畫盤', en: 'Plate drawing', ja: 'お皿アート' }, desc: { zh: '在學院的餐盤上，用巧克力醬為你畫圖；送兩塊英國餅乾，並為你鋪好桌墊。', en: 'A drawing in chocolate sauce on an academy plate; includes two British biscuits, and we lay your table mat.', ja: '学院のお皿にチョコレートソースで絵を描きます。イギリスのビスケット2枚付き、テーブルマットも敷きます。' }, price: 'NT$150' },
@@ -331,8 +337,8 @@ window.SITE_ROOMS = {
             { img: 'assets/img/dish-30.webp', name: { zh: '雪碧', en: 'Sprite', ja: 'スプライト' }, desc: { zh: '學院贈送。', en: 'On the academy.', ja: '学院からの贈り物。' }, price: { zh: '免費', en: 'Free', ja: '無料' } },
             { img: 'assets/img/dish-31.webp', name: { zh: '咖啡', en: 'Coffee', ja: 'コーヒー' }, desc: { zh: '學院贈送。', en: 'On the academy.', ja: '学院からの贈り物。' }, price: { zh: '免費', en: 'Free', ja: '無料' } },
             { img: 'assets/img/dish-32.webp', name: { zh: '果汁', en: 'Juice', ja: 'ジュース' }, desc: { zh: '學院贈送。', en: 'On the academy.', ja: '学院からの贈り物。' }, price: { zh: '免費', en: 'Free', ja: '無料' } },
-            { img: 'assets/img/dish-33.webp', name: { zh: '黃金蕎麥茶', en: 'Golden buckwheat tea', ja: '黄金そば茶' }, desc: { zh: '黃金蕎麥茶，茶香清爽、回甘順口。', en: 'Golden buckwheat tea — fragrant, with a clean, smooth finish.', ja: '黄金そば茶。香ばしく、すっきりした後味。' }, price: 'NT$100' },
-            { img: 'assets/img/dish-34.webp', name: { zh: '玫瑰烏龍茶', en: 'Rose oolong tea', ja: 'ローズ烏龍茶' }, desc: { zh: '玫瑰烏龍茶，烏龍茶香裡帶著淡淡玫瑰氣息。', en: 'Rose oolong tea — oolong with a whisper of rose.', ja: 'ローズ烏龍茶。烏龍の香りにバラの気配。' }, price: 'NT$100' }
+            { img: 'assets/img/dish-33.webp', name: { zh: '黃金蕎麥茶', en: 'Golden buckwheat tea', ja: '黄金そば茶' }, desc: { zh: '黃金蕎麥茶，茶香清爽、回甘順口。', en: 'Golden buckwheat tea — fragrant, with a clean, smooth finish.', ja: '黄金そば茶。香ばしく、すっきりした後味。' }, price: 'NT$45' },
+            { img: 'assets/img/dish-34.webp', name: { zh: '玫瑰烏龍茶', en: 'Rose oolong tea', ja: 'ローズ烏龍茶' }, desc: { zh: '玫瑰烏龍茶，烏龍茶香裡帶著淡淡玫瑰氣息。', en: 'Rose oolong tea — oolong with a whisper of rose.', ja: 'ローズ烏龍茶。烏龍の香りにバラの気配。' }, price: 'NT$50' }
           ] }
         ]
       },
@@ -346,6 +352,7 @@ window.SITE_ROOMS = {
 
      
     club: {
+      tourSpots: ['table_r', 'table_l', 'window'],   // 學院導覽「這裡可以看」
       building: 'club', base: [1671, 941],
       chars: [{ src: 'assets/img/maid_curtsy.webp', ar: 0.557, x: 735, y: 905, h: 563, from: 'l',
         line: { zh: '歡迎回來，主人。放學後辛苦了。', en: 'Welcome home, Master. You must be tired after school.', ja: 'お帰りなさいませ、ご主人様・お嬢様。放課後おつかれさまです。' },
@@ -372,6 +379,7 @@ window.SITE_ROOMS = {
 
      
     events: {
+      tourSpots: ['calendar', 'stage', 'piano', 'chairs'],   // 學院導覽「這裡可以看」
       building: 'events', base: [1672, 941],
       chars: [{ src: 'assets/img/maid_run.webp', ar: 0.604, x: 820, y: 897, h: 520, from: 'r',
         line: { zh: '活動快開始了！要看看今年的行程嗎？', en: 'The event is about to start! Want to see this year’s schedule?', ja: 'もうすぐイベント！今年の予定、見てみる？' },
@@ -405,6 +413,7 @@ window.SITE_ROOMS = {
 
      
     lounge: {
+      tourSpots: ['frames_l', 'chess', 'piano'],   // 學院導覽「這裡可以看」
       building: 'lounge', base: [1675, 939],
       chars: [{ src: 'assets/img/maid_teatray.webp', ar: 0.454, x: 1198, y: 926, h: 540, from: 'r',
         line: { zh: '茶泡好了。要不要先認識一下學院的大家？', en: 'The tea is ready. Shall we meet everyone in the academy?', ja: 'お茶が入ったよ。学院のみんなを紹介しようか。' },
@@ -453,14 +462,19 @@ window.SITE_ROOMS = {
     maidlab: {
       building: 'clubhouse', base: [1125, 634],
       chars: [{ src: 'assets/img/maid_heart.webp', ar: 0.5, x: 300, y: 600, h: 400, from: 'l',
-        line: { zh: '主人，歡迎來到女僕研究社！這份心意，請收下。', en: 'Welcome to the Maid Research Club, Master! This heart is for you.', ja: 'ご主人様、メイド研究会へようこそ！この気持ち、受け取ってください。' } }],
+        line: { zh: '主人，歡迎來到女僕研究社！這份心意，請收下。', en: 'Welcome to the Maid Research Club, Master! This heart is for you.', ja: 'ご主人様、メイド研究会へようこそ！この気持ち、受け取ってください。' },
+        actions: [{ spot: 'shop', label: { zh: '買線上拍立得', en: 'Buy online Polaroids', ja: 'オンラインチェキを買う' } }] }],
       scene: { src: 'assets/img/room_maidlab.webp', srcLarge: 'assets/img/room_maidlab.webp', width: 1125, height: 634,
         alt: { zh: '放課後女僕研究社的社團教室：木課桌椅、講台、黑板與甜點推車', en: 'The Maid Research Club room: wooden desks, a podium, a blackboard and a dessert cart', ja: '放課後メイド研究会の部室：木の机と椅子、演台、黒板とデザートワゴン' } },
       name: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
       role: { zh: '社團教室', en: 'Club room', ja: '部室' },
       lead: { zh: '放課後，女僕們在這裡研究怎麼把服務做得更好。', en: 'After school, the maids gather here to study how to serve even better.', ja: '放課後、メイドたちがここで、もっと良いおもてなしを研究しています。' },
-      info: [{ zh: '放課後，女僕們在這裡研究怎麼把服務做得更好——泡茶的溫度、端盤子的姿勢、迎接主人的第一句話，都在這間教室裡反覆練習。', en: 'After school, the maids study here how to serve even better — the temperature of the tea, how to carry a tray, the first words of welcome — all practised again and again in this room.', ja: '放課後、メイドたちはここで、もっと良いおもてなしを研究しています。お茶の温度、トレイの持ち方、ご主人様への最初のひとこと——すべてこの教室で繰り返し練習しています。' }],
+      info: [{ zh: '放課後，女僕們在這裡研究怎麼把服務做得更好——泡茶的溫度、端盤子的姿勢、迎接主人的第一句話，都在這間教室裡反覆練習。', en: 'After school, the maids study here how to serve even better — the temperature of the tea, how to carry a tray, the first words of welcome — all practised again and again in this room.', ja: '放課後、メイドたちはここで、もっと良いおもてなしを研究しています。お茶の温度、トレイの持ち方、ご主人様への最初のひとこと——すべてこの教室で繰り返し練習しています。' },
+        { zh: '桌上的拍立得相機是社團的小舖，會員可以在這裡買線上拍立得和小道具。', en: 'The instant camera on the desk is our Polaroid Shop. Members can buy online Polaroids and little extras here.', ja: '机の上のチェキカメラが、部のチェキのお店です。会員の方はここでオンラインチェキや小物を買えます。' },
+        { zh: '另一張桌上的畫盤可以線上訂餐。入座的會員用 LINE 登入，餐點就會送到自己的桌上。', en: 'The drawing plate on the other desk is for ordering food online. Seated members sign in with LINE, and the meal comes straight to their table.', ja: 'もうひとつの机にあるお絵描きプレートから、オンラインで注文できます。ご着席の会員の方がLINEでログインすると、お食事をお席までお届けします。' }],
       spots: [
+        { id: 'shop', nodot: true, r: [593, 376, 64, 58], art: { src: 'maidlab_desk', r: [518.34, 363.77, 159.79, 68.38] }, label: { zh: '買線上拍立得', en: 'Buy online Polaroids', ja: 'オンラインチェキを買う' }, panel: { type: 'shop', title: { zh: '拍立得小舖', en: 'Polaroid Shop', ja: 'チェキのお店' } } },
+        { id: 'order', nodot: true, r: [750, 350, 112, 46], art: { src: 'maidlab_plate', r: [744, 336, 124, 64] }, label: { zh: '線上訂餐', en: 'Order online', ja: 'オンライン注文' }, panel: { type: 'order', title: { zh: '線上訂餐', en: 'Order online', ja: 'オンライン注文' } } },
         { id: 'podium', r: [701, 264, 74, 68], label: { zh: '講台：社團介紹', en: 'Podium: about the club', ja: '演台：部の紹介' }, primary: true,
           panel: { type: 'doc', title: { zh: '放課後女僕研究社', en: 'After-School Maid Research Club', ja: '放課後メイド研究会' },
             body: [
@@ -496,6 +510,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3', title: { zh: '當門扉開啟時（鋼琴版）', en: 'Tobira ga Hiraitara (Piano version)', ja: '扉が開いたら（ピアノ版）' } },
               { src: 'assets/audio/kirakira-monogatari-piano.mp3', title: { zh: '閃亮亮的故事（鋼琴版）', en: 'Kirakira Monogatari (Piano version)', ja: 'きらきら物語（ピアノ版）' } },
               { src: 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3', title: { zh: '輕輕響起的小聲音（鋼琴版）', en: 'Hirari to Hibiku Chiisana Oto (Piano version)', ja: 'ひらりと響く小さな音（ピアノ版）' } },
+              { src: 'assets/audio/watashi-dake-no-boukentan-piano.mp3', title: { zh: '只屬於我的冒險譚（鋼琴版）', en: 'Watashi Dake no Boukentan (Piano version)', ja: '私だけの冒険譚（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari-piano.mp3', title: { zh: '午後的燈光（鋼琴版）', en: 'Afternoon Light (Piano version)', ja: '午後の灯り（ピアノ版）' } },
               { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
             ] } },
         { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
@@ -509,6 +525,9 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3', title: { zh: '輕輕響起的小聲音', en: 'Hirari to Hibiku Chiisana Oto', ja: 'ひらりと響く小さな音' } },
               { src: 'assets/audio/yume-no-hane.mp3', title: { zh: '夢的羽翼', en: 'Yume no Hane', ja: '夢の羽根' } },
               { src: 'assets/audio/watashi-dake-no-boukentan.mp3', title: { zh: '只屬於我的冒險譚', en: 'Watashi Dake no Boukentan', ja: '私だけの冒険譚' } },
+              { src: 'assets/audio/lightmusic-06-yosomi-kinshi.mp3', title: { zh: '不准東張西望', en: 'No Looking Away', ja: 'よそ見禁止です' } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari.mp3', title: { zh: '午後的燈光', en: 'Afternoon Light', ja: '午後の灯り' } },
+              { src: 'assets/audio/lightmusic-08-madamada-oyasumi-shinaide.mp3', title: { zh: '還不要說晚安', en: 'Don\'t Say Goodnight Yet', ja: 'まだまだおやすみしないで' } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' } }
             ] } },
         { id: 'guitars', r: [709, 307, 104, 164], label: { zh: '電吉他：輕音部的歌', en: 'Electric guitars: club songs', ja: 'エレキギター：軽音部のうた' },
@@ -521,6 +540,8 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-04-kirakira-monogatari-violin.mp3', title: { zh: '閃亮亮的故事（純音樂）', en: 'Kirakira Monogatari (Instrumental)', ja: 'きらきら物語（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto-violin.mp3', title: { zh: '輕輕響起的小聲音（純音樂）', en: 'Hirari to Hibiku Chiisana Oto (Instrumental)', ja: 'ひらりと響く小さな音（インストゥルメンタル）' } },
               { src: 'assets/audio/yume-no-hane-violin.mp3', title: { zh: '夢的羽翼（純音樂）', en: 'Yume no Hane (Instrumental)', ja: '夢の羽根（インストゥルメンタル）' } },
+              { src: 'assets/audio/watashi-dake-no-boukentan-violin.mp3', title: { zh: '只屬於我的冒險譚（純音樂）', en: 'Watashi Dake no Boukentan (Instrumental)', ja: '私だけの冒険譚（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari-violin.mp3', title: { zh: '午後的燈光（純音樂）', en: 'Afternoon Light (Instrumental)', ja: '午後の灯り（インストゥルメンタル）' } },
               { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
             ] } },
         { id: 'stand', r: [618, 330, 90, 200], label: { zh: '譜架：輕音部的歌詞', en: 'Music stand: song lyrics', ja: '譜面台：軽音部の歌詞' },
@@ -534,6 +555,9 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-05-hirari-to-hibiku-chiisana-oto.mp3', title: { zh: '輕輕響起的小聲音', en: 'Hirari to Hibiku Chiisana Oto', ja: 'ひらりと響く小さな音' }, lyrics: { ja: "風がそっと 通り過ぎて\n光の粒 揺れている\n遠くの雲 ゆっくりと\n夜の夢 運んでく\n\nひらりと響く 小さな音\n心の奥 照らしていく\n歩いていこう このままで\n柔らかな 時の中で\n\n葉が揺れる 静かな午後\n手を伸ばせば 届きそう\n迷いもいつか 溶けてゆく\n穏やかな 音色になる\n\nひらりと響く 小さな音\n心の奥 照らしていく\n歩いていこう このままで\n柔らかな 時の中で\n\n風は続く どこまでも\n優しく 響いている", zh: "風輕輕吹過\n光的粒子搖曳著\n遠方的雲 緩緩地\n載著夜的夢\n\n輕輕響起的小聲音\n照亮內心深處\n就這樣走下去吧\n在柔和的時光裡\n\n葉子搖曳的寧靜午後\n伸出手彷彿就能夠到\n迷惘總有一天會融化\n化作平穩的音色\n\n輕輕響起的小聲音\n照亮內心深處\n就這樣走下去吧\n在柔和的時光裡\n\n風會一直吹向遠方\n溫柔地迴響著", en: "The wind passes softly by\ngrains of light are swaying\ndistant clouds, slowly\ncarry the night's dreams\n\nA small sound, ringing softly\nlighting up the depths of my heart\nlet's keep walking, just like this\nin the gentle flow of time\n\nA quiet afternoon, leaves swaying\nreach out, and it almost touches\neven doubts will melt someday\ninto a calm, gentle tone\n\nA small sound, ringing softly\nlighting up the depths of my heart\nlet's keep walking, just like this\nin the gentle flow of time\n\nThe wind goes on, to the ends of the earth\nechoing tenderly" } },
               { src: 'assets/audio/yume-no-hane.mp3', title: { zh: '夢的羽翼', en: 'Yume no Hane', ja: '夢の羽根' }, lyrics: { ja: "青い空に 手を伸ばし\n小さな願い 浮かべて\n風に乗って 歩き出す\n輝く日を待ってる\n\n夢の羽根 広げたら\nどこまでも 飛べるよ\nときめきを 抱きしめて\n明日へと 走ろう\n\n道の花が 笑ってる\n不安なんて 吹き飛ばし\n自分らしく 進んでく\n新しい景色へ\n\n夢の羽根 広げたら\nどこまでも 飛べるよ\nときめきを 抱きしめて\n明日へと 走ろう\n\nずっと ずっと\n光の方へ", zh: "向藍天伸出手\n讓小小的願望漂浮\n乘著風邁出腳步\n等待閃耀的日子\n\n展開夢的羽翼\n就能飛向任何地方\n抱緊心動的感覺\n向明天奔去吧\n\n路邊的花在笑\n把不安都吹走\n做自己地向前走\n走向新的景色\n\n展開夢的羽翼\n就能飛向任何地方\n抱緊心動的感覺\n向明天奔去吧\n\n一直 一直\n朝著光的方向", en: "Reaching out to the blue sky\nletting a small wish float up\nriding the wind, I step out\nwaiting for a shining day\n\nSpread the wings of dreams\nand we can fly anywhere\nholding this fluttering feeling close\nlet's run toward tomorrow\n\nThe flowers by the road are smiling\nblowing all anxiety away\nbeing myself, moving forward\ntoward a brand-new view\n\nSpread the wings of dreams\nand we can fly anywhere\nholding this fluttering feeling close\nlet's run toward tomorrow\n\nOn and on\ntoward the light" } },
               { src: 'assets/audio/watashi-dake-no-boukentan.mp3', title: { zh: '只屬於我的冒險譚', en: 'Watashi Dake no Boukentan', ja: '私だけの冒険譚' }, lyrics: { ja: "青い空に 手を伸ばし\n穏やかな 願いを\n小さな夢 拾っては\n胸に抱いていくよ\n\n光へ 向かっていく\n私だけの 冒険譚\n風の声 響かせて\n輝く日 続けよう\n\n少し迷う ときでも\n勇気出して 進もう\n遠い未来 待ってる\n光の方へ行こう\n\n光へ 向かっていく\n私だけの 冒険譚\n風の声 響かせて\n輝く日 続けよう\n\n雲を抜けて 走り出す\n歩みはもう 止まらない\nどんな夢も 叶えて\n明日へと向かってく\n\n光へ 向かっていく\n私だけの 冒険譚\n風の声 響かせて\n輝く日 続けよう\n\n光へ 向かっていく\n光の中へ", zh: "向藍天伸出手\n溫柔的願望\n拾起小小的夢\n抱在胸前走下去\n\n朝著光前進\n只屬於我的冒險譚\n讓風的聲音響起\n讓閃耀的日子繼續\n\n就算有點迷路的時候\n鼓起勇氣向前走\n遙遠的未來在等待\n朝著光的方向去吧\n\n朝著光前進\n只屬於我的冒險譚\n讓風的聲音響起\n讓閃耀的日子繼續\n\n穿過雲層奔跑而出\n腳步已經停不下來\n實現所有的夢\n朝著明天前進\n\n朝著光前進\n只屬於我的冒險譚\n讓風的聲音響起\n讓閃耀的日子繼續\n\n朝著光前進\n走進光裡", en: "Reaching out to the blue sky\na gentle wish\npicking up small dreams\nholding them to my heart as I go\n\nHeading toward the light\nmy very own adventure tale\nlet the voice of the wind ring out\nlet the shining days go on\n\nEven when I lose my way a little\nI'll find courage and go on\nthe far future is waiting\nlet's head toward the light\n\nHeading toward the light\nmy very own adventure tale\nlet the voice of the wind ring out\nlet the shining days go on\n\nBreaking through the clouds, running out\nmy steps can't be stopped anymore\nmake every dream come true\nheading into tomorrow\n\nHeading toward the light\nmy very own adventure tale\nlet the voice of the wind ring out\nlet the shining days go on\n\nHeading toward the light\ninto the light" } },
+              { src: 'assets/audio/lightmusic-06-yosomi-kinshi.mp3', title: { zh: '不准東張西望', en: 'No Looking Away', ja: 'よそ見禁止です' }, lyrics: { ja: "ねぇ　ねぇ\n聞いてる？\nねぇ　ねぇ\nこっち向いて！\n\n新しい髪型なのに\n気づいてくれないの？\nさっきからそのスマホと\nにらめっこばかり\nわざと大きなため息\nついてみたりするけど\nどうしたのって聞かれても\n別に何でもない！\n\n一回　二回　三回\n呼んでも知らんぷり\nそろそろ怒っちゃうぞ\n\nねぇ　ねぇ　こっち向いて\nよそ見は禁止です\n今だけは私のこと\nちゃんと見ていてよ\nねぇ　ねぇ　もっともっと\n褒めてもいいんだよ\n可愛いって言われたら\n許してあげるかもね\n\nちらっ　ちらっ\nまだかな？\nちらっ　ちらっ\nもう知らない！\n\n楽しみにしてたプリン\n最後のひとつなのに\n半分ちょうだいだなんて\nずいぶん大胆ね\n仕方ないから今回は\n特別にあげちゃうけど\n嬉しそうな顔するの\nちょっとずるいよね\n\n一秒　二秒　三秒\n見つめ返されたら\nなんだか照れちゃうな\n\nねぇ　ねぇ　こっち向いて\nよそ見は禁止です\n今だけは私のこと\nちゃんと見ていてよ\nねぇ　ねぇ　もっともっと\n褒めてもいいんだよ\n可愛いって言われたら\n許してあげるかもね\n\nちらっ　ちらっ\nまだかな？\nちらっ　ちらっ\nもう知らない！\n\n本当はね\nほんのちょっとだけ\n寂しかったなんて\n絶対言わないから\n\nえっ？\n聞こえてたの？\n\nねぇ　ねぇ　こっち向いて\nよそ見は禁止です\n今だけじゃ足りないから\nずっと見ていてよ\nねぇ　ねぇ　もっともっと\n近づいてもいいよ\n私から言うのは\nなんだか悔しいけど\n\nねぇ　ねぇ\nこっち向いて\n一回だけだよ\n大好き！" } },
+              { src: 'assets/audio/lightmusic-07-gogo-no-akari.mp3', title: { zh: '午後的燈光', en: 'Afternoon Light', ja: '午後の灯り' }, lyrics: { ja: "雨上がりの 石畳\n濡れた窓に 映る空\nポットの湯気 ゆらゆらと\n午後の始まり 告げてる\n\nひと息つこう あわてずに\nここでは時間が 味方だよ\n\nひとくち飲めば 心がほどける\nもうひとくちで 笑顔になれる\nこの小さな店の隅で\n今日も誰かが 笑ってる\n\n棚の奥の 古い本\nページの端 折られたまま\n知らない誰かの 物語\nそっとめくって 読みふける\n\n言葉にならない 気持ちも\nここなら そっと置いていける\n\nひとくち飲めば 心がほどける\nもうひとくちで 笑顔になれる\nこの小さな店の隅で\n今日も誰かが 笑ってる\n\n角砂糖 二つ落として\n回るスプーン 音が鳴る\n甘さよりも この静けさ\n心にしみて あたたかい\n\nひとくち飲めば 心がほどける\nもうひとくちで 笑顔になれる\nこの小さな店の隅で\n今日も誰かが 笑ってる\n\n帰り道 振り返れば\n窓明かり まだ見えてる\nまた明日ね おやすみなさい" } },
+              { src: 'assets/audio/lightmusic-08-madamada-oyasumi-shinaide.mp3', title: { zh: '還不要說晚安', en: 'Don\'t Say Goodnight Yet', ja: 'まだまだおやすみしないで' }, lyrics: { ja: "おそろいのパジャマで\nベッドに飛び込んだ\n枕をふたつ並べて\n今夜は眠らない\n\nカーテンを少し開けて\nお月様も仲間入り\n\nまだまだ おやすみしないで\n夜はこれからだもん\nこそこそ 内緒のお話\n星も耳をすませてる\nまだまだ おやすみしないで\nあとひとつ聞かせてよ\n\n冷蔵庫からこっそり\n持ち出したプリンを\nスプーンでつつきながら\n好きな人の話\n\n名前を言うその前に\n赤いほっぺでバレちゃった\n\nまだまだ おやすみしないで\n夜はこれからだもん\nこそこそ 内緒のお話\n星も耳をすませてる\nまだまだ おやすみしないで\nあとひとつ聞かせてよ\n\n先に眠った君の\n寝言がおかしくて\n声を押さえながら\n毛布をかけてあげた\n\nそろそろ おやすみしようか\n続きは夢の中で" } },
               { src: 'assets/audio/bgm.mp3', title: { zh: '學院主題曲', en: 'Academy Theme', ja: '学院テーマソング' }, lyrics: { ja: "カフェの扉 鈴が鳴る\nほわり光る 午後の風\n甘い紅茶 湯気揺れる\n小さな夢 始まる\n\nほほ笑みで 迎えるよ\n一瞬だけ 魔法かける\n\nベルが鳴る 優しい音\nときめきが 溢れてく\nこの場所で 出会えたひと\n幸せ届けたい\n\nケーキの香 空に漂\nささやきの 穏やかな時\n手を振るよ また来てね\n忘れないでこのひととき\n\nベルが鳴る 優しい音\nときめきが 溢れてく\nこの場所で 出会えたひと\n幸せ届けたい\n\n鈴の音 遠くなる\nまた明日 会おうね", zh: "咖啡館的門 鈴兒響\n柔和發光的 午後微風\n香甜紅茶 熱氣搖曳\n小小的夢 開始了\n\n用微笑迎接你\n只在一瞬間 施展魔法\n\n鈴兒響起 溫柔的聲音\n心動滿溢而出\n在這裡相遇的人\n想把幸福送給你\n\n蛋糕的香氣 飄向天空\n輕聲細語的 平穩時光\n向你揮手 再來喔\n不要忘記這一刻\n\n鈴兒響起 溫柔的聲音\n心動滿溢而出\n在這裡相遇的人\n想把幸福送給你\n\n鈴聲漸遠\n明天再見吧", en: "At the café door, the bell rings\na softly glowing afternoon breeze\nsweet black tea, steam swaying\na small dream begins\n\nI'll greet you with a smile\nand cast a spell, just for a moment\n\nThe bell rings, a gentle sound\nmy heart overflows with flutter\nto the one I met in this place\nI want to deliver happiness\n\nThe scent of cake drifts to the sky\na calm time of whispers\nwaving to you — come again\ndon't forget this moment\n\nThe bell rings, a gentle sound\nmy heart overflows with flutter\nto the one I met in this place\nI want to deliver happiness\n\nThe bell's sound fades into the distance\nsee you tomorrow" } }
             ] } }
       ]
