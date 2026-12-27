@@ -11,15 +11,15 @@
   const UI = {
     zh: { kicker: '私立希恩絲學院', kickerEn: 'SCIENCE ACADEMY', title: '校本部導覽', sub: '歡迎參觀希恩絲學院', overview: '校本部・{b} 棟建築', rooms: '{n} 個房間',
       inside: '這裡可以看', skip: '跳過', pause: '暫停', play: '繼續播放', stop: '第 {i} 站：{name}',
-      endK: 'CAMPUS GUIDE', endH: '校本部一覽', endP: '點房間，直接走進去。', again: '再看一次', back: '回到校本部',
+      endK: 'CAMPUS GUIDE', endH: '校本部一覽', endP: '點房間，直接走進去。', again: '再看一次', starter: '新手攻略漫畫', back: '回到校本部',
       loading: '導覽準備中…', dialog: '學院導覽', tapHint: '點一下畫面可以暫停' },
     en: { kicker: 'SCIENCE ACADEMY', kickerEn: '', title: 'Main Campus Tour', sub: 'Welcome to Science Academy', overview: 'Main campus · {b} buildings', rooms: '{n} rooms', room1: '1 room',
       inside: 'Inside', skip: 'Skip', pause: 'Pause', play: 'Resume', stop: 'Stop {i}: {name}',
-      endK: 'CAMPUS GUIDE', endH: 'The campus at a glance', endP: 'Tap a room to step right in.', again: 'Watch again', back: 'Back to Main Campus',
+      endK: 'CAMPUS GUIDE', endH: 'The campus at a glance', endP: 'Tap a room to step right in.', again: 'Watch again', starter: 'First-visit comic (in Chinese)', back: 'Back to Main Campus',
       loading: 'Preparing the tour…', dialog: 'Guided Tour', tapHint: 'Tap the screen to pause' },
     ja: { kicker: '私立希恩絲学院', kickerEn: 'SCIENCE ACADEMY', title: '校本部ツアー', sub: '希恩絲学院へようこそ', overview: '校本部・{b}つの建物', rooms: '{n}部屋',
       inside: 'ここで見られるもの', skip: 'スキップ', pause: '一時停止', play: '再生', stop: '{i}か所目：{name}',
-      endK: 'CAMPUS GUIDE', endH: '校本部いちらん', endP: '部屋をタップすると、そのまま中に入れます。', again: 'もう一度見る', back: '校本部に戻る',
+      endK: 'CAMPUS GUIDE', endH: '校本部いちらん', endP: '部屋をタップすると、そのまま中に入れます。', again: 'もう一度見る', starter: 'はじめての漫画ガイド（中国語）', back: '校本部に戻る',
       loading: 'ツアーを準備中…', dialog: '学院ツアー', tapHint: '画面をタップすると一時停止' }
   };
 
@@ -426,6 +426,8 @@ body.qt-end[data-state=tour] #bgmBtn{top:calc(var(--qtend) + 14px);left:auto;rig
 .qt-dir footer{display:flex;gap:10px;padding:12px 20px calc(14px + env(safe-area-inset-bottom));border-top:1px solid rgba(34,41,90,.16)}
 .qt-btn{flex:1;min-height:44px;padding:.5em 1em;border:2px solid #22295a;border-radius:10px;background:#FBF6EE;color:#22295a!important;
   font:700 14.5px/1.3 var(--sans,inherit)!important;letter-spacing:.06em;box-shadow:0 4px 0 #22295a;transition:transform .15s,box-shadow .15s}
+.qt-dir footer{flex-wrap:wrap}.qt-starter{flex:1 0 100%;display:grid;place-items:center;text-align:center;text-decoration:none}
+@media(max-height:480px){.qt-dir footer{gap:8px;padding-top:8px}.qt-dir footer .qt-btn{min-height:40px;padding:.3em .6em}}
 .qt-btn.pri{background:#34417A;color:#fff!important}
 .qt-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #22295a}
 @media (max-height:520px) and (min-aspect-ratio:21/20){
@@ -509,7 +511,7 @@ body.qt-end[data-state=tour] #bgmBtn{top:calc(var(--qtend) + 14px);left:auto;rig
       <div class="qt-ctl"><button type="button" class="qt-pp"></button><div class="qt-seg">${segs}</div><span class="qt-now"></span></div>
       <p class="qt-load"></p><div class="qt-pz"></div>
       <aside class="qt-dir" tabindex="-1"><header><p class="dk"></p><h2 id="qtDirH"></h2><p class="dp"></p></header><ol></ol>
-        <footer><button type="button" class="qt-btn pri" data-act="again"></button><button type="button" class="qt-btn" data-act="back"></button></footer></aside>
+        <footer><button type="button" class="qt-btn pri" data-act="again"></button><button type="button" class="qt-btn" data-act="back"></button><a class="qt-btn qt-starter" href="/starter"></a></footer></aside>
       <div class="qt-veil"></div><div class="qt-live" aria-live="polite"></div>`;
     document.body.appendChild(root);
     const $ = q => root.querySelector(q), $$ = q => Array.from(root.querySelectorAll(q));
@@ -571,6 +573,7 @@ body.qt-end[data-state=tour] #bgmBtn{top:calc(var(--qtend) + 14px);left:auto;rig
     el.dir.setAttribute('aria-labelledby', 'qtDirH');
     el.dir.querySelector('[data-act="again"]').textContent = U('again');
     el.dir.querySelector('[data-act="back"]').textContent = U('back');
+    el.dir.querySelector('.qt-starter').textContent = U('starter');
     fillThumbs();
     syncCtl();
   }
