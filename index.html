@@ -1572,6 +1572,36 @@ function swapDecoded(img,u,after){const pre=new Image();pre.src=u;const done=()=
   const need=Math.max((innerWidth+16)/(s.width||1600),(innerHeight+16)/(s.height||900))*(s.height||900)*(devicePixelRatio||1);
   return nightPath(need>(s.height||900)*.8?s.srcLarge:s.src);
 }
+// IG 照片牆：進新聞室時向後端拿最新 9 則；拿不到、格式不對或有圖載不出來，就維持原本的照片
+const IgWall=(()=>{
+  const API='https://yumeverse-api.yume-verse-studio.workers.dev';
+  const L3=o=>!!o&&['zh','en','ja'].every(k=>typeof o[k]==='string'&&o[k].trim()),URL_OK=/^https:\/\/www\.instagram\.com\/(?:p|reel|tv)\/[A-Za-z0-9_-]+\/$/,IMG_OK=/^\/ig-wall\/img\/[0-9a-f]{40}\.webp$/;
+  let at=0,job=null,ready=null,base=null;
+  const load=async()=>{
+    const ac=new AbortController(),t=setTimeout(()=>ac.abort(),6000);
+    let j;try{const r=await fetch(API+'/ig-wall',{signal:ac.signal});if(!r.ok)throw new Error('ig '+r.status);j=await r.json()}finally{clearTimeout(t)}
+    const ps=j&&j.posts;if(!Array.isArray(ps)||!ps.length||ps.length>9||!ps.every(p=>p&&URL_OK.test(p.url)&&IMG_OK.test(p.img)&&/^\d{4}\.\d\d\.\d\d$/.test(p.date)&&L3(p.cap)&&L3(p.full)))throw new Error('ig data');
+    const old=Object.fromEntries([...roomData('news').ig.posts,...base].map(p=>[p.url,p.img]));   // 頁面本來就有的照片不重新下載；看過的新照片留著用
+    return Promise.all(ps.map(async p=>{let img=old[p.url];
+      if(!img){const r=await fetch(API+p.img);if(!r.ok)throw new Error('ig img');img=URL.createObjectURL(await r.blob());
+        await new Promise((ok,no)=>{const im=new Image();im.onload=ok;im.onerror=no;im.src=img})}
+      return {img,date:p.date,url:p.url,cap:p.cap,full:p.full}}));
+  };
+  const paint=()=>{
+    const rd=roomData('news');if(!ready||!rd||!rd.ig)return;
+    if(RV.room==='news'&&/^ig\d+$/.test(RV.open||'')){setTimeout(paint,1200);return}   // 正在看照片牆時不抽換，關掉再換
+    const was=rd.ig.posts;rd.ig.posts=ready;ready=null;
+    if(RV.room!=='news')return;
+    rd.ig.frames.forEach((r,i)=>{const el=document.querySelector('#rvCv [data-spot="ig'+i+'"]');if(!el)return;const p=rd.ig.posts[i];el.style.display=p?'':'none';if(!p)return;
+      el.setAttribute('aria-label',T(p.cap));const lb=el.querySelector('.lb');if(lb)lb.textContent=T(p.cap);
+      const t=el.querySelector('.igt');if(t&&!(was[i]&&was[i].img===p.img)){t.innerHTML=`<img data-asset="${esc(p.img)}" alt="">`;hydrate(t)}});
+    RV.fitLb();
+  };
+  return {refresh(){
+    const rd=roomData('news');if(!rd||!rd.ig||job||Date.now()-at<3e5)return;
+    base=base||rd.ig.posts;job=load().then(l=>{at=Date.now();ready=l;paint()},()=>{}).then(()=>{job=null});
+  }};
+})();
 function rvSpots(rd){ 
   const list=(rd&&rd.spots)?rd.spots.slice():[];
   if(rd&&rd.ig)rd.ig.frames.forEach((r,i)=>{const p=rd.ig.posts[i];if(!p)return;list.push({id:'ig'+i,r,tile:true,tint:p.tint,img:p.img,label:p.cap,panel:{type:'ig',index:i}})});
@@ -1793,7 +1823,7 @@ function renderRV(b,rid){
     const show=()=>gsap.fromTo(img,{opacity:0,scale:1.04},{opacity:1,scale:1,duration:RM?.01:.5,ease:'power2.out'});
     if(img.complete&&img.naturalWidth)show();else{gsap.set(img,{opacity:0});img.addEventListener('load',show,{once:true})}
   }
-  hydrate($('#roomBody'));
+  hydrate($('#roomBody'));if(rid==='news')IgWall.refresh();
   if(img&&sc&&sc.srcLit){asset(rvSrc({src:sc.srcLit,srcLarge:sc.srcLargeLit,width:sc.width,height:sc.height}));if(RV.lit&&RV.lit[rid]){img.dataset.lit='1';asset(rvSrc({src:sc.srcLit,srcLarge:sc.srcLargeLit,width:sc.width,height:sc.height})).then(u=>swapDecoded(img,u));if(window.FireSfx)FireSfx.start()}}
   RV.layout(true);
   if(!RM)gsap.from('#rvCv .mk',{scale:0,duration:.35,stagger:.06,delay:.35,ease:'back.out(2.4)'});
