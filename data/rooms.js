@@ -275,9 +275,7 @@ window.SITE_ROOMS = {
         { id: 'banner', r: [783, 294, 148, 112], mk: [84, 50], label: { zh: '學院校徽', en: 'Academy crest', ja: '学院の校章' },
           panel: { type: 'doc', title: { zh: '學院校徽', en: 'The academy crest', ja: '学院の校章' },
             body: [{ zh: '二樓布幔上繡著的，是希恩絲學院的校徽。藏青色的盾徽中央，是希恩絲 Science 的首字母 S 與環繞它的軌道環——象徵知識像星辰一樣運轉，永遠繞著好奇心前進。盾裡有一本攤開的書，盾外環著月桂葉，頂上繫著一朵百合花結。', en: 'Embroidered on the balcony banner is the crest of Science Academy. At the centre of the navy shield, the letter S — the first letter of Science — wears a ring like an orbit — knowledge turning like the stars, forever circling curiosity. Inside the shield is an open book; laurel leaves wreath it, and a single lily knot crowns the top.', ja: '2階の垂れ幕に刺繍されているのは、希恩絲学院の校章です。紺色の盾の中央には、軌道の環をまとった、Science の頭文字である文字 S——知識が星のように巡り、好奇心のまわりを回り続ける象徴。盾の中には開かれた本、周りには月桂樹の葉、上には一輪の百合の結び目。' }, { zh: '盾徽下方寫著 SCIENCE ACADEMY——「希恩絲」就是 Science，科學的意思。盾牌的兩側垂著鈴蘭花，鈴蘭的花語是「幸福再度來臨」，是學院送給每一位來訪者的祝福。它出現在制服的胸針上、圍裙的左下角，還有學院的每一面旗幟上。', en: 'Beneath the shield are the words SCIENCE ACADEMY — the academy’s name simply means Science. Beside the shield hang lilies of the valley, whose flower language is “happiness will come again” — a small blessing the academy offers every visitor. You will find the crest on the uniform brooch, on the lower-left of the apron, and on every banner the academy flies.', ja: '盾の下には SCIENCE ACADEMY の文字——「希恩絲」は Science、科学という意味です。盾の両側には鈴蘭の花が垂れています。鈴蘭の花言葉は「再び幸せが訪れる」——学院から訪れる人への小さな祝福です。制服のブローチ、エプロンの左下、そして学院のすべての旗に、この校章があります。' }] } },
-        { id: 'stairs', r: [1360, 195, 170, 365], label: { zh: '螺旋梯', en: 'Spiral stairs', ja: 'らせん階段' },
-          panel: { type: 'doc', title: { zh: '二樓', en: 'Upper floor', ja: '2階' },
-            body: [{ zh: '二樓環廊還沒開放，之後會放更多資料。', en: 'The upper gallery isn’t open yet. More to come.', ja: '2階の回廊はまだ開いていません。今後公開予定です。' }] } },
+        { id: 'stairs', r: [1360,195,170,365], label: {"zh":"螺旋梯","en":"Spiral stairs","ja":"らせん階段"}, gate: true, go: 'library2' },
         { id: 'crystals', r: [1345, 590, 325, 75], label: { zh: '礦晶標本', en: 'Crystal specimens', ja: '鉱石の標本' },
           panel: { type: 'doc', title: { zh: '礦晶標本', en: 'Crystal specimens', ja: '鉱石の標本' },
             body: [{ zh: '右邊櫃子裡排著的礦晶標本，是自然演算學的起點。在這個世界裡，晶體不只是漂亮的石頭——它們的結構能回應訊號、保留受過刺激後的狀態，是把「資訊」寫進自然材料的第一把鑰匙。', en: 'The crystal specimens in the right-hand cabinet are where Natural Computation begins. In this world, crystals are not merely beautiful stones — their structures answer signals and retain the states that stimuli leave behind: the first key to writing information into natural materials.', ja: '右の棚に並ぶ鉱石の標本は、自然演算学の出発点です。この世界では、結晶はただの美しい石ではありません——その構造は信号に応答し、受けた刺激の状態を保ちます。自然素材に「情報」を書き込む、最初の鍵です。' }],
@@ -287,6 +285,69 @@ window.SITE_ROOMS = {
     },
 
      
+    // 圖書館二樓，不放小希。gate：由 index.html 的 SITE_LIB2_OPEN 開關控制，關著時帶回一樓；go：走到隔壁的場景；closed：還沒開放，帶回指定的場景
+    library2: {
+      gate: true,
+      building: 'library', base: [1672, 941],
+      scene: { src: 'assets/img/room_library2.webp', width: 1672, height: 941,
+        alt: { zh: '圖書館二樓樓梯口：右邊整面書架、木欄杆、螺旋梯扶手與後窗', en: 'Library upper landing: a wall of bookshelves on the right, wooden railing, spiral stair handrail and rear windows', ja: '図書館2階の階段前：右手に壁一面の本棚、木の手すり、らせん階段と奥の窓' } },
+      name: { zh: '圖書館二樓', en: 'Library, Upper Floor', ja: '図書館 2階' },
+      info: [{ zh: '到二樓了。右邊的書架放著百科，沿著走廊往前是後窗。', en: 'This is the upper floor. The encyclopedia is on the right-hand shelves, and the corridor leads to the rear windows.', ja: '2階です。右の本棚には百科が、廊下の先には奥の窓があります。' }],
+      spots: [
+        { id: 'pedia', r: [1145, 0, 527, 941], nodot: true, bare: true, label: { zh: '書架：百科全書', en: 'Bookshelves: the encyclopedia', ja: '本棚：百科全書' },
+          panel: {"type":"doc","title":{"zh":"百科全書","en":"The encyclopedia","ja":"百科全書"},"body":[{"zh":"還沒有開放。","en":"Not open yet.","ja":"まだ公開していません。"}]} },
+        { id: 'down', r: [690, 505, 185, 235], nodot: true, bare: true, label: { zh: '螺旋梯：回一樓', en: 'Spiral stairs: down', ja: 'らせん階段：1階へ' }, go: 'library' },
+        { id: 'walk', r: [900, 640, 245, 301], nodot: true, bare: true, label: { zh: '往後窗走廊', en: 'To the rear windows', ja: '奥の窓の廊下へ' }, go: 'library2-window' }
+      ]
+    },
+
+    'library2-window': {
+      gate: true,
+      building: 'library', base: [1672, 941],
+      scene: { src: 'assets/img/room_library2-window.webp', width: 1672, height: 941,
+        alt: { zh: '圖書館二樓後窗走廊：右邊整排拱窗與玫瑰園，對面是閱覽室的門', en: 'Library rear window corridor: tall windows and the rose garden on the right, the reading room door across the hall', ja: '図書館2階 奥の窓の廊下：右に並ぶ窓とバラ園、向かいに閲覧室の扉' } },
+      name: { zh: '圖書館二樓・後窗走廊', en: 'Library, Rear Windows', ja: '図書館 2階・奥の廊下' },
+      info: [{ zh: '對面那扇門，就是閱覽室。沿著走廊可以繞過去。', en: 'The door across the hall is the reading room. The corridor leads around to it.', ja: '向かいの扉が閲覧室です。廊下をまわって行けます。' }],
+      spots: [
+        { id: 'far', r: [675, 385, 110, 180], nodot: true, bare: true, label: { zh: '往閱覽室門口', en: 'To the reading room door', ja: '閲覧室の前へ' }, go: 'library2-door' },
+        { id: 'ahead', r: [1040, 545, 110, 125], nodot: true, bare: true, label: { zh: '沿走廊往前：閱覽室門口', en: 'Along the corridor: reading room door', ja: '廊下を進む：閲覧室の前' }, go: 'library2-door' },
+        { id: 'back', r: [975, 680, 255, 261], nodot: true, bare: true, label: { zh: '回樓梯口', en: 'Back to the stairs', ja: '階段前へ戻る' }, go: 'library2' }
+      ]
+    },
+
+    'library2-door': {
+      gate: true,
+      building: 'library', base: [1672, 941],
+      scene: { src: 'assets/img/room_library2-door.webp', width: 1672, height: 941,
+        alt: { zh: '圖書館二樓閱覽室門口：緊閉的木門、兩側書架與走廊', en: 'Outside the reading room: closed wooden doors, bookshelves on both sides and the corridor', ja: '図書館2階 閲覧室の前：閉ざされた木の扉と両側の本棚、廊下' } },
+      name: { zh: '圖書館二樓・閱覽室門口', en: 'Library, Reading Room Door', ja: '図書館 2階・閲覧室の前' },
+      info: [{ zh: '閱覽室的門口。沿著走廊往回走，是後窗。', en: 'Outside the reading room. The corridor leads back to the rear windows.', ja: '閲覧室の前です。廊下を戻ると、奥の窓があります。' }],
+      spots: [
+        { id: 'door', r: [242, 90, 165, 800], nodot: true, bare: true, label: { zh: '閱覽室的門', en: 'Reading room doors', ja: '閲覧室の扉' },
+          panel: { type: 'doc', title: { zh: '閱覽室的門', en: 'Reading room doors', ja: '閲覧室の扉' }, body: [{ zh: '大門緊閉，是不是要先做什麼事才能打開呢？', en: 'The doors are shut tight. I wonder if something has to be done before they will open?', ja: '扉は固く閉ざされています。開けるには、先に何かしないといけないのでしょうか？' }] } },
+        { id: 'app', r: [0, 0, 215, 941], nodot: true, bare: true, label: { zh: '書架：希恩絲學院 App', en: 'Bookshelves: the Science Academy app', ja: '本棚：希恩絲学院アプリ' }, panel: {"type":"doc","title":{"zh":"希恩絲學院 App","en":"The Science Academy app","ja":"希恩絲学院アプリ"},"body":[{"zh":"還沒有開放。","en":"Not open yet.","ja":"まだ公開していません。"}]} },
+        { id: 'app2', r: [456, 25, 165, 745], nodot: true, bare: true, label: { zh: '書架：希恩絲學院 App', en: 'Bookshelves: the Science Academy app', ja: '本棚：希恩絲学院アプリ' }, panel: {"type":"doc","title":{"zh":"希恩絲學院 App","en":"The Science Academy app","ja":"希恩絲学院アプリ"},"body":[{"zh":"還沒有開放。","en":"Not open yet.","ja":"まだ公開していません。"}]} },
+        { id: 'banner', r: [1313, 527, 211, 167], nodot: true, bare: true, label: { zh: '學院校徽', en: 'Academy crest', ja: '学院の校章' }, panel: {"type":"doc","title":{"zh":"學院校徽","en":"The academy crest","ja":"学院の校章"},"body":[{"zh":"二樓布幔上繡著的，是希恩絲學院的校徽。藏青色的盾徽中央，是希恩絲 Science 的首字母 S 與環繞它的軌道環——象徵知識像星辰一樣運轉，永遠繞著好奇心前進。盾裡有一本攤開的書，盾外環著月桂葉，頂上繫著一朵百合花結。","en":"Embroidered on the balcony banner is the crest of Science Academy. At the centre of the navy shield, the letter S — the first letter of Science — wears a ring like an orbit — knowledge turning like the stars, forever circling curiosity. Inside the shield is an open book; laurel leaves wreath it, and a single lily knot crowns the top.","ja":"2階の垂れ幕に刺繍されているのは、希恩絲学院の校章です。紺色の盾の中央には、軌道の環をまとった、Science の頭文字である文字 S——知識が星のように巡り、好奇心のまわりを回り続ける象徴。盾の中には開かれた本、周りには月桂樹の葉、上には一輪の百合の結び目。"},{"zh":"盾徽下方寫著 SCIENCE ACADEMY——「希恩絲」就是 Science，科學的意思。盾牌的兩側垂著鈴蘭花，鈴蘭的花語是「幸福再度來臨」，是學院送給每一位來訪者的祝福。它出現在制服的胸針上、圍裙的左下角，還有學院的每一面旗幟上。","en":"Beneath the shield are the words SCIENCE ACADEMY — the academy’s name simply means Science. Beside the shield hang lilies of the valley, whose flower language is “happiness will come again” — a small blessing the academy offers every visitor. You will find the crest on the uniform brooch, on the lower-left of the apron, and on every banner the academy flies.","ja":"盾の下には SCIENCE ACADEMY の文字——「希恩絲」は Science、科学という意味です。盾の両側には鈴蘭の花が垂れています。鈴蘭の花言葉は「再び幸せが訪れる」——学院から訪れる人への小さな祝福です。制服のブローチ、エプロンの左下、そして学院のすべての旗に、この校章があります。"}]} },
+        { id: 'back', r: [470, 700, 380, 241], nodot: true, bare: true, label: { zh: '回後窗走廊', en: 'Back to the rear windows', ja: '奥の窓の廊下へ戻る' }, go: 'library2-window' }
+      ]
+    },
+
+    // 還沒開放
+    'library2-reading': {
+      gate: true,
+      closed: 'library2-door',
+      building: 'library', base: [1672, 941],
+      scene: { src: 'assets/img/room_library2-reading.webp', width: 1672, height: 941,
+        alt: { zh: '圖書館二樓閱覽室：正面書櫃、深藍地毯、書桌與兩扇拱窗', en: 'The reading room: a central bookcase, navy rug, writing desk and two arched windows', ja: '図書館2階 閲覧室：正面の本棚、紺色の絨毯、机と二つのアーチ窓' } },
+      name: { zh: '閱覽室', en: 'Reading Room', ja: '閲覧室' },
+      info: [{ zh: '圖書館二樓的閱覽室。', en: 'The reading room on the library’s upper floor.', ja: '図書館2階の閲覧室です。' }],
+      spots: [
+        { id: 'purple', r: [992, 344, 86, 112], nodot: true, bare: true, label: { zh: '上鎖的紫色書', en: 'Locked purple books', ja: '鍵のかかった紫の本' },
+          panel: { type: 'doc', title: { zh: '上鎖的紫色書', en: 'Locked purple books', ja: '鍵のかかった紫の本' }, body: [{ zh: '這幾本上鎖了，現在還打不開。', en: 'These are locked. They can’t be opened yet.', ja: '鍵がかかっていて、まだ開けられません。' }] } },
+        { id: 'out', r: [360, 770, 640, 171], nodot: true, bare: true, label: { zh: '回閱覽室門口', en: 'Back to the door', ja: '扉の前へ戻る' }, go: 'library2-door' }
+      ]
+    },
+
     canteen: {
       tourSpots: ['table_m', 'table_l', 'table_r'],   // 學院導覽「這裡可以看」
       building: 'canteen', base: [1672, 941],
