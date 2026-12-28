@@ -889,7 +889,8 @@ function nightPath(p){
 // 介面的日夜樣式跟背景用同一個判斷、同一刻換，沒有手動開關
 const saSkin=n=>{const c=document.body.classList;c.toggle('sa-night',n);c.toggle('sa-day',!n)};
 let SA_NIGHT_LAST=SA_NIGHT();saSkin(SA_NIGHT_LAST);
-const saTurn=()=>{const n=SA_NIGHT();if(n===SA_NIGHT_LAST)return;SA_NIGHT_LAST=n;saSkin(n);   
+const saTurn=()=>{const n=SA_NIGHT();if(n===SA_NIGHT_LAST)return;SA_NIGHT_LAST=n;saSkin(n);
+  if(state==='building'&&!matchMedia('(max-width:820px),(max-height:520px)').matches)RV.layout();   
   document.querySelectorAll('.rv-art').forEach(i=>asset(artSrc(i.dataset.art)).then(u=>swapDecoded(i,u),()=>{}));
   try{buildFrame()}catch(e){}
   try{if(typeof G!=='undefined'&&G.ok&&state==='gate')gateLayout()}catch(e){}
@@ -1866,6 +1867,124 @@ function renderRV(b,rid){
   }
   
 }
+// 房名牌：先水平找空位，真的放不下才縮小。人物圖分段讀原尺寸，連最上面細小的頭飾也算。
+RV.fitHead=(()=>{
+  const PAD=16,masks=new WeakMap(),waiting=new WeakSet();
+  function mask(img){
+    if(masks.has(img))return masks.get(img);
+    const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');
+    const dx=Math.ceil(w/128),dy=Math.ceil(h/192),nx=Math.ceil(w/dx),ny=Math.ceil(h/dy);
+    const a=new Uint8Array(nx*ny),runs=[];
+    try{
+      c.width=w;c.height=Math.min(128,h);
+      const ctx=c.getContext('2d',{willReadFrequently:true});
+      for(let y=0;y<h;y+=c.height){
+        const n=Math.min(c.height,h-y);
+        ctx.clearRect(0,0,w,n);ctx.drawImage(img,0,-y);
+        const d=ctx.getImageData(0,0,w,n).data;
+        for(let j=0,p=3;j<n;j++){
+          const row=Math.floor((y+j)/dy)*nx;
+          for(let i=0;i<w;i++,p+=4)if(d[p])a[row+Math.floor(i/dx)]=1;
+        }
+      }
+      if(ctx.isContextLost?.())return null;
+      // 每列只存不透明的連續區間，換視窗大小時直接換算座標
+      for(let y=0;y<ny;y++)for(let x=0;x<nx;){
+        if(!a[y*nx+x]){x++;continue}
+        const l=x;while(x<nx&&a[y*nx+x])x++;
+        runs.push([l*dx,y*dy,Math.min(w,x*dx),Math.min(h,(y+1)*dy)]);
+      }
+    }catch(e){masks.set(img,null);return null}finally{c.width=c.height=0}
+    masks.set(img,runs);return runs;
+  }
+  const hit=(l,t,r,b,q)=>Math.max(0,Math.min(r,q.r)-Math.max(l,q.l))*Math.max(0,Math.min(b,q.b)-Math.max(t,q.t));
+  return ()=>{
+    const el=$('.rv-head'),vp=$('#rvVp'),cv=$('#rvCv');if(!el)return;
+    const look=k=>{el.classList.toggle('fit-sm',k>0);el.classList.toggle('fit-row',k===1||k===2);el.classList.toggle('fit-tight',k===2)};
+    el.style.removeProperty('translate');el.style.removeProperty('scale');look(0);
+    if(!vp||!cv||matchMedia('(max-width:820px),(max-height:520px)').matches)return;
+    const V=vp.getBoundingClientRect(),W=V.width,H=V.height;if(!W||!H)return;
+    // 一律先量原樣，分頁或房名換行後也不能比它更高
+    const limit=Math.min(130,el.getBoundingClientRect().height);
+    // 和對話框一樣，扣掉捲動，不跟著進場動畫或滑鼠視差移動
+    const ox=cv.offsetLeft-vp.scrollLeft+(FINE?0:RV.tx||0),oy=cv.offsetTop+(FINE?0:RV.ty||0);
+    const hard=[],spots=[],block=(l,t,r,b,p,min=0)=>hard.push({l:l-p,t:t-p,r:r+p,b:b+p,extra:p-min});
+    document.querySelectorAll('#home,#nav>button,#nav .lang,.rv-foot,#bgmBtn').forEach(e=>{
+      const f=e.getBoundingClientRect();if(f.width&&f.height)block(f.left-V.left,f.top-V.top,f.right-V.left,f.bottom-V.top,3)});
+    cv.querySelectorAll('.chr').forEach(e=>{
+      const img=e.querySelector('img'),l=ox+e.offsetLeft,t=oy+e.offsetTop,w=e.offsetWidth,h=e.offsetHeight;
+      const ready=img.complete&&img.naturalWidth&&img.naturalHeight,runs=ready&&mask(img);
+      if(!ready&&!waiting.has(img)){
+        waiting.add(img);img.addEventListener('load',()=>{if(img.isConnected){RV.fitHead();RV.fitBub()}},{once:true});
+      }
+      // 未載入或讀不到圖時先避開整個人物框；讀得到時按 object-fit:contain 置中
+      if(!runs){block(l,t,l+w,t+h,PAD,10);return}
+      const s=Math.min(w/img.naturalWidth,h/img.naturalHeight),x=l+(w-img.naturalWidth*s)/2,y=t+(h-img.naturalHeight*s)/2;
+      for(const [a,b,c,d] of runs)block(x+a*s,y+b*s,x+c*s,y+d*s,PAD,10);
+    });
+    cv.querySelectorAll('.spot').forEach(e=>{
+      const l=ox+e.offsetLeft,t=oy+e.offsetTop,m=e.querySelector('.mk'),q={l,t,r:l+e.offsetWidth,b:t+e.offsetHeight};
+      if(m&&m.offsetWidth){
+        const x=l+e.clientLeft+m.offsetLeft,y=t+e.clientTop+m.offsetTop;
+        block(x,y,x+m.offsetWidth,y+m.offsetHeight,5,2);
+      }
+      q.vis=hit(0,0,W,H,q);if(q.vis)spots.push(q);
+    });
+    // 遮擋比例只在邊界處改變斜率。先試原位，再按離原位的距離試各個邊界。
+    let best=null;
+    function find(k,blocks=hard){
+      look(k);
+      const f=el.getBoundingClientRect(),w=f.width,h=f.height,x=f.left-V.left,y=f.top-V.top;
+      if(h>limit||w>W-16||(blocks===hard&&best&&h>best.h))return null;
+      const right=W-w-8,low=blocks===hard?Math.min(148,H/4):Math.min(200,H/3);
+      let pick=null;
+      const xs=new Set([x,8,right]),ys=new Set([y,8,low]);
+      const edges=(q,p=0)=>{
+        xs.add(Math.floor(q.l-w-p)).add(Math.ceil(q.r+p));ys.add(Math.floor(q.t-h-p)).add(Math.ceil(q.b+p))};
+      for(const q of blocks)if(q.t<low+h&&q.b>8)edges(q);
+      for(const q of spots){edges(q);edges(q,3)}
+      const near=(set,v,max)=>[...set].filter(n=>n>=8&&n<=max).sort((a,b)=>Math.abs(a-v)-Math.abs(b-v));
+      const xx=near(xs,x,right);
+      for(const T of near(ys,y,low)){
+        const B=T+h,row=blocks.filter(q=>T<q.b&&B>q.t);
+        for(const L of xx){
+          const R=L+w;if(row.some(q=>L<q.r&&R>q.l))continue;
+          let cost=0;for(const q of spots)cost+=hit(L,T,R,B,q)/q.vis;
+          // 優先留 3px 吸收取整誤差；放不下就比較各物件可見區被遮住的比例總和
+          if(!cost&&!spots.some(q=>hit(L-3,T-3,R+3,B+3,q)))return {k,h,cost,dx:L-x,dy:T-y,clear:true};
+          if(!pick||cost<pick.cost)pick={k,h,cost,dx:L-x,dy:T-y};
+        }
+      }
+      return pick;
+    }
+    // 原樣、單列、窄間距單列、縮小分行。有較矮的可用位置，就不為了閃物件邊緣而加高。
+    const sizes=el.classList.contains('tabbed')?[0,1,2,3]:[0,3];
+    for(const k of sizes){
+      const p=find(k);if(!p)continue;
+      if(p.clear){best=p;break}
+      if(!best||(best.cost&&(p.h<best.h||p.cost<best.cost)))best=p;
+    }
+    if(!best){
+      // 全部卡住時用單列，在畫面上方三分之一找空位。臉和全身輪廓仍留 10px，圓點留 2px。
+      const safe=hard.map(({l,t,r,b,extra:d})=>({l:l+d,t:t+d,r:r-d,b:b-d}));
+      best=find(2,safe);
+      if(!best){
+        // 單列仍太寬時，找放得下的最大比例。每次量縮放後的實際位置，不裁切按鈕。
+        let lo=0,hi=1;
+        for(let i=0;i<7;i++){
+          const s=(lo+hi)/2;el.style.scale=String(s);
+          const p=find(2,safe);if(p){lo=s;best=p}else hi=s;
+        }
+        if(lo)el.style.scale=String(lo);
+      }
+    }
+    if(!best)return;
+    look(best.k);
+    // 獨立位移，保留原本置中的 translateX(-50%) 和左右靠齊的樣式
+    if(best.dx||best.dy)el.style.translate=best.dx+'px '+best.dy+'px';
+  };
+})();
+
 RV.layout=function(first){
   const vp=$('#rvVp'),cv=$('#rvCv');if(!vp||!cv)return;
   const s0=RV.sc||{width:1600,height:900},IW=s0.width,IH=s0.height,vw=innerWidth,vh=innerHeight;
@@ -1891,6 +2010,7 @@ RV.layout=function(first){
   const ft=document.querySelector('.rv-foot');   
   if(ft){ft.classList.remove('stack');const k=ft.children;if(k.length>2&&k[k.length-1].offsetTop>k[0].offsetTop+k[0].offsetHeight/2)ft.classList.add('stack')}
   RoomPortrait.layout(cv, (roomData(RV.room)||{}).chars);
+  RV.fitHead();
   if(first)RV.swipe(RV.pan&&!FINE);else RV.fitBub();
   RV.fitLb();
 };
@@ -3669,6 +3789,19 @@ body.sa-night .pn-loop.on{border-color:#FFE9B5;box-shadow:0 0 0 3px #e2b95c4d}
 .pn-h.has-loop h2{flex:1 1 calc(100% - 60px)}
 .pn-h.has-loop .pn-loop{order:1;flex:1 1 0;justify-content:center;min-height:44px;margin:0;padding:6px 8px}
 }
+/* 空間不足才縮小標題牌，日夜配色和外框沿用原樣 */
+#room .rv-head.fit-sm{padding:4px 18px 5px!important}
+.rv-head.fit-sm h1{font-size:17px;letter-spacing:.04em}
+.rv-head.fit-sm .rv-tabs{margin-top:3px;padding-top:3px;gap:4px}
+.rv-head.fit-sm .rv-tabs .t{display:none}
+.rv-head.fit-sm .rv-tabs button{min-height:28px;padding:.1em .5em;font-size:12px}
+#room .rv-head.fit-row{padding:2px 18px 3px!important;display:flex;align-items:center;gap:8px;max-width:none;white-space:nowrap}
+.rv-head.fit-row .rv-tabs{flex-wrap:nowrap;margin-top:0;padding-top:0;border-top:0}
+/* 同一高度再收窄間距，按鈕和房名都不斷行 */
+#room .rv-head.fit-tight{gap:4px}
+body.sa-day #room .rv-head.fit-tight{padding-inline:10px!important}
+.rv-head.fit-tight h1{font-size:15px;letter-spacing:0}
+.rv-head.fit-tight .rv-tabs button{padding-inline:.3em}
 </style>
 <script id="sa-skin-js">
 (() => {
