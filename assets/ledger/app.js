@@ -10373,7 +10373,17 @@ function schedSyncDiff(b) {
 // 「沒寫進 Notion」是本機 /ops 退件。只開放能從原始欄位認出來的入店登記，避免清掉核帳依據。
 function rejectedEntryLabel(o) {
   const f = o?.fields;
-  // 錢箱、庫存、商品價格與無法辨識的紀錄仍不開放（錢箱失敗紀錄要留著等老闆確認補登）。
+  // 店鋪錢箱退件：原本不開放清除，要留著等老闆確認補登；2026-12-28 老闆已核准 12/16・12/17 補登並完成，
+  // 比照座位紀錄開放「人工核對後清除本機提示」（只移除這台裝置的提示，不補送、不動正式紀錄）。
+  if (o?.db === 'shopCashBoxes') {
+    if (!o.by || o.by !== U.user?.id || o.kind !== 'row' || typeof o.opId !== 'string' || !o.opId.trim() ||
+        o.trash || o.unfiled || o.priceCheck || o.recheck ||
+        (o.cashAudit && o.cashAudit.kind !== 'shopBox') ||
+        (o.status != null && ![400, 403, 409].includes(o.status))) return '';
+    const day = o.key || o.cashAudit?.key || f?.['日期文字'];
+    return day ? '店鋪錢箱 ' + day : '';
+  }
+  // Coser 每日錢箱、庫存、商品價格與無法辨識的紀錄仍不開放。
   if (!o?.by || o.by !== U.user?.id || o.kind !== 'row' || !o.key || !f || typeof o.opId !== 'string' || !o.opId.trim() ||
       o.trash || o.cashAudit || o.unfiled || o.priceCheck || o.recheck ||
       (o.expectedSeatRecordId && o.db !== 'seatRecords') ||
@@ -10414,7 +10424,10 @@ function reviewEntryRejected(opId, by) {
   const rows = LIVE.rejected.filter(matches), o = rows[0], label = rejectedEntryLabel(o);
   if (!label || rows.length !== 1 || LIVE.outbox.some(matches)) return;
   const original = JSON.stringify(o);
-  ask('已人工核對這筆登記嗎？', `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動座位、收款或會員資料。請先確認後端的座位紀錄是正確的。`, [{
+  const askBody = o.db === 'shopCashBoxes'
+    ? `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動錢箱紀錄。請先確認 Notion「店鋪每日錢箱」裡這天的紀錄正確、已補登完成。`
+    : `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動座位、收款或會員資料。請先確認後端的座位紀錄是正確的。`;
+  ask('已人工核對這筆登記嗎？', askBody, [{
     label: '確認清除', danger: true, run: () => {
       if (owner !== U.user || token !== LIVE.token || LIVE.mustChange) return;
       try {
