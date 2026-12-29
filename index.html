@@ -2568,6 +2568,7 @@ window.SitePlayer = {
   _loop: null,
   _mode: 'single',
   _hooked: false,
+  _upd: null,
   _hook() {
     if (this._hooked) return;
     this._hooked = true;
@@ -2591,6 +2592,10 @@ window.SitePlayer = {
       L.idx = (L.idx + 1) % L.tracks.length;
       S.bgmSet(L.tracks[L.idx].src);
     });
+    const refresh = () => { const u = this._upd; if (u) { setTimeout(u, 60); setTimeout(u, 450); } };
+    a.addEventListener('playing', refresh);
+    a.addEventListener('pause', refresh);
+    a.addEventListener('ended', refresh);
   },
   mount(pn, panel) {
     const T = window.SA.T;
@@ -2654,6 +2659,7 @@ window.SitePlayer = {
       }
       setTimeout(upd, 350); setTimeout(upd, 1200);
     }));
+    this._upd = upd;
     upd();
   }
 };
