@@ -19,6 +19,14 @@ if(/^#(shop|meal)(code|err)=/.test(location.hash)){
   history.replaceState(history.state,'',location.pathname+location.search+'#maidlab');
 }
 </script>
+<script>
+// 分享單曲連結打開時：先把歌名存起來，網址改到輕音部（進房間後自動打開那首的歌詞頁）。
+if(/^#song=[\w-]+$/.test(location.hash)){
+  const slug=location.hash.slice(6);
+  try{sessionStorage.setItem('sa.song.return',slug)}catch{window.songReturnSlug=slug}
+  history.replaceState(history.state,'',location.pathname+location.search+'#keion');
+}
+</script>
 
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-5QBWZVB8SP"></script>
 <script>
@@ -1846,6 +1854,7 @@ function renderRV(b,rid){
   $('#rvInfo').addEventListener('click',()=>RV.show('@info'));
   if(rid==='maidlab'&&(store.get('sa.shop.return')||window.shopStorageError))RV.show('shop',shopSpot());
   else if(rid==='maidlab'&&(store.get('sa.meal.return')||window.mealStorageError))RV.show('order',orderSpot());
+  if(rid==='keion')songDeepLink();
   if(rid==='canteen'&&RV.menuNext){RV.menuNext=false;RV.show('table_m')}
   $('#rvBackdrop').addEventListener('click',()=>RV.close());
   if(FINE&&!RM){
@@ -2152,6 +2161,7 @@ function mountLyrics(pn,panel,rd){
   const body=pn.querySelector('.pn-b'),heading=pn.querySelector('#pnT');
   const list=pn.querySelector('.lyrics-list'),page=pn.querySelector('.lyrics-page');
   const play=page.querySelector('[data-lyrics-play]'),back=page.querySelector('[data-lyrics-back]');
+  const share=page.querySelector('[data-lyrics-share]');
   const a=$('#bgm'),drums=rd.spots.find(spot=>spot.id==='drums');
   let selected,scroll;
   if(a)['playing','pause','ended','emptied'].forEach(event=>a.addEventListener(event,syncLyricsPlaying));
@@ -2159,6 +2169,21 @@ function mountLyrics(pn,panel,rd){
   
   if(window.SitePlayer&&drums)SitePlayer.mount(page,drums.panel);
   else play.addEventListener('click',()=>window.SiteAssets.bgmSet(selected.dataset.lyricSrc));
+  share.addEventListener('click',async()=>{
+    const song=panel.songs[+play.dataset.tr];if(!song)return;
+    const slug=song.src.split('/').pop().replace(/\.mp3$/,'');
+    const url=location.origin+location.pathname+'?lang='+LANG+'#song='+slug;
+    const title=T(song.title);
+    const text=T({zh:`《${title}》的歌詞｜私立希恩絲學院・輕音部`,en:`Lyrics for "${title}" | Science Academy Light Music Club`,ja:`「${title}」の歌詞｜私立希恩絲学院・軽音部`});
+    if(navigator.share){try{await navigator.share({title,text,url})}catch(e){}return}
+    let ok=false;
+    try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+      const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
+      try{ok=document.execCommand('copy')}catch(e2){}
+      ta.remove();
+    }
+    if(ok){const old=share.textContent;share.textContent=T({zh:'連結已複製',en:'Link copied',ja:'リンクをコピーしました'});share.disabled=true;setTimeout(()=>{share.textContent=old;share.disabled=false},2000)}
+  });
   list.querySelectorAll('[data-lyric-src]').forEach((row,i)=>row.addEventListener('click',()=>{
     selected=row;scroll=body.scrollTop;
     const song=panel.songs[i];
@@ -2174,6 +2199,23 @@ function mountLyrics(pn,panel,rd){
     syncLyricsPlaying();
     body.scrollTop=scroll;selected.focus({preventScroll:true});
   });
+}
+const standSpot=()=>document.querySelector('#rvCv [data-spot="stand"]');
+function songDeepLink(){
+  let slug=window.songReturnSlug||null;
+  if(!slug){try{slug=sessionStorage.getItem('sa.song.return')}catch(e){}}
+  if(!slug)return;
+  window.songReturnSlug=null;
+  try{sessionStorage.removeItem('sa.song.return')}catch(e){}
+  let tries=0;
+  const tick=()=>{
+    const row=document.querySelector('#rvPn .lyrics-list [data-lyric-src$="'+slug+'.mp3"]');
+    if(row){row.click();return}
+    if(++tries>25)return;
+    if(RV.open!=='stand')RV.show('stand',standSpot());
+    setTimeout(tick,200);
+  };
+  tick();
 }
 const shopSpot=()=>$('#rvCv [data-spot=shop]');
 let shopFiles;
@@ -2297,6 +2339,7 @@ RV.show=function(id,from,tab){
         <div class="lyrics-page" hidden>
           <div class="lyrics-tools">
             <button type="button" class="btn ghost" data-lyrics-back><span aria-hidden="true">←</span>${esc(T({zh:'回到清單',en:'Back to list',ja:'一覧に戻る'}))}</button>
+            <button type="button" class="btn ghost" data-lyrics-share>${esc(T({zh:'分享這首歌',en:'Share this song',ja:'この曲をシェア'}))}</button>
             <button type="button" class="btn" data-lyrics-play data-tr="0" aria-describedby="pnT">${esc(T({zh:'播放這首歌',en:'Play this song',ja:'この曲を再生'}))}</button>
           </div>
           <div class="lyrics-text" lang="ja"></div>
