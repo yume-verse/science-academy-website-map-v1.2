@@ -2175,7 +2175,7 @@ function mountLyrics(pn,panel,rd){
     const url=location.origin+location.pathname+'?lang='+LANG+'#song='+slug;
     const title=T(song.title);
     const text=T({zh:`《${title}》的歌詞｜私立希恩絲學院・輕音部`,en:`Lyrics for "${title}" | Science Academy Light Music Club`,ja:`「${title}」の歌詞｜私立希恩絲学院・軽音部`});
-    if(navigator.share){try{await navigator.share({title,text,url})}catch(e){}return}
+    if(navigator.share){try{await navigator.share({title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
     let ok=false;
     try{await navigator.clipboard.writeText(url);ok=true}catch(e){
       const ta=document.createElement('textarea');ta.value=url;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();
@@ -2217,6 +2217,13 @@ function songDeepLink(){
   };
   tick();
 }
+window.addEventListener('hashchange',()=>{
+  if(!/^#song=[\w-]+$/.test(location.hash))return;
+  window.songReturnSlug=location.hash.slice(6);
+  try{sessionStorage.setItem('sa.song.return',window.songReturnSlug)}catch(e){}
+  history.replaceState(history.state,'',location.pathname+location.search+'#keion');
+  if(window.RV&&RV.room==='keion')songDeepLink();
+});
 const shopSpot=()=>$('#rvCv [data-spot=shop]');
 let shopFiles;
 function showShop(sp,from){
