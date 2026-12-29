@@ -41,10 +41,10 @@
     const say = (zh, en, ja) => T({ zh, en, ja });
     const errors = () => ({
       line_cancelled: say('先不登入也沒關係，我一樣陪主人聊', 'No need to sign in now. I can still chat with you.', '今はログインしなくても大丈夫。このままお話しできますよ'),
-      line_not_bound: say('這個 LINE 的會員資料要核對一下\n主人到學院的 LINE 找我，好嗎？', 'Your membership needs a quick check.\nPlease message me on LINE.', '会員情報の確認が必要みたいです\n学院のLINEで声をかけてくださいね'),
-      shop_paused: say('登入這邊還在準備\n主人先直接跟我聊嘛', 'Sign-in isn’t ready yet.\nLet’s chat as we are for now.', 'ログインはまだ準備中です\nこのままお話ししましょう'),
+      line_not_bound: say('這個 LINE 的會員資料要核對一下。主人到學院的 LINE 找我，好嗎？', 'Your membership needs a quick check.\nPlease message me on LINE.', '会員情報の確認が必要みたいです\n学院のLINEで声をかけてくださいね'),
+      shop_paused: say('登入這邊還在準備，主人先直接跟我聊嘛', 'Sign-in isn’t ready yet.\nLet’s chat as we are for now.', 'ログインはまだ準備中です\nこのままお話ししましょう'),
     });
-    const failed = () => say('剛剛沒有登入成功\n主人再按一次好嗎？', 'Sign-in didn’t go through.\nCould you try once more?', 'うまくログインできませんでした\nもう一度お願いできますか？');
+    const failed = () => say('剛剛沒有登入成功，主人再按一次好嗎？', 'Sign-in didn’t go through.\nCould you try once more?', 'うまくログインできませんでした\nもう一度お願いできますか？');
 
     async function call(path, data, token = read('auth')?.session) {
       let r;
@@ -116,7 +116,7 @@
       write('verifier', null);
       if (hash.startsWith('#chaterr=')) return refused(hash.slice(9));
       if (!proof?.verifier || !(proof.until > Date.now())) {
-        return guestBar(say('主人從 LINE 回到了另一個瀏覽器\n在這裡再按一次，就能登入', 'LINE brought you back to a different browser.\nTap once more here to sign in.', '別のブラウザに戻ったみたいです\nここでもう一度押すとログインできますよ'), { offer: true });
+        return guestBar(say('主人從 LINE 回到了另一個瀏覽器。在這裡再按一次，就能登入', 'LINE brought you back to a different browser.\nTap once more here to sign in.', '別のブラウザに戻ったみたいです\nここでもう一度押すとログインできますよ'), { offer: true });
       }
       let auth;
       try { auth = await call('/web-shop/auth/line/finish', { code: hash.slice(10), verifier: proof.verifier }, null); }
@@ -128,7 +128,7 @@
     function waiting() {
       state = 'wait';
       clear(); lock(true); memberBar();
-      ui.add(say('主人還不是學院的會員喔\n到 LINE 跟我說「會員註冊」\n辦好再回來按一下，我就認得主人了', 'You’re not an Academy member yet.\nSend “會員註冊” to me on LINE,\nthen come back and tap below.', 'まだ学院の会員ではないみたいです\nLINEで「會員註冊」と送ってください\n終わったら戻って、下のボタンを押してくださいね'), 'x');
+      ui.add(say('主人還不是學院的會員喔。到 LINE 跟我說「會員註冊」，辦好再回來按一下，我就認得你了', 'You’re not an Academy member yet.\nSend “會員註冊” to me on LINE,\nthen come back and tap below.', 'まだ学院の会員ではないみたいです\nLINEで「會員註冊」と送ってください\n終わったら戻って、下のボタンを押してくださいね'), 'x');
       const a = el('a', 'btn', say('到 LINE 註冊', 'Register on LINE', 'LINEで登録') + ' ↗');
       Object.assign(a, { href: SIGN_UP, target: '_blank', rel: 'noopener noreferrer' });
       const done = button('btn ghost', say('我辦好了', 'I’m done', '終わりました'), async () => {
@@ -136,7 +136,7 @@
         try {
           const r = await call('/web-shop/auth/status', {});
           if (r.stage === 'ready') { write('auth', { ...read('auth'), stage: 'ready', nickname: r.nickname }); return enter(); }
-          ui.add(say('還沒有看到主人的資料\n等一下再按一次好嗎？', 'I can’t see it yet.\nPlease try again in a moment.', 'まだ確認できません\n少ししてからもう一度押してくださいね'), 'x');
+          ui.add(say('還沒有看到你的資料，主人等一下再按一次好嗎？', 'I can’t see it yet.\nPlease try again in a moment.', 'まだ確認できません\n少ししてからもう一度押してくださいね'), 'x');
         } catch (e) { if (e.status === 401) return leave(failed()); ui.add(ui.error(), 'x'); }
         done.disabled = false;
       });
@@ -146,7 +146,7 @@
     function forgotten() {
       state = 'withdrawn';
       clear(); lock(true); memberBar();
-      ui.add(say('主人之前要我忘記，我就都忘了\n想再跟我聊，按下面就好', 'You asked me to forget, so I did.\nTap below if you’d like to talk again.', '前に「忘れて」と言われたので、全部忘れました\nまたお話ししたくなったら、下を押してくださいね'), 'x');
+      ui.add(say('主人之前要我忘記，我就都忘了。想再跟我聊，按下面就好', 'You asked me to forget, so I did.\nTap below if you’d like to talk again.', '前に「忘れて」と言われたので、全部忘れました\nまたお話ししたくなったら、下を押してくださいね'), 'x');
       const row = el('div', 'cw-row');
       row.append(button('btn', say('再跟小希聊', 'Talk to Kisa-chan again', 'またきさちゃんと話す'), () => explain('reopen')));
       ui.log.append(row);
@@ -154,7 +154,7 @@
     /** 小希記得什麼、怎麼收回 */
     function about() {
       if (ui.log.querySelector('.cw-about')) return;
-      const box = el('div', 'chat-msg x notice cw-about', say('在這裡、App 和 LINE，我都是同一個小希\n主人說過的話，三邊都接得上\n不想讓我記得，隨時按「要小希忘記」', 'I’m the same Kisa-chan here, in the app and on LINE.\nI remember our chats across all three.\nYou can make me forget any time.', 'ここでもアプリでもLINEでも、同じきさちゃんです\nお話ししたことは、どこでも覚えています\n忘れてほしいときは、いつでも「忘れてもらう」を押してくださいね'));
+      const box = el('div', 'chat-msg x notice cw-about', say('在這裡、App 和 LINE，都是同一個我。主人說過的話，三邊都接得上。不想讓我記得，隨時按「要小希忘記」', 'I’m the same Kisa-chan here, in the app and on LINE.\nI remember our chats across all three.\nYou can make me forget any time.', 'ここでもアプリでもLINEでも、同じきさちゃんです\nお話ししたことは、どこでも覚えています\n忘れてほしいときは、いつでも「忘れてもらう」を押してくださいね'));
       const row = el('div', 'cw-row');
       const first = button('btn ghost', say('要小希忘記', 'Make her forget', '忘れてもらう'), () => {
         more.remove();
@@ -196,7 +196,7 @@
         clear();
         if (me.state === 'blocked') {
           state = 'blocked'; memberBar();
-          ui.add(say('主人之前把我封鎖了\n到 App 的設定解除，我就能陪主人說話了', 'You’ve blocked me, Master.\nUnblock me in the app’s settings and we can talk again.', 'ご主人様にブロックされているみたいです\nアプリの設定で解除すると、またお話しできます'), 'x');
+          ui.add(say('主人之前把我封鎖了。到 App 的設定解除，我就能陪你說話了', 'You’ve blocked me, Master.\nUnblock me in the app’s settings and we can talk again.', 'ご主人様にブロックされているみたいです\nアプリの設定で解除すると、またお話しできます'), 'x');
           return;
         }
         const joined = await join();
@@ -249,7 +249,7 @@
       get member() { return !['off', 'guest'].includes(state); },
       async send(text) {
         if (state !== 'ready' || busy) return;
-        if (!read('auth')) return leave(say('主人在別的地方登出了\n要我認得你，再登入一次喔', 'You signed out elsewhere.\nSign in again so I know it’s you.', '別の場所でログアウトされました\nもう一度ログインしてくださいね'));
+        if (!read('auth')) return leave(say('主人在別的地方登出了。要我認得你，再登入一次喔', 'You signed out elsewhere.\nSign in again so I know it’s you.', '別の場所でログアウトされました\nもう一度ログインしてくださいね'));
         busy = true; lock(true);
         ui.add(text, 'me');
         const wait = ui.add('……', 'x');
@@ -263,7 +263,7 @@
           wait.remove(); ui.add(r.reply, 'x');
         } catch (e) {
           wait.remove();
-          if (e.status === 401) leave(say('主人的登入過期了\n再登入一次，我們接著聊', 'Your sign-in expired.\nSign in again and we’ll carry on.', 'ログインが切れました\nもう一度ログインして、続きをお話ししましょう'));
+          if (e.status === 401) leave(say('主人的登入過期了。再登入一次，我們接著聊', 'Your sign-in expired.\nSign in again and we’ll carry on.', 'ログインが切れました\nもう一度ログインして、続きをお話ししましょう'));
           else if (e.status === 403 || e.status === 409) enter();
           else ui.add(e.status === 429 ? ui.slow() : ui.error(), 'x');
         }
@@ -291,12 +291,12 @@
       "ja": "ご主人様……本当に忘れてほしいんですか？(๑•́ ₃ •̀๑)"
     },
     "withdrawBody": {
-      "zh": "按下去之後，小希就會忘了主人……在這裡、App 和 LINE 聊過的紀錄都會刪掉，沒辦法再找回來喔",
+      "zh": "按下去之後，我就會忘了主人……在這裡、App 和 LINE 聊過的紀錄都會刪掉，沒辦法再找回來喔",
       "en": "If you do, I’ll forget you, Master… Our chats here, in the app and on LINE will all be deleted, and we’ll never be able to get them back",
       "ja": "押すと、きさちゃんはご主人様のことを忘れちゃいます……ここ、アプリ、LINEでのお話の記録も全部消えて、もう元には戻せませんよ"
     },
     "stay": {
-      "zh": "留下來陪小希",
+      "zh": "留下來陪我",
       "en": "Stay with Kisa-chan",
       "ja": "きさちゃんと一緒にいる"
     },
