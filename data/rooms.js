@@ -614,7 +614,9 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/watashi-dake-no-boukentan-violin.mp3', title: { zh: '只屬於我的冒險譚（純音樂）', en: 'Watashi Dake no Boukentan (Instrumental)', ja: '私だけの冒険譚（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-07-gogo-no-akari-violin.mp3', title: { zh: '午後的燈光（純音樂）', en: 'Afternoon Light (Instrumental)', ja: '午後の灯り（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-09-pocket-ni-nokoru-haru-violin.mp3', title: { zh: '留在口袋裡的春天（純音樂）', en: 'Spring Left in My Pocket (Instrumental)', ja: 'ポケットに残る春（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-10-tamatama-desu-violin.mp3', title: { zh: '只是剛好而已（純音樂）', en: 'Just a Coincidence (Instrumental)', ja: 'たまたまです（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-11-hinata-no-shiteiseki-violin.mp3', title: { zh: '陽光下的指定席（純音樂）', en: 'The Sunny Reserved Seat (Instrumental)', ja: 'ひなたの指定席（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-12-homekotoba-de-onegaishimasu-violin.mp3', title: { zh: '請用讚美付款（純音樂）', en: 'Compliments, Please (Instrumental)', ja: '褒め言葉でお願いします（インストゥルメンタル）' } },
               { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
             ] } },
         { id: 'stand', r: [618, 330, 90, 200], label: { zh: '譜架：輕音部的歌詞', en: 'Music stand: song lyrics', ja: '譜面台：軽音部の歌詞' },
