@@ -618,6 +618,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-10-tamatama-desu-violin.mp3', title: { zh: '只是剛好而已（純音樂）', en: 'Just a Coincidence (Instrumental)', ja: 'たまたまです（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-11-hinata-no-shiteiseki-violin.mp3', title: { zh: '陽光下的指定席（純音樂）', en: 'The Sunny Reserved Seat (Instrumental)', ja: 'ひなたの指定席（インストゥルメンタル）' } },
               { src: 'assets/audio/lightmusic-12-homekotoba-de-onegaishimasu-violin.mp3', title: { zh: '請用讚美付款（純音樂）', en: 'Compliments, Please (Instrumental)', ja: '褒め言葉でお願いします（インストゥルメンタル）' } },
+              { src: 'assets/audio/lightmusic-13-koi-no-yokan-violin.mp3', title: { zh: '戀愛的預感（純音樂）', en: 'Premonition of Love (Instrumental)', ja: '恋の予感（インストゥルメンタル）' } },
               { src: 'assets/audio/bgm-3.mp3', title: { zh: '學院主題曲（純音樂）', en: 'Academy Theme (Instrumental)', ja: '学院テーマソング（インストゥルメンタル）' } }
             ] } },
         { id: 'stand', r: [618, 330, 90, 200], label: { zh: '譜架：輕音部的歌詞', en: 'Music stand: song lyrics', ja: '譜面台：軽音部の歌詞' },
