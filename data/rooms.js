@@ -571,6 +571,7 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/lightmusic-03-tobira-ga-hiraitara-piano.mp3', title: { zh: '當門扉開啟時（鋼琴版）', en: 'Tobira ga Hiraitara (Piano version)', ja: '扉が開いたら（ピアノ版）' } },
               { src: 'assets/audio/kirakira-monogatari-piano.mp3', title: { zh: '閃亮亮的故事（鋼琴版）', en: 'Kirakira Monogatari (Piano version)', ja: 'きらきら物語（ピアノ版）' } },
               { src: 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3', title: { zh: '輕輕響起的小聲音（鋼琴版）', en: 'Hirari to Hibiku Chiisana Oto (Piano version)', ja: 'ひらりと響く小さな音（ピアノ版）' } },
+              { src: 'assets/audio/yume-no-hane-piano.mp3', title: { zh: '夢的羽翼（鋼琴版）', en: 'Yume no Hane (Piano version)', ja: '夢の羽根（ピアノ版）' } },
               { src: 'assets/audio/watashi-dake-no-boukentan-piano.mp3', title: { zh: '只屬於我的冒險譚（鋼琴版）', en: 'Watashi Dake no Boukentan (Piano version)', ja: '私だけの冒険譚（ピアノ版）' } },
               { src: 'assets/audio/lightmusic-07-gogo-no-akari-piano.mp3', title: { zh: '午後的燈光（鋼琴版）', en: 'Afternoon Light (Piano version)', ja: '午後の灯り（ピアノ版）' } },
               { src: 'assets/audio/lightmusic-09-pocket-ni-nokoru-haru-piano.mp3', title: { zh: '留在口袋裡的春天（鋼琴版）', en: 'Spring Left in My Pocket (Piano version)', ja: 'ポケットに残る春（ピアノ版）' } },
