@@ -573,6 +573,10 @@ window.SITE_ROOMS = {
               { src: 'assets/audio/hirari-to-hibiku-chiisana-oto-piano.mp3', title: { zh: '輕輕響起的小聲音（鋼琴版）', en: 'Hirari to Hibiku Chiisana Oto (Piano version)', ja: 'ひらりと響く小さな音（ピアノ版）' } },
               { src: 'assets/audio/watashi-dake-no-boukentan-piano.mp3', title: { zh: '只屬於我的冒險譚（鋼琴版）', en: 'Watashi Dake no Boukentan (Piano version)', ja: '私だけの冒険譚（ピアノ版）' } },
               { src: 'assets/audio/lightmusic-07-gogo-no-akari-piano.mp3', title: { zh: '午後的燈光（鋼琴版）', en: 'Afternoon Light (Piano version)', ja: '午後の灯り（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-09-pocket-ni-nokoru-haru-piano.mp3', title: { zh: '留在口袋裡的春天（鋼琴版）', en: 'Spring Left in My Pocket (Piano version)', ja: 'ポケットに残る春（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-10-tamatama-desu-piano.mp3', title: { zh: '只是剛好而已（鋼琴版）', en: 'Just a Coincidence (Piano version)', ja: 'たまたまです（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-12-homekotoba-de-onegaishimasu-piano.mp3', title: { zh: '請用讚美付款（鋼琴版）', en: 'Compliments, Please (Piano version)', ja: '褒め言葉でお願いします（ピアノ版）' } },
+              { src: 'assets/audio/lightmusic-13-koi-no-yokan-piano.mp3', title: { zh: '戀愛的預感（鋼琴版）', en: 'Premonition of Love (Piano version)', ja: '恋の予感（ピアノ版）' } },
               { src: 'assets/audio/bgm-2.mp3', title: { zh: '學院主題曲（鋼琴版）', en: 'Academy Theme (Piano version)', ja: '学院テーマソング（ピアノ版）' } }
             ] } },
         { id: 'drums', r: [295, 250, 160, 250], label: { zh: '爵士鼓：輕音部的歌', en: 'Drums: club songs', ja: 'ドラム：軽音部のうた' },
