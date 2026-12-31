@@ -11,7 +11,7 @@
   const UI = {
     zh: { kicker: '私立希恩絲學院', kickerEn: 'SCIENCE ACADEMY', title: '校本部導覽', sub: '歡迎參觀希恩絲學院', overview: '校本部・{b} 棟建築', rooms: '{n} 個房間',
       inside: '這裡可以看', skip: '跳過', pause: '暫停', play: '繼續播放', stop: '第 {i} 站：{name}',
-      endK: 'CAMPUS GUIDE', endH: '校本部一覽', endP: '點房間，直接走進去。', again: '再看一次', starter: '新手攻略漫畫', back: '回到校本部',
+      endK: 'CAMPUS GUIDE', endH: '校本部一覽', endP: '點房間，直接走進台中女僕咖啡廳。', again: '再看一次', starter: '新手攻略漫畫', back: '回到校本部',
       loading: '導覽準備中…', dialog: '學院導覽', tapHint: '點一下畫面可以暫停' },
     en: { kicker: 'SCIENCE ACADEMY', kickerEn: '', title: 'Main Campus Tour', sub: 'Welcome to Science Academy', overview: 'Main campus · {b} buildings', rooms: '{n} rooms', room1: '1 room',
       inside: 'Inside', skip: 'Skip', pause: 'Pause', play: 'Resume', stop: 'Stop {i}: {name}',
