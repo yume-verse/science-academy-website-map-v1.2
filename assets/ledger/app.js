@@ -5266,16 +5266,15 @@ function viewMsHome() {
     const lbl = `${esc(x.label)}${x.qty > 1 ? ` ×${x.qty}` : ''}`, sub = `${esc(x.name)}${contactBadge(x.memberCode)}${x.seat ? `・座位 ${esc(x.seat)}` : ''}・${esc(timeText(Date.parse(x.checkedOutAt) || now))} 結帳`;
     return `<button class="row" style="width:100%;min-height:48px" id="todo-unf-${esc(x.id)}"${addonDoneAction(x, 'maidUnfinishedDone', x.kind, x.id)}><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lbl}</b><span class="cap soft">${sub}</span></span><span class="cbtn">完成</span></button>`;
   }));
+  // 待給分（2027-01-01 Yume 指示：併入待辦事項，跟其他待辦同一列，不再放待辦下方）
+  if (!maidLoading) html += todoCard('todo-rate', '待給分', 'heart', pend.map(v => `<button class="row" style="width:100%;min-height:48px" id="todo-rate-${esc(v.id)}"${act('maidRateOpen', v.id)}><span style="color:var(--pink-deep)">${icon('heart', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>給分・${esc(guestName(v.memberID))}${contactBadge(v.memberID)}</b><span class="cap soft">${esc(dayText(v.day))} ${esc(clockText(v.closedAt))} 結帳・${esc(money(v.total))}</span></span><span class="cbtn">給分</span></button>`));
   const replies = lets.filter(l => l.status === '待回信');
   html += todoCard('todo-letters-card', '書信', 'mail', [
     ...lets.filter(l => l.status === '待寫信').map(l => `<button class="row g8" style="width:100%;min-height:52px;text-align:left"${act('openMaidLetter', l.id)}><span style="color:var(--pink-deep)">${icon('mail', 20)}</span><span class="stack grow" style="gap:2px;min-width:0"><b>待寫信・${esc(l.name || guestName(l.memberID))}${contactBadge(l.memberID)}</b><span class="cap num soft">會員 ${esc(l.memberID)}</span></span>${icon('chevron-right', 16, 3)}</button>`),
     ...(replies.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-letters"${act('jump', 'mMsg')}><span style="color:var(--pink-deep)">${icon('mail', 18)}</span><b class="grow" style="text-align:left">待回信 ${replies.length} 封（書信一定要回）</b>${icon('chevron-right', 16, 3)}</button>`] : []),
     ...(unread.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-messages"${act('maidMsgTabJump')}><span style="color:var(--ink-soft)">${icon('message-square-text', 18)}</span><b class="grow" style="text-align:left">付費訊息未讀 ${unread.length} 則（可以不回）</b>${icon('chevron-right', 16, 3)}</button>`] : [])
   ]);
-  if ((!LIVE || LMx()) && !maidLoading && !todos.services?.length && !todos.unfinished?.length && !lets.length && !unread.length) html += card(`<div class="row g8" id="todo-empty">${icon('circle-check', 18)}<span class="sub soft">目前沒有待辦</span></div>`);
-  // 待給分（待辦下方）
-  if (!maidLoading && pend.length) html += card(stitle('待給分', pend.length)
-    + pend.map(v => `<button class="row" style="width:100%;min-height:48px" id="todo-rate-${esc(v.id)}"${act('maidRateOpen', v.id)}><span style="color:var(--pink-deep)">${icon('heart', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>給分・${esc(guestName(v.memberID))}${contactBadge(v.memberID)}</b><span class="cap soft">${esc(dayText(v.day))} ${esc(clockText(v.closedAt))} 結帳・${esc(money(v.total))}</span></span><span class="cbtn">給分</span></button>`).join(HR), 'p12');
+  if ((!LIVE || LMx()) && !maidLoading && !todos.services?.length && !todos.unfinished?.length && !pend.length && !lets.length && !unread.length) html += card(`<div class="row g8" id="todo-empty">${icon('circle-check', 18)}<span class="sub soft">目前沒有待辦</span></div>`);
   html += maidTestTools();
   if (LIVE) html += `<div class="cap soft" style="text-align:center">${LIVE.maidAt ? `${clockText(LIVE.maidAt)} 更新・` : ''}${link('重新整理', 'maidRefresh')}</div>`;
   return { title: '待辦事項', html, cls: 'narrowcol' };
@@ -12200,7 +12199,7 @@ function checkoutRatingPrompt() {
 function maidBadge(s) {
   if (!isMaidUser()) return 0;
   const m = myMaid(); if (!m) return 0;
-  if (s === 'mHome') { const t = LIVE ? LMx()?.todos : null; return t ? (t.seats?.length || 0) + (t.services?.length || 0) + (t.unfinished?.length || 0) : pendingRatings(m.id).length; }
+  if (s === 'mHome') { const t = LIVE ? LMx()?.todos : null; return t ? (t.seats?.length || 0) + (t.services?.length || 0) + (t.unfinished?.length || 0) + pendingRatings(m.id).length : pendingRatings(m.id).length; }
   if (s === 'mMsg') return pendingLetters(m.id).length + myMessages(m.id).filter(x => !x.read).length;
   return 0;
 }
