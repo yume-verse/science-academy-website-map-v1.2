@@ -245,7 +245,7 @@ window.SITE_ROOMS = {
             list: [{ zh: '採訪與聯名加盟聯絡：yume.verse.studio@gmail.com', en: 'Press, co-branding & franchising: yume.verse.studio@gmail.com', ja: '取材・コラボ・加盟の連絡先：yume.verse.studio@gmail.com' }] } },
         { id: 'polaroid', r: [1000, 573, 185, 68], label: { zh: '散落的拍立得', en: 'Polaroids', ja: 'チェキ' },
           panel: { type: 'doc', title: { zh: '拍立得', en: 'Polaroids', ja: 'チェキ' },
-            list: [{ zh: '拍立得：一張 NT$200，附簡單的單色簽繪', en: 'Polaroid: NT$200 each, with a simple one-colour autograph drawing', ja: 'チェキ：1枚 NT$200、シンプルな単色サイン描き付き' }, { zh: '數位拍：NT$200', en: 'Digital photo: NT$200', ja: 'デジタル撮影：NT$200' }, { zh: '牆拍：NT$300', en: 'Wall photo: NT$300', ja: '壁撮影：NT$300' }],
+            list: [{ zh: '拍立得：一張 NT$250，附簡單的單色簽繪', en: 'Polaroid: NT$250 each, with a simple one-colour autograph drawing', ja: 'チェキ：1枚 NT$250、シンプルな単色サイン描き付き' }, { zh: '數位拍：NT$250', en: 'Digital photo: NT$250', ja: 'デジタル撮影：NT$250' }, { zh: '牆拍：NT$300', en: 'Wall photo: NT$300', ja: '壁撮影：NT$300' }],
             actions: [{ label: { zh: '去活動教室看年曆', en: 'See the events calendar', ja: 'イベント教室の年間予定へ' }, go: 'events' }] } },
       ]
     },
