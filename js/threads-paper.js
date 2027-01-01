@@ -16,8 +16,9 @@ let round=0;
 window.ThreadsPaper=function(root,panel){
   const{T,esc}=window.SA,t=k=>esc(T(TXT[k])),me=++round;
   const posts=(panel.posts||[]).filter(p=>/^[\w-]+$/.test(p.code)).slice(0,6);
-  const url=p=>'https://www.threads.com/@'+panel.handle+'/post/'+p.code;
-  root.innerHTML=`<header class="th-mast"><span class="th-name">${t('name')}</span><span class="th-line"><time>${esc((posts[0]||{}).date||'')}</time><span>${t('ed')}</span><span>@${esc(panel.handle)}</span></span></header>
+  const handle=/^[A-Za-z0-9._]+$/.test(panel.handle||'')?panel.handle:'';
+  const url=p=>'https://www.threads.com/@'+handle+'/post/'+p.code;
+  root.innerHTML=`<header class="th-mast"><span class="th-name">${t('name')}</span><span class="th-line"><time>${esc((posts[0]||{}).date||'')}</time><span>${t('ed')}</span><span>@${esc(handle)}</span></span></header>
     <div class="th-cols">${posts.map(p=>`<article class="th-art"><h3>${esc(T(p.t))}</h3><time>${esc(p.date)}</time><div class="th-slot"><blockquote class="text-post-media" data-text-post-permalink="${esc(url(p))}" data-text-post-version="0" data-theme="light" id="ig-tp-${esc(p.code)}"><p class="th-msg" role="status">${t('wait')}</p><a class="btn ghost" href="${esc(url(p))}" target="_blank" rel="noopener">${t('read')} ↗</a></blockquote></div></article>`).join('')}</div>`;
   const arts=[...root.querySelectorAll('.th-art')],t0=Date.now();
   const fail=a=>{if(a.classList.contains('ok')||a.classList.contains('no'))return;a.classList.add('no');const m=a.querySelector('.th-msg');if(m)m.textContent=T(TXT.fail)};
