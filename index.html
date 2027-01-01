@@ -231,19 +231,19 @@ body.debug .hot{stroke:#e6007a;stroke-dasharray:24 12;fill:#e6007a18}
 @keyframes cwBack{from{transform:translate(var(--x),var(--y)) scale(1);opacity:1}to{transform:translate(0,0) scale(.3);opacity:0}}
 @keyframes cwHub{from{transform:rotate(-90deg) scale(.6)}to{transform:none}}
 #nav{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
-#nav button{min-height:40px;padding:.3em .9em;border:2px solid var(--line);border-radius:8px;background:var(--paper);font-size:14px;font-weight:500;box-shadow:0 3px 0 var(--line)}
+#nav button,#nav a{min-height:40px;padding:.3em .9em;border:2px solid var(--line);border-radius:8px;background:var(--paper);font-size:14px;font-weight:500;box-shadow:0 3px 0 var(--line)}
+#nav a{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:inherit;cursor:pointer}
 #nav button[aria-current=true]{background:var(--navy);color:#fff}
 #nav .lang{display:flex;gap:2px;align-items:center;font-size:13px}
 #nav .lang button{min-height:36px;padding:.2em .6em}
 #nav .deskfn{display:none}
 #nav .deskfn.fnnavy{background:var(--navy);color:#fff}
 @media (min-width:821px){
-  #nav [data-go="tour"]{display:none}
   #nav .deskfn{display:block}
 }
 
  
-#board{position:fixed;z-index:15;left:14px;bottom:14px;width:max-content;max-width:226px;padding:6px;border:2px solid #6b4a2b;border-radius:10px;background:#a8794a;box-shadow:0 4px 0 #4d331c}
+#board{display:none;position:fixed;z-index:15;left:14px;bottom:14px;width:max-content;max-width:226px;padding:6px;border:2px solid #6b4a2b;border-radius:10px;background:#a8794a;box-shadow:0 4px 0 #4d331c}
 #board .face{padding:10px 12px 12px;border:1.5px solid #6b4a2b;border-radius:5px;background:var(--paper)}
 #board h2{margin:0 0 2px;font:700 14px/1.45 var(--serif);text-wrap:balance}
 #board p{margin:0 0 8px;font-size:12px;line-height:1.4}
@@ -705,7 +705,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}
   <button id="home" aria-label="回到校本部全景"><img data-asset="assets/img/crest-emblem.webp" alt="私立希恩絲學院 校徽"></button>
   <nav id="nav" aria-label="主要導覽">
     <button data-go="map">回到校本部</button>
-    <button data-go="tour">學院導覽</button>
+    <a href="/starter/">學院導覽</a>
     <button data-fn="mapswitch" class="deskfn fnnavy">切換地圖</button>
     <button data-fn="book" class="deskfn">預約</button>
     <button data-fn="cal" class="deskfn">行事曆</button>
@@ -733,7 +733,7 @@ body[data-state=intro] #bgmBtn{bottom:112px}
   <div class="face">
     <h2 id="boardTitle"></h2>
     <p id="boardTime"></p>
-    <button class="btn" id="boardStart" data-go="tour">開始導覽</button>
+    <button class="btn" id="boardStart">開始導覽</button>
   </div>
 </aside>
 
@@ -819,12 +819,12 @@ function applyLang(l){
   document.title=l==='en'?'Science Academy':l==='ja'?'私立希恩絲学院':'私立希恩絲學院｜台中女僕咖啡・女僕咖啡廳・學院風女僕互動體驗';
   $('#gatePh').textContent=ui('gateFallback');$('#enter').textContent=ui('enter');$('#gateWaitTx').textContent=ui('roomLoading');
   document.querySelector('#nav [data-go="map"]').textContent=ui('navMap');
-  document.querySelector('#nav [data-go="tour"]').textContent=ui('navTour');
+  document.querySelector('#nav a[href="/starter/"]').textContent=ui('navTour');
   document.querySelector('#nav [data-go="club"]').textContent=ui('navClub');
   $('#boardStart').textContent=ui('boardStart');const sk=$('#skip');if(sk)sk.textContent=ui('skip');
   document.querySelectorAll('.lang [data-lang]').forEach(x=>x.setAttribute('aria-current',x.dataset.lang===l));
   document.querySelectorAll('.plate').forEach(g=>{const b=findB(g.dataset.id);if(b)g.querySelector('.zh').textContent=loc(b).name});sizePlates();
-  document.querySelectorAll('.hot').forEach(x=>{const b=findB(x.dataset.id);if(b)x.setAttribute('aria-label',`${loc(b).name} ${b.en||''}`)});
+  document.querySelectorAll('.hot').forEach(x=>{const b=findB(x.dataset.id);if(b)x.setAttribute('aria-label',x.dataset.id==='tour'?loc(b).name:`${loc(b).name} ${b.en||''}`)});
   $('#quick').innerHTML=`<button class="tour" data-fn="mapswitch">${esc(ui('quickMap'))}</button><button data-fn="book">${esc(ui('quickBook'))}</button><button data-fn="cal">${esc(ui('quickCal'))}</button><button data-fn="apply">${esc(ui('quickApply'))}</button>`;
   document.querySelectorAll('#nav .deskfn').forEach(b=>{b.textContent=ui({mapswitch:'quickMap',book:'quickBook',cal:'quickCal',apply:'quickApply'}[b.dataset.fn])});
   const cwl=$('#cwChatLb');if(cwl)cwl.textContent=ui('cwChat');const cwc=$('#cwCap');if(cwc)cwc.textContent=ui('cwCap');if(window.__chatSync)window.__chatSync();
@@ -841,7 +841,7 @@ const svg=$('#map');
 const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
 
 let barB=64;
-function syncBar(){let b=0;document.querySelectorAll('#home,#nav>button,#nav .lang button').forEach(e=>{const r=e.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom)});
+function syncBar(){let b=0;document.querySelectorAll('#home,#nav>button,#nav>a,#nav .lang button').forEach(e=>{const r=e.getBoundingClientRect();if(r.height)b=Math.max(b,r.bottom)});
   if(b&&Math.round(b)!==barB){barB=Math.round(b);document.documentElement.style.setProperty('--barB',barB+'px')}return barB}
 
  
@@ -956,7 +956,7 @@ function addHot(b,onClick){
   const PS=H/3412,PH=plateH();
   const el=document.createElementNS(NS,'polygon');
   el.setAttribute('points',p.map(a=>a.join(',')).join(' '));el.setAttribute('class','hot');el.setAttribute('tabindex','0');
-  el.setAttribute('role','button');el.setAttribute('aria-label',`${loc(b).name} ${b.en||''}`);el.dataset.id=b.id;
+  el.setAttribute('role','button');el.setAttribute('aria-label',b.id==='tour'?loc(b).name:`${loc(b).name} ${b.en||''}`);el.dataset.id=b.id;
   el.style.strokeWidth=(10*PS)+'px';
   el.addEventListener('mouseenter',()=>hover(b.id,true));el.addEventListener('mouseleave',()=>hover(b.id,false));
   el.addEventListener('focus',()=>hover(b.id,true));el.addEventListener('blur',()=>hover(b.id,false));
@@ -1100,7 +1100,7 @@ function init(cfg){
   function SFX(n){if(!n||!sfxUnlocked)return;const bgmEl=$('#bgm');if(!bgmEl||bgmEl.paused)return;sfxFire(n)}
   document.addEventListener('pointerdown',()=>{sfxUnlocked=true},{passive:true});
   // 學院導覽的音效：iPhone 要在點下去的當下打開聲音
-  document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-go="tour"]')))return;try{const c=window.SATourAudio=window.SATourAudio||new (window.AudioContext||window.webkitAudioContext)();if(c.state!=='running')c.resume().catch(()=>{})}catch(x){}},true);
+  document.addEventListener('click',e=>{if(!(e.target.closest&&e.target.closest('[data-go="tour"],.hot[data-id="tour"]')))return;try{const c=window.SATourAudio=window.SATourAudio||new (window.AudioContext||window.webkitAudioContext)();if(c.state!=='running')c.resume().catch(()=>{})}catch(x){}},true);
   document.addEventListener('click',e=>{
     const t=e.target;if(!t||!t.closest)return;
     if(t.closest('#bgmBtn'))return;
@@ -1460,7 +1460,7 @@ function openGateFallback(){
     .add(tweenVB(fitBox({x:gx/100*W-80,y:gy/100*H-200,w:160,h:140},1),.7,'power2.in'))
     .add(tweenVB(FULL(),1.6,'power3.out'));
 }
-function showMapUI(on){$('#board').style.display=on?'':'none';$('#quick').style.visibility=on?'visible':'hidden';mapSwipe(on)}
+function showMapUI(on){$('#board').style.display='none';$('#quick').style.visibility=on?'visible':'hidden';mapSwipe(on)}
 
 
 const Petals=(()=>{
@@ -1940,7 +1940,7 @@ RV.fitHead=(()=>{
     // 和對話框一樣，扣掉捲動，不跟著進場動畫或滑鼠視差移動
     const ox=cv.offsetLeft-vp.scrollLeft+(FINE?0:RV.tx||0),oy=cv.offsetTop+(FINE?0:RV.ty||0);
     const hard=[],spots=[],block=(l,t,r,b,p,min=0)=>hard.push({l:l-p,t:t-p,r:r+p,b:b+p,extra:p-min});
-    document.querySelectorAll('#home,#nav>button,#nav .lang,.rv-foot,#bgmBtn').forEach(e=>{
+    document.querySelectorAll('#home,#nav>button,#nav>a,#nav .lang,.rv-foot,#bgmBtn').forEach(e=>{
       const f=e.getBoundingClientRect();if(f.width&&f.height)block(f.left-V.left,f.top-V.top,f.right-V.left,f.bottom-V.top,3)});
     cv.querySelectorAll('.chr').forEach(e=>{
       const img=e.querySelector('img'),l=ox+e.offsetLeft,t=oy+e.offsetTop,w=e.offsetWidth,h=e.offsetHeight;
@@ -2092,7 +2092,7 @@ RV.fitBub=(()=>{
     const spots=[...cv.querySelectorAll('.spot,.rv-art')].map(e=>{const q=box(e),mk=e.querySelector('.mk'),dot=mk&&mk.offsetWidth?{x:q.l+e.clientLeft+mk.offsetLeft+mk.offsetWidth/2,y:q.t+e.clientTop+mk.offsetTop+mk.offsetHeight/2}:null;
       q.vis=hit(0,0,W,H,q);q.dot=dot;q.l-=GAP;q.t-=GAP;q.r+=GAP;q.b+=GAP;return q}).filter(q=>q.vis>0);
     const small=matchMedia('(max-width:820px),(max-height:520px)').matches;
-    const ui=[...document.querySelectorAll('.rv-foot>*,#bgmBtn,#home,#nav>button,#nav .lang button'+(small?'':',.rv-head'))].map(e=>e.getBoundingClientRect()).filter(f=>f.height>0).map(f=>({l:f.left-V.left-8,t:f.top-V.top-10,r:f.right-V.left+8,b:f.bottom-V.top+8}));
+    const ui=[...document.querySelectorAll('.rv-foot>*,#bgmBtn,#home,#nav>button,#nav>a,#nav .lang button'+(small?'':',.rv-head'))].map(e=>e.getBoundingClientRect()).filter(f=>f.height>0).map(f=>({l:f.left-V.left-8,t:f.top-V.top-10,r:f.right-V.left+8,b:f.bottom-V.top+8}));
     const me=chars.find(c=>c.ci===b.dataset.ci)||chars[0];if(!me)return;
     const mw=me.r-me.l,mh=me.b-me.t,ax=me.l+mw*me.m.head,ay=me.t+mh*.2;
     // 被蓋住的人物面積（臉算四倍，頭飾和身體一倍）
@@ -3518,6 +3518,8 @@ window.FireFx = (function () {
       saTrack('line_click','LineClick',{link_url:href,source:source});
     }else if(/https?:\/\/(?:www\.)?instagram\.com\//i.test(href)){
       saTrack('instagram_click','InstagramClick',{link_url:href,source:source});
+    }else if(/\/starter\/?(?:[?#]|$)/i.test(href)){
+      saTrack('starter_click','StarterClick',{link_url:href,source:a.closest('#nav')?'nav_starter':source});
     }
   }, true);
 })();
@@ -3551,9 +3553,9 @@ to{transform:scale(1)}
 @media (hover:hover) and (pointer:fine){#home:hover{transform:translateY(-1px) scale(1.03) !important;border-color:var(--v3-brass) !important}
 }
 #nav{gap:6px !important;align-items:center !important}
-#nav button{min-height:40px !important;padding:0 13px !important;border:1px solid var(--v3-brass-line) !important;border-radius:999px !important;background:var(--v3-navy-glass) !important;color:var(--v3-ivory) !important;font-size:13.5px !important;font-weight:600 !important;letter-spacing:0.03em;box-shadow:0 4px 16px rgba(7,12,28,0.28),inset 0 1px 0 rgba(255,255,255,0.08) !important;transition:transform 150ms var(--v3-ease-out),background-color 150ms var(--v3-ease-out),border-color 150ms var(--v3-ease-out) !important}
-#nav button:active{transform:scale(0.97) !important}
-@media (hover:hover) and (pointer:fine){#nav button:hover{background:var(--v3-navy-glass-strong) !important;border-color:var(--v3-brass) !important;transform:translateY(-1px)}
+#nav button,#nav a{min-height:40px !important;padding:0 13px !important;border:1px solid var(--v3-brass-line) !important;border-radius:999px !important;background:var(--v3-navy-glass) !important;color:var(--v3-ivory) !important;font-size:13.5px !important;font-weight:600 !important;letter-spacing:0.03em;box-shadow:0 4px 16px rgba(7,12,28,0.28),inset 0 1px 0 rgba(255,255,255,0.08) !important;transition:transform 150ms var(--v3-ease-out),background-color 150ms var(--v3-ease-out),border-color 150ms var(--v3-ease-out) !important}
+#nav button:active,#nav a:active{transform:scale(0.97) !important}
+@media (hover:hover) and (pointer:fine){#nav button:hover,#nav a:hover{background:var(--v3-navy-glass-strong) !important;border-color:var(--v3-brass) !important;transform:translateY(-1px)}
 }
 #nav button[aria-current="true"]{background:rgba(214,171,88,0.22) !important;border-color:var(--v3-brass) !important;color:#FFF7E4 !important}
 #nav button[data-fn="book"]{background:linear-gradient(180deg,#E5C172 0%,#C6953B 100%) !important;border-color:#F4DBA0 !important;color:#172040 !important;font-weight:700 !important;padding:0 17px !important;box-shadow:0 6px 20px rgba(198,149,59,0.38),inset 0 1px 0 rgba(255,255,255,0.55) !important}
@@ -3645,7 +3647,7 @@ to{opacity:1;transform:scale(1) translateY(0)}
 #bgmBtn:active{transform:scale(0.94) !important}
 @media (max-width:820px){#bar{padding:max(8px,env(safe-area-inset-top)) 10px 8px !important}
 #nav{gap:5px !important}
-#nav button{min-height:36px !important;padding:0 10px !important;font-size:12.5px !important}
+#nav button,#nav a{min-height:36px !important;padding:0 10px !important;font-size:12.5px !important}
 #quick{background:var(--v3-navy-glass-strong) !important;border-top:1px solid var(--v3-brass-line) !important;gap:7px !important;padding:8px 10px calc(8px + env(safe-area-inset-bottom)) !important}
 #quick button{border:1px solid var(--v3-brass-line) !important;border-radius:999px !important;background:rgba(255,255,255,0.08) !important;color:var(--v3-ivory) !important;font-weight:600 !important;font-size:13px !important;min-height:42px !important}
 #quick button:active{transform:scale(0.96)}
@@ -3654,13 +3656,13 @@ to{opacity:1;transform:scale(1) translateY(0)}
 @media (prefers-reduced-motion:reduce){#enter,.pn,#gateWait img,.spot .mk::after,#rvCv.v3-cam-settle,#stage.v3-map-settle #map,.bub .bi.v3-typed-done p::after{animation:none !important}
 #v3AmbientCanvas{display:none !important}
 }
-#nav button,#nav .lang,#home,#enter,.rv-head,.rv-tabs button,.rv-foot .btn,.rv-foot .hint,.bub .bi,.bub b,.bub p,.bub .ba button,#board,#board .face,#board .btn,#quick,#quick button,#bgmBtn,.pn,.pn-h,.pn-x,.ch-acts .btn,.spot .lb,#mapSwipe,.rv-swipe{transition:background-color 320ms ease,background 320ms ease,color 320ms ease,border-color 320ms ease,box-shadow 320ms ease !important}
+#nav button,#nav a,#nav .lang,#home,#enter,.rv-head,.rv-tabs button,.rv-foot .btn,.rv-foot .hint,.bub .bi,.bub b,.bub p,.bub .ba button,#board,#board .face,#board .btn,#quick,#quick button,#bgmBtn,.pn,.pn-h,.pn-x,.ch-acts .btn,.spot .lb,#mapSwipe,.rv-swipe{transition:background-color 320ms ease,background 320ms ease,color 320ms ease,border-color 320ms ease,box-shadow 320ms ease !important}
 body.sa-day :focus-visible{outline-color:#D2A64A !important}
 body.sa-day #bar{background:none !important;padding:10px 14px !important}
 body.sa-day #home{border:0 !important;background:none !important;box-shadow:none !important;border-radius:50% !important}
 body.sa-day #nav{gap:6px !important}
-body.sa-day #nav button{min-height:40px !important;padding:0.3em 0.9em !important;border:2px solid #22295a !important;border-radius:8px !important;background:rgba(251,246,238,0.96) !important;color:#2B3158 !important;font-size:14px !important;font-weight:500 !important;letter-spacing:normal !important;box-shadow:0 3px 0 #22295a !important}
-@media (hover:hover) and (pointer:fine){body.sa-day #nav button:hover{background:#fff !important;border-color:#22295a !important;transform:translateY(-1px);box-shadow:0 4px 0 #22295a !important}
+body.sa-day #nav button,body.sa-day #nav a{min-height:40px !important;padding:0.3em 0.9em !important;border:2px solid #22295a !important;border-radius:8px !important;background:rgba(251,246,238,0.96) !important;color:#2B3158 !important;font-size:14px !important;font-weight:500 !important;letter-spacing:normal !important;box-shadow:0 3px 0 #22295a !important}
+@media (hover:hover) and (pointer:fine){body.sa-day #nav button:hover,body.sa-day #nav a:hover{background:#fff !important;border-color:#22295a !important;transform:translateY(-1px);box-shadow:0 4px 0 #22295a !important}
 }
 body.sa-day #nav button[aria-current="true"]{background:#34417A !important;border-color:#22295a !important;color:#fff !important}
 body.sa-day #nav button[data-fn="book"]{background:#FFF6DF !important;border-color:#B08D3E !important;color:#22295a !important;font-weight:700 !important;padding:0.3em 1.05em !important;box-shadow:0 3px 0 #B08D3E !important}
@@ -3717,7 +3719,7 @@ body.sa-day .ch-acts .btn{border:2px solid #22295a !important;border-radius:10px
 body.sa-day .cw-ic{border:2px solid #061E3A !important;background:#F9E6B8 !important;box-shadow:0 0 0 2px #B49B5E !important}
 body.sa-day #bgmBtn{border:1.5px solid #F9E6B8 !important;background:rgba(6,30,58,0.82) !important;color:#F9E6B8 !important;box-shadow:0 4px 14px rgba(0,0,0,0.35) !important}
 @media (max-width:820px){body.sa-day #bar{padding:max(8px,env(safe-area-inset-top)) 10px 8px !important}
-body.sa-day #nav button{min-height:36px !important;padding:0.25em 0.7em !important;font-size:13px !important}
+body.sa-day #nav button,body.sa-day #nav a{min-height:36px !important;padding:0.25em 0.7em !important;font-size:13px !important}
 body.sa-day #quick{background:#FBF6EE !important;border-top:2px solid #22295a !important;gap:6px !important}
 body.sa-day #quick button{border:2px solid #22295a !important;border-radius:8px !important;background:#fff !important;color:#2B3158 !important;font-weight:700 !important}
 body.sa-day #quick [data-fn="book"],body.sa-day #quick .tour{background:#34417A !important;color:#fff !important;border-color:#22295a !important}
