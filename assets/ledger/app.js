@@ -79,7 +79,7 @@ const NOTION_SCHEMA = {
   '女僕名冊': { id: '19f8d004-680b-4869-8c65-9fa70184ed2a', props: [['名字', 'title'], ['女僕ID', 'text'], ['CoserID', 'text'], ['狀態', 'select', ['在店裡', '停用']], ['顏色', 'text'], ['表演價格', 'number'], ['拍立得價格', 'number'], ['豪華照片組價格', 'number'], ['階級', 'select', ['實習女僕', '正式女僕', '客廳女僕', '女僕長', '貼身女僕']], ['備註', 'text', null, 'n'], ['加購明細', 'relation', null, 'n']] },
   '店鋪每日錢箱': { id: '649b77a8-bb35-4fb0-a9b4-1efafcf7a392', props: [['日期文字', 'title'], ['日期', 'date'], ['起始現金', 'number'], ['收攤實點現金', 'number'], ['起始現金登記人', 'text'], ['清點登記人', 'text'], ['備註', 'text', null, 'n']] },
   '座位紀錄': { id: 'c7587ac4-70bf-41d5-b014-881a1ea8e079', props: [['座位紀錄編號', 'title'], ['座位', 'select', ['A1', 'A2', 'A3', 'A4', 'B1', 'B2', 'B3', 'B4', 'C1', 'C2', 'C3', 'C4']], ['狀態', 'select', ['使用中', '已結帳']], ['入座時間', 'date'], ['到期時間', 'date'], ['續座紀錄', 'text'], ['結帳時間', 'date'], ['離店時間', 'date'], ['營業日', 'date'], ['座位費', 'number'], ['合計', 'number'], ['收款方式', 'select', ['現金', '轉帳', 'LINE Pay', '街口支付', '賒帳', '儲值餘額', 'Apple Pay', 'Google Pay']], ['賒帳客人', 'text'], ['已收時間', 'date'], ['收回方式', 'select', ['現金', '轉帳', 'LINE Pay']], ['超時秒數', 'number'], ['入座帳號', 'text'], ['結帳帳號', 'text'], ['登記已收帳號', 'text'], ['備註', 'text', null, 'n'], ['加購明細', 'relation', null, 'n'], ['加購小計加總', 'rollup'], ['會員編號', 'text'], ['載具', 'text']] },
-  '座位加購明細': { id: '8299663c-a1fa-469e-8c62-8d6085830815', props: [['明細', 'title'], ['座位紀錄', 'relation'], ['女僕', 'relation'], ['明細ID', 'text'], ['女僕ID', 'text'], ['女僕名字', 'text'], ['品項', 'select', ['拍立得（一般）・獨照', '拍立得（一般）・合照', '拍立得（數位）・獨照', '拍立得（數位）・合照', '畫盤', '施魔法', '拍立得（一般）', '拍立得（數位）', '表演', '拍立得', '豪華照片組', '送餐儀式']], ['單價', 'number'], ['數量', 'number'], ['小計', 'formula', null, 'r'], ['加購時間', 'date']] },
+  '座位加購明細': { id: '8299663c-a1fa-469e-8c62-8d6085830815', props: [['明細', 'title'], ['座位紀錄', 'relation'], ['女僕', 'relation'], ['明細ID', 'text'], ['女僕ID', 'text'], ['女僕名字', 'text'], ['品項', 'select', ['拍立得（一般）・獨照', '拍立得（一般）・合照', '拍立得（數位）・獨照', '拍立得（數位）・合照', '畫盤', '施魔法', '拍立得（一般）', '拍立得（數位）', '表演', '拍立得', '豪華照片組', '送餐儀式', '拍IG動動', '收藏小影片']], ['單價', 'number'], ['數量', 'number'], ['小計', 'formula', null, 'r'], ['加購時間', 'date']] },
   // 女僕店排班、信用分（2026-11-06 新建；照 NotionSchema.swift 的 schedule）
   '排班申請': { id: '7d13abb3-488b-44c1-8c39-952f5328d962', props: [['申請ID', 'title'], ['女僕ID', 'text'], ['CoserID', 'text'], ['日期', 'date'], ['班別', 'select', ['早班', '中班', '晚班']], ['偏好', 'select', ['可上班', '優先希望']], ['提交時間', 'date'], ['提交帳號', 'text']] },
   '女僕班表': { id: '9a246fc8-019e-47e4-b191-79e98eb6eb0e', props: [['班次ID', 'title'], ['女僕ID', 'text'], ['CoserID', 'text'], ['女僕名字', 'text'], ['日期', 'date'], ['班別', 'select', ['早班', '中班', '晚班']], ['狀態', 'select', ['草稿', '已排班', '已確認出勤', '已報到', '已下班', '請假', '未到', '已取消']], ['確認時間', 'date'], ['報到時間', 'date'], ['下班時間', 'date'], ['請假時間', 'date'], ['請假原因', 'text'], ['補班對象', 'text'], ['排班原因', 'text'], ['排班帳號', 'text'], ['更新帳號', 'text']] },
@@ -342,7 +342,7 @@ function shopFromNotion(T) {
     maids.push({ id, name: r['名字'], colorHex: r['顏色'] || PALETTE[maids.length % PALETTE.length], active: r['狀態'] !== '停用', coserID: trimOrNull(r['CoserID'])?.toLowerCase() ?? null,
       studentNo: trimOrNull(r['學號']), photo: trimOrNull(r['公式照']), joinedAt: trimOrNull(r['到職日'])?.slice(0, 10) ?? null, rank: trimOrNull(r['階級']) });
     // 目錄六項（2026-12-05 定案）一律固定價，不讀名冊價格欄；舊品項只供舊紀錄解析，名冊有價格才建
-    for (const [k, label] of SHOP_KINDS) items.push({ id: `${id}-${k}`, maidID: id, kind: k, name: label, price: SHOP_KIND_PRICE[k], active: true });
+    for (const [k, label] of liveShopKinds()) items.push({ id: `${id}-${k}`, maidID: id, kind: k, name: label, price: shopKindPrice(k), active: true });
     for (const [k, label] of LEGACY_SHOP_KINDS) if (r[PRICE_COL[k]] != null) items.push({ id: `${id}-${k}`, maidID: id, kind: k, name: label, price: r[PRICE_COL[k]], active: true });
   }
   const cashBoxes = {};
@@ -1402,10 +1402,18 @@ function seatClock(ms) {
   const body = h > 0 ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
   return ms < 0 && t > 0 ? '+' + body : body;
 }
-// 店家加購目錄六項固定價，店內拍立得、畫盤與施魔法的分潤為 60%。
-const SHOP_KINDS = [['polaroidSolo', '拍立得（一般）・獨照'], ['polaroidDuo', '拍立得（一般）・合照'], ['digitalSolo', '拍立得（數位）・獨照'], ['digitalDuo', '拍立得（數位）・合照'], ['drawingPlate', '畫盤'], ['magicSpell', '施魔法']];
-const SHOP_KIND_PRICE = { polaroidSolo: 200, polaroidDuo: 200, digitalSolo: 200, digitalDuo: 200, drawingPlate: 150, magicSpell: 50 };
+// 店家加購目錄固定價，店內拍立得、畫盤與施魔法的分潤為 60%。
+// 2026-12-27 定案（2027-01-01 生效）：單點拍立得（一般・數位）200→250；新增基礎加購
+// 拍IG動動 350、收藏小影片 550（誰都能點、女僕抽 60%）。兩件都照台灣日期切換，
+// 跟後端 seatguard 的固定價檢查同一條規則；新品項 1/1 前不進目錄（kindOf／kindLabel 照舊認得）。
+const SHOP_KINDS = [['polaroidSolo', '拍立得（一般）・獨照'], ['polaroidDuo', '拍立得（一般）・合照'], ['digitalSolo', '拍立得（數位）・獨照'], ['digitalDuo', '拍立得（數位）・合照'], ['drawingPlate', '畫盤'], ['magicSpell', '施魔法'], ['igVideo', '拍IG動動'], ['tiktokDance', '收藏小影片']];
+const SHOP_KIND_PRICE = { polaroidSolo: 200, polaroidDuo: 200, digitalSolo: 200, digitalDuo: 200, drawingPlate: 150, magicSpell: 50, igVideo: 350, tiktokDance: 550 };
 const isSeatCheki = kind => ['polaroidSolo', 'polaroidDuo', 'digitalSolo', 'digitalDuo'].includes(kind);
+const CHEKI_250_FROM = '2027-01-01';
+const SHOP_KIND_FROM = { igVideo: '2027-01-01', tiktokDance: '2027-01-01' };
+const shopKindLive = kind => !SHOP_KIND_FROM[kind] || scheduleToday() >= SHOP_KIND_FROM[kind];
+const liveShopKinds = () => SHOP_KINDS.filter(([k]) => shopKindLive(k));
+const shopKindPrice = kind => (isSeatCheki(kind) && scheduleToday() >= CHEKI_250_FROM) ? 250 : SHOP_KIND_PRICE[kind];
 // 舊裝置會先 liveRestore，再等刷新。只修當前選單，不改舊明細、停用品項、待送資料或女僕出勤。
 function restoreSeatChekiCatalog(board) {
   if (!board || !Array.isArray(board.maids) || !Array.isArray(board.items)) return;
@@ -1414,7 +1422,7 @@ function restoreSeatChekiCatalog(board) {
     for (const [kind, name] of SHOP_KINDS) {
       if (!isSeatCheki(kind)) continue;
       const item = board.items.find(i => i.maidID === m.id && i.kind === kind);
-      const current = { id: `${m.id}-${kind}`, maidID: m.id, kind, name, price: SHOP_KIND_PRICE[kind] };
+      const current = { id: `${m.id}-${kind}`, maidID: m.id, kind, name, price: shopKindPrice(kind) };
       if (!item) board.items.push({ ...current, active: true });
       else if (item.active !== false) Object.assign(item, current, { active: true });
     }
@@ -1674,7 +1682,7 @@ function maidAdd(name, colorHex, prices, user) {
   const n = maidValidate(name, prices, null), b = seatBoard();
   let k = b.maids.length + 1; while (b.maids.some(m => m.id === `maid-${k}`)) k++;
   const m = { id: LIVE ? `maid-${nowMs().toString(36)}` : `maid-${k}`, name: n, colorHex, active: true }; b.maids.push(m);
-  for (const [kind, label] of SHOP_KINDS) b.items.push({ id: `${m.id}-${kind}`, maidID: m.id, kind, name: label, price: SHOP_KIND_PRICE[kind], active: true });
+  for (const [kind, label] of liveShopKinds()) b.items.push({ id: `${m.id}-${kind}`, maidID: m.id, kind, name: label, price: shopKindPrice(kind), active: true });
   return m;
 }
 /** 登入帳號（maid.xxx 形式）：女僕ID 是 maid-xxx，與正式 D1 accounts 的登入帳號 maid.xxx 一一對應
@@ -1693,9 +1701,9 @@ function maidUpdate(id, name, colorHex, prices, active, user) {
   const b = seatBoard(), m = b.maids.find(x => x.id === id); if (!m) fail('找不到這位女僕。');
   const n = maidValidate(name, prices, id);
   Object.assign(m, { name: n, colorHex, active: !!active });
-  for (const [kind, label] of SHOP_KINDS) {
+  for (const [kind, label] of liveShopKinds()) {
     const it = b.items.find(i => i.maidID === id && i.kind === kind);
-    if (it) it.price = SHOP_KIND_PRICE[kind]; else b.items.push({ id: `${id}-${kind}`, maidID: id, kind, name: label, price: SHOP_KIND_PRICE[kind], active: true });
+    if (it) it.price = shopKindPrice(kind); else b.items.push({ id: `${id}-${kind}`, maidID: id, kind, name: label, price: shopKindPrice(kind), active: true });
   }
   return m;
 }
@@ -4799,9 +4807,9 @@ const INTERACT_MENU_LOCAL = [ // 公定互動目錄（2026-12-05 定案：四階
 const STORY_MIN_SCORE = 40, STORY_LEVEL_TEXT = '第 4 級（好感 40、累積消費 NT$8,000）以上';
 /** 對應後端 link.ts 的 SHARE。入場費取適用基數的 60% 按服務時間分配。
  *  這張表供本機示範與零金額時說明比例。正式明細一律使用後端金額。 */
-const SHARE = { '入場費': 0.6, '拍立得': 0.6, '信紙': 0.8, '告白信紙': 0.8, '送餐儀式': 0.5, '畫盤': 0.6, '施魔法': 0.6, '表演': 0.6, '付費訊息': 0.8, '線上拍立得': 0.5, '專屬互動': 0.8 };
+const SHARE = { '入場費': 0.6, '拍立得': 0.6, '信紙': 0.8, '告白信紙': 0.8, '送餐儀式': 0.5, '畫盤': 0.6, '施魔法': 0.6, '表演': 0.6, '拍IG動動': 0.6, '收藏小影片': 0.6, '付費訊息': 0.8, '線上拍立得': 0.5, '專屬互動': 0.8 };
 const VENUE_GUIDE = '入場費取適用基數的 60%，按服務時間分配';
-const SHARE_GUIDE = '一般拍立得、畫盤、施魔法、表演的分潤為 60%。入場費以適用基數的 60% 作為分配總額，再依服務時間分配。線上拍立得為 50%。明細仍列「送餐儀式」的分潤為 50%，已列為「畫盤」的按畫盤計。信紙、其他道具核銷、付費訊息、專屬互動為 80%。一般信紙付款時就計入業績，寄存和領取不重複計入。各筆金額以明細為準。';
+const SHARE_GUIDE = '一般拍立得、畫盤、施魔法、表演、拍IG動動、收藏小影片的分潤為 60%。入場費以適用基數的 60% 作為分配總額，再依服務時間分配。線上拍立得為 50%。明細仍列「送餐儀式」的分潤為 50%，已列為「畫盤」的按畫盤計。信紙、其他道具核銷、付費訊息、專屬互動為 80%。一般信紙付款時就計入業績，寄存和領取不重複計入。各筆金額以明細為準。';
 const LETTER_PRICE = { '信紙': 500, '告白信紙': 3000 };
 const MSG_PRICE = 50;
 /** 階級（M01 階級條；M09 不做五階階梯）：時數＋年資 */
@@ -5268,16 +5276,15 @@ function viewMsHome() {
     const lbl = `${esc(x.label)}${x.qty > 1 ? ` ×${x.qty}` : ''}`, sub = `${esc(x.name)}${contactBadge(x.memberCode)}${x.seat ? `・座位 ${esc(x.seat)}` : ''}・${esc(timeText(Date.parse(x.checkedOutAt) || now))} 結帳`;
     return `<button class="row" style="width:100%;min-height:48px" id="todo-unf-${esc(x.id)}"${addonDoneAction(x, 'maidUnfinishedDone', x.kind, x.id)}><span style="color:var(--pink-deep)">${icon('sparkles', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>${lbl}</b><span class="cap soft">${sub}</span></span><span class="cbtn">完成</span></button>`;
   }));
+  // 待給分（2027-01-01 Yume 指示：併入待辦事項，跟其他待辦同一列，不再放待辦下方）
+  if (!maidLoading) html += todoCard('todo-rate', '待給分', 'heart', pend.map(v => `<button class="row" style="width:100%;min-height:48px" id="todo-rate-${esc(v.id)}"${act('maidRateOpen', v.id)}><span style="color:var(--pink-deep)">${icon('heart', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>給分・${esc(guestName(v.memberID))}${contactBadge(v.memberID)}</b><span class="cap soft">${esc(dayText(v.day))} ${esc(clockText(v.closedAt))} 結帳・${esc(money(v.total))}</span></span><span class="cbtn">給分</span></button>`));
   const replies = lets.filter(l => l.status === '待回信');
   html += todoCard('todo-letters-card', '書信', 'mail', [
     ...lets.filter(l => l.status === '待寫信').map(l => `<button class="row g8" style="width:100%;min-height:52px;text-align:left"${act('openMaidLetter', l.id)}><span style="color:var(--pink-deep)">${icon('mail', 20)}</span><span class="stack grow" style="gap:2px;min-width:0"><b>待寫信・${esc(l.name || guestName(l.memberID))}${contactBadge(l.memberID)}</b><span class="cap num soft">會員 ${esc(l.memberID)}</span></span>${icon('chevron-right', 16, 3)}</button>`),
     ...(replies.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-letters"${act('jump', 'mMsg')}><span style="color:var(--pink-deep)">${icon('mail', 18)}</span><b class="grow" style="text-align:left">待回信 ${replies.length} 封（書信一定要回）</b>${icon('chevron-right', 16, 3)}</button>`] : []),
     ...(unread.length ? [`<button class="row" style="width:100%;min-height:48px" id="todo-messages"${act('maidMsgTabJump')}><span style="color:var(--ink-soft)">${icon('message-square-text', 18)}</span><b class="grow" style="text-align:left">付費訊息未讀 ${unread.length} 則（可以不回）</b>${icon('chevron-right', 16, 3)}</button>`] : [])
   ]);
-  if ((!LIVE || LMx()) && !maidLoading && !todos.services?.length && !todos.unfinished?.length && !lets.length && !unread.length) html += card(`<div class="row g8" id="todo-empty">${icon('circle-check', 18)}<span class="sub soft">目前沒有待辦</span></div>`);
-  // 待給分（待辦下方）
-  if (!maidLoading && pend.length) html += card(stitle('待給分', pend.length)
-    + pend.map(v => `<button class="row" style="width:100%;min-height:48px" id="todo-rate-${esc(v.id)}"${act('maidRateOpen', v.id)}><span style="color:var(--pink-deep)">${icon('heart', 18)}</span><span class="grow stack" style="gap:1px;text-align:left"><b>給分・${esc(guestName(v.memberID))}${contactBadge(v.memberID)}</b><span class="cap soft">${esc(dayText(v.day))} ${esc(clockText(v.closedAt))} 結帳・${esc(money(v.total))}</span></span><span class="cbtn">給分</span></button>`).join(HR), 'p12');
+  if ((!LIVE || LMx()) && !maidLoading && !todos.services?.length && !todos.unfinished?.length && !pend.length && !lets.length && !unread.length) html += card(`<div class="row g8" id="todo-empty">${icon('circle-check', 18)}<span class="sub soft">目前沒有待辦</span></div>`);
   html += maidTestTools();
   if (LIVE) html += `<div class="cap soft" style="text-align:center">${LIVE.maidAt ? `${clockText(LIVE.maidAt)} 更新・` : ''}${link('重新整理', 'maidRefresh')}</div>`;
   return { title: '待辦事項', html, cls: 'narrowcol' };
@@ -10375,7 +10382,17 @@ function schedSyncDiff(b) {
 // 「沒寫進 Notion」是本機 /ops 退件。只開放能從原始欄位認出來的入店登記，避免清掉核帳依據。
 function rejectedEntryLabel(o) {
   const f = o?.fields;
-  // 錢箱、庫存、商品價格與無法辨識的紀錄仍不開放（錢箱失敗紀錄要留著等老闆確認補登）。
+  // 店鋪錢箱退件：原本不開放清除，要留著等老闆確認補登；2026-12-28 老闆已核准 12/16・12/17 補登並完成，
+  // 比照座位紀錄開放「人工核對後清除本機提示」（只移除這台裝置的提示，不補送、不動正式紀錄）。
+  if (o?.db === 'shopCashBoxes') {
+    if (!o.by || o.by !== U.user?.id || o.kind !== 'row' || typeof o.opId !== 'string' || !o.opId.trim() ||
+        o.trash || o.unfiled || o.priceCheck || o.recheck ||
+        (o.cashAudit && o.cashAudit.kind !== 'shopBox') ||
+        (o.status != null && ![400, 403, 409].includes(o.status))) return '';
+    const day = o.key || o.cashAudit?.key || f?.['日期文字'];
+    return day ? '店鋪錢箱 ' + day : '';
+  }
+  // Coser 每日錢箱、庫存、商品價格與無法辨識的紀錄仍不開放。
   if (!o?.by || o.by !== U.user?.id || o.kind !== 'row' || !o.key || !f || typeof o.opId !== 'string' || !o.opId.trim() ||
       o.trash || o.cashAudit || o.unfiled || o.priceCheck || o.recheck ||
       (o.expectedSeatRecordId && o.db !== 'seatRecords') ||
@@ -10416,7 +10433,10 @@ function reviewEntryRejected(opId, by) {
   const rows = LIVE.rejected.filter(matches), o = rows[0], label = rejectedEntryLabel(o);
   if (!label || rows.length !== 1 || LIVE.outbox.some(matches)) return;
   const original = JSON.stringify(o);
-  ask('已人工核對這筆登記嗎？', `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動座位、收款或會員資料。請先確認後端的座位紀錄是正確的。`, [{
+  const askBody = o.db === 'shopCashBoxes'
+    ? `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動錢箱紀錄。請先確認 Notion「店鋪每日錢箱」裡這天的紀錄正確、已補登完成。`
+    : `${label}・${o.key}・${opId}。只移除這台裝置的失敗提示，不補送，也不更動座位、收款或會員資料。請先確認後端的座位紀錄是正確的。`;
+  ask('已人工核對這筆登記嗎？', askBody, [{
     label: '確認清除', danger: true, run: () => {
       if (owner !== U.user || token !== LIVE.token || LIVE.mustChange) return;
       try {
@@ -12189,7 +12209,7 @@ function checkoutRatingPrompt() {
 function maidBadge(s) {
   if (!isMaidUser()) return 0;
   const m = myMaid(); if (!m) return 0;
-  if (s === 'mHome') { const t = LIVE ? LMx()?.todos : null; return t ? (t.seats?.length || 0) + (t.services?.length || 0) + (t.unfinished?.length || 0) : pendingRatings(m.id).length; }
+  if (s === 'mHome') { const t = LIVE ? LMx()?.todos : null; return t ? (t.seats?.length || 0) + (t.services?.length || 0) + (t.unfinished?.length || 0) + pendingRatings(m.id).length : pendingRatings(m.id).length; }
   if (s === 'mMsg') return pendingLetters(m.id).length + myMessages(m.id).filter(x => !x.read).length;
   return 0;
 }
