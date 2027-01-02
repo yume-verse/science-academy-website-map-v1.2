@@ -342,7 +342,7 @@
     }
     // 小舖開關關著時的畫面。這不是錯誤，不給重試；付款回來或已登入的人走原本的流程。
     function closed() {
-      try { sessionStorage.removeItem(MS + 'return'); } catch {}
+      try { sessionStorage.removeItem(MS + 'return'); sessionStorage.removeItem('sa.shop.preselect'); } catch {}
       const intro = group('ms-intro', heading(tr('小舖準備中','Opening soon','お店は準備中です')),
         note(tr('線上拍立得就快要上架了，\n再等小希一下下喔。','Online Polaroids are coming soon. Please check back a little later.','オンラインチェキはもうすぐ登場します。もう少しだけお待ちくださいね。')));
       screen(0, group('ms-welcome', portraitPhoto(), intro), button(tr('回教室','Back to the room','教室に戻る'), () => dialog.querySelector('.pn-x').click()));
@@ -401,6 +401,9 @@
       const [data, recent] = await Promise.all([api('/shelf'), api('/orders')]);
       pages = data.pages;
       if (!pages?.length) throw {error: 'shop_paused'};
+      // 從結帳橋接頁帶來的指定商品：貨架載好後直接打開那件商品的頁面。
+      let preselect = null;
+      try { preselect = sessionStorage.getItem('sa.shop.preselect'); if (preselect) sessionStorage.removeItem('sa.shop.preselect'); } catch {}
       page = Math.min(page, pages.length - 1);
       const orders = recent.orders || [];
       const render = () => {
@@ -451,6 +454,11 @@
         screen(1, box, flip, back(end, tr('登出' + device,'Sign out of this device','この端末からログアウト')));
       };
       render();
+      if (preselect) {
+        const variant = findItem(preselect);
+        const parent = pages.flatMap(p => p.items).find(i => i.id === preselect || (i.variants || []).some(v => v.id === preselect));
+        if (parent && variant && !variant.locked && !variant.paused) details(parent, variant);
+      }
     }
     const delivery = item => item.id === 'online-cheki' ? tr('用 LINE 傳給你','Delivered via LINE','LINEでお届け')
       : item.id === 'online-print-cheki' ? tr('來學院領取','Pick up at the Academy','学院で受け取り') : window.SA.T(item.intro);

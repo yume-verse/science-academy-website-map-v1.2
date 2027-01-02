@@ -27,6 +27,13 @@ if(/^#song=[\w-]+$/.test(location.hash)){
   history.replaceState(history.state,'',location.pathname+location.search+'#keion');
 }
 </script>
+<script>
+// 從結帳橋接頁過來買指定商品：先把商品存起來，網址改到女僕研究室（進房間後自動打開小舖並選好那件商品）。
+if(/^#shop=[\w-]+$/.test(location.hash)){
+  try{sessionStorage.setItem('sa.shop.preselect',location.hash.slice(6))}catch{}
+  history.replaceState(history.state,'',location.pathname+location.search+'#maidlab');
+}
+</script>
 
 <!-- Google Tag Manager -->
 <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -1869,7 +1876,8 @@ function renderRV(b,rid){
     clearTimeout(RV.gt);RV.gt=setTimeout(()=>{if(!RV.open&&RV.room===rid)RV.bub(0,'show')},RM?300:1100); 
   }
   $('#rvInfo').addEventListener('click',()=>RV.show('@info'));
-  if(rid==='maidlab'&&(store.get('sa.shop.return')||window.shopStorageError))RV.show('shop',shopSpot());
+  let shopPre=false;try{shopPre=!!sessionStorage.getItem('sa.shop.preselect')}catch(e){}
+  if(rid==='maidlab'&&(store.get('sa.shop.return')||window.shopStorageError||shopPre))RV.show('shop',shopSpot());
   else if(rid==='maidlab'&&(store.get('sa.meal.return')||window.mealStorageError))RV.show('order',orderSpot());
   if(rid==='keion')songDeepLink();
   if(rid==='canteen'&&RV.menuNext){RV.menuNext=false;RV.show('table_m')}
@@ -2257,7 +2265,7 @@ function showShop(sp,from){
     if(!shopFiles){
       const css=document.createElement('link');css.rel='stylesheet';css.href='css/maid-shop.css?v=ea4e0e31';
       const style=new Promise((ok,no)=>{css.onload=ok;css.onerror=no;document.head.append(css)});
-      shopFiles=Promise.all([style,loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/maid-shop.js?v=d5671d91')]).catch(e=>{css.remove();shopFiles=null;throw e});
+      shopFiles=Promise.all([style,loadScript('js/line-login.js?v=2cc7ffcd'),loadScript('js/maid-shop.js?v=f5c66ccd')]).catch(e=>{css.remove();shopFiles=null;throw e});
     }
     shopFiles.then(()=>{if(d.open)window.MaidShop(d)}).catch(()=>{
       const retry=document.createElement('button');retry.className='btn';retry.onclick=load;
