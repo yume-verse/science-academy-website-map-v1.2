@@ -75,6 +75,7 @@
     const lifetime = new AbortController();
     let auth = get('auth', true) || get('auth'), checks = get('checks') || {}, pages, page = 0;
     let busy = false, ticker, poll, resume, revision = 0;
+    let preItem = null, preQty = 0;
     const review = tr('確認訂單','Review order','注文を確認');
     const backLabel = tr('上一步','Back','戻る');
     const touch = matchMedia('(pointer: coarse)').matches, device = touch ? '這支手機' : '這台電腦';
@@ -342,7 +343,7 @@
     }
     // 小舖開關關著時的畫面。這不是錯誤，不給重試；付款回來或已登入的人走原本的流程。
     function closed() {
-      try { sessionStorage.removeItem(MS + 'return'); sessionStorage.removeItem('sa.shop.preselect'); } catch {}
+      try { sessionStorage.removeItem(MS + 'return'); sessionStorage.removeItem('sa.shop.preselect'); sessionStorage.removeItem('sa.shop.qty'); } catch {}
       const intro = group('ms-intro', heading(tr('小舖準備中','Opening soon','お店は準備中です')),
         note(tr('線上拍立得就快要上架了，\n再等小希一下下喔。','Online Polaroids are coming soon. Please check back a little later.','オンラインチェキはもうすぐ登場します。もう少しだけお待ちくださいね。')));
       screen(0, group('ms-welcome', portraitPhoto(), intro), button(tr('回教室','Back to the room','教室に戻る'), () => dialog.querySelector('.pn-x').click()));
@@ -404,6 +405,11 @@
       // 從結帳橋接頁帶來的指定商品：貨架載好後直接打開那件商品的頁面。
       let preselect = null;
       try { preselect = sessionStorage.getItem('sa.shop.preselect'); if (preselect) sessionStorage.removeItem('sa.shop.preselect'); } catch {}
+      if (preselect) {
+        let q = 0;
+        try { q = parseInt(sessionStorage.getItem('sa.shop.qty') || '', 10); sessionStorage.removeItem('sa.shop.qty'); } catch {}
+        if (q > 0 && q <= 99) { preItem = preselect; preQty = q; }
+      }
       page = Math.min(page, pages.length - 1);
       const orders = recent.orders || [];
       const render = () => {
@@ -513,7 +519,10 @@
       }
       if (o.step === 'payment' || o.payUrl) return payment(o);
       if (o.step === 'paymethod') return confirm(o, {key: o.maidKey, name: o.maid}, o.qty, true);
-      if (o.step === 'maid' || o.step === 'qty' || o.maids) return choose(o);
+      if (o.step === 'maid' || o.step === 'qty' || o.maids) {
+        if (preQty && o.item === preItem) { const q = Math.min(preQty, o.maxQty || preQty); preQty = 0; return choose(o, undefined, q); }
+        return choose(o);
+      }
       throw {error: 'shop_paused'};
     }
     function choose(o, previous, qty = 1) {
